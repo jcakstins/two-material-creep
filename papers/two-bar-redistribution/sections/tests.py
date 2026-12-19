@@ -51,9 +51,10 @@ def section(paper: Context) -> list:
             figures.published_tests(paper.results),
             caption=(
                 "Reduction of the minimum creep rate by pre-carburisation: published tests "
-                "[@eatonmckay2022] against the two-bar steady state, and against the reduction "
-                "that the deeper layer would give if it were held at its proof stress. The band "
-                "is the scatter of the as-received tests about their fit."
+                "[@eatonmckay2022] against the two-bar steady state with a uniform layer, "
+                "against the reduction that the deeper layer would give if it were held at its "
+                "proof stress, and against the graded layer of @sec:graded. The band is the "
+                "scatter of the as-received tests about their fit."
             ),
             label="fig:published",
         ),
@@ -99,7 +100,8 @@ def section(paper: Context) -> list:
             "changes is the right one, and the model leaves things out that bear on it. The",
             "oxide scale and the metal it consumed are ignored. The layer is graded, and its",
             "hardened zone may carry load beyond the depth at which hardness has fallen to",
-            "120 %. The authors suggest the harder layer and a possible compressive residual",
+            "120 %; @sec:graded takes this up. The authors suggest the harder layer and a",
+            "possible compressive residual",
             "stress in it. In this model a residual stress is a mismatch strain: it changes",
             "the start of the dwell and not the steady state, so it cannot change the minimum",
             "creep rate. The authors also cite a study that found no effect of",
@@ -115,6 +117,6 @@ def section(paper: Context) -> list:
             "layer with one creep-rate ratio does not",
             "describe both. Tests on one cast and one treatment with the layer share varied,",
             "by the specimen's diameter or by hollowing it, would show directly whether the",
-            "reduction follows $(phi_1 + phi_2 rho)^n$.",
+            "reduction follows $(phi_1 + phi_2 rho)^n$, or its graded form @eq:graded.",
         ),
     ]

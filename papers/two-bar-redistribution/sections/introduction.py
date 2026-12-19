@@ -68,9 +68,15 @@ def section(paper: Context) -> list:
             f"them from below ({n.name('upper-bound')}).",
             f"*A matching condition.* For Norton creep, elastic loading already gives the "
             f"steady-state stresses when $E_2\\/E_1 = (A_1\\/A_2)^(1\\/n)$ ({n.name('norton')}).",
+            f"*Many bars.* For any number of bars the creep strains, the total strain and the "
+            f"stresses stay within the spread of the elastic over-strains at the start "
+            f"({n.name('many-bars')}); a graded layer is the application.",
             "*Numbers and tests.* For carburised Type 316H the transient comes from plastic "
-            "loading (@sec:numbers), and published creep rates of pre-carburised specimens "
-            "fall by more than load shedding to the layer explains (@sec:tests).",
+            "loading, and only if the layer is stronger in tension than in creep relative to "
+            "the bulk (@sec:numbers). Published creep rates of pre-carburised specimens fall "
+            "by more than load shedding to a uniform layer explains (@sec:tests); a layer "
+            "graded as its measured hardness explains one set of them and not the others "
+            "(@sec:graded).",
         ),
         text(
             "**What is claimed as new, and what is not.** The reduction, the follow-up factor",

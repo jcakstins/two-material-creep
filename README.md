@@ -23,7 +23,7 @@ It treats two bars in parallel, each with its own stiffness, creep law and ducti
 time before the steady state, for any start of the dwell (elastic loading, plastic loading,
 a mismatch strain).
 
-- **14 numbered statements, all proved in Lean 4**, each depending only on Lean's three
+- **18 numbered statements, all proved in Lean 4**, each depending only on Lean's three
   standard axioms. The paper gives a short proof of each in ordinary mathematics.
 - **What is proved.** The stress of either bar obeys the single-point relaxation equation
   with the elastic follow-up factor. Each stress moves one way, to its steady-state value.
@@ -31,7 +31,9 @@ a mismatch strain).
   line at every instant. The single-point equation with a primary load, aimed at the bar's
   own steady-state stress, is an upper bound for the bar that sheds stress. For Norton creep,
   elastic loading leaves nothing to redistribute when the modulus ratio equals the creep
-  coefficient ratio to the power 1/n.
+  coefficient ratio to the power 1/n. For any number of bars, such as the slices of a
+  graded layer, every creep strain, the total strain and every stress stay within the spread
+  of the elastic over-strains at the start.
 - **Numbers for carburised Type 316H steel at 550 °C**, with average layer properties taken
   from a published thesis. Elastic loading leaves almost nothing to redistribute; plastic
   loading over-stresses the layer.
@@ -48,10 +50,11 @@ not public and were not consulted.
 | Path | What it is |
 |---|---|
 | `lean/TwoMaterialCreep/TwoBar.lean` | The two-bar model as a Lean definition, and the numbered statements with their proofs. |
+| `lean/TwoMaterialCreep/Bars.lean` | The same for any number of bars: the definition and statements M1 to M4. |
 | `lean/scripts/status.py` | Asks Lean which axioms each theorem depends on, and writes `docs/statements.md`. |
 | `docs/statements.md` | Every numbered statement with its exact Lean text and status. Generated; do not edit. |
-| `numerics/symbolic/two_bar.py` | Computer algebra (SymPy): the derivations behind the statements, done exactly. |
-| `numerics/src/two_material_creep/` | The Python package: the two-bar model integrated directly, the closed forms, and the data for carburised Type 316H and for the published tests, each value with its source. |
+| `numerics/symbolic/two_bar.py`, `bars.py` | Computer algebra (SymPy): the derivations behind the statements, done exactly. |
+| `numerics/src/two_material_creep/` | The Python package: the two-bar and many-bar models integrated directly, the closed forms, a layer graded by a hardness profile, and the data for carburised Type 316H and for the published tests, each value with its source. |
 | `papers/two-bar-redistribution/study.py` | The numerical study. It writes `results.json`, the source of the numbers in the paper. |
 | `papers/two-bar-redistribution/paper.py` | Typesets the paper from `results.json`, the Lean statement list and `refs.bib`. The text is in `sections/`, one module per section. |
 | `papers/kit/` | The look of the papers: page layouts and the STIX Two fonts. |
@@ -94,12 +97,14 @@ Each task also runs on its own, for example `mise run proofs`.
 
 ## What a proof here does and does not show
 
-Lean guarantees that each numbered statement follows from the definition of the two-bar model
-in `TwoBar.lean` and the single-point definitions it imports. A statement counts as proved only
+Lean guarantees that each numbered statement follows from the definitions of the two-bar model
+in `TwoBar.lean` and the many-bar model in `Bars.lean`, and the single-point definitions they
+import. A statement counts as proved only
 when Lean reports that it depends on nothing but the axioms `propext`, `Classical.choice` and
 `Quot.sound`.
 
-Lean cannot tell whether two uniform bars describe a carburised section or a weldment. That is
+Lean cannot tell whether two uniform bars, or a stack of slices, describe a carburised section
+or a weldment. That is
 a modelling judgement, and the paper's section on limits says what the model leaves out. The
 proofs in ordinary mathematics in the paper were not themselves machine-checked, and a few
 parts of the results are derived without Lean; the paper's Appendix A names each one.

@@ -7,7 +7,7 @@ import tabard as tb
 import figures
 import tables
 from context import Context
-from wording import count, hours, sig, text
+from wording import count, hours, percent_less, sig, text
 
 
 def _percent(strain: float, digits: int = 2) -> str:
@@ -48,6 +48,14 @@ def section(paper: Context) -> list:
     history = results["history"]
     undershoot = 1.0 - min(row["lowest_strain_rate_over_steady"] for row in cases)
     control = results["displacement_control"]["rows"]
+    sens = results["sensitivity"]
+    base, *_ = (r for r in sens["rows"] if r["layer_proof_stress"] == 400.0)
+    stronger, *_ = (r for r in sens["rows"] if r["layer_proof_stress"] != 400.0)
+    gone = min(
+        (r for r in sens["rows"] if r["layer_proof_stress"] == 400.0),
+        key=lambda r: abs(r["layer_over_strain"]),
+    )
+    assert abs(gone["layer_life_over_steady"] - 1.0) < 0.005, "the text says the effect is gone"
     return [
         "## Numbers for carburised Type 316H steel {#sec:numbers}",
         text(
@@ -126,6 +134,29 @@ def section(paper: Context) -> list:
             "loading at 318 MPa and above and none at 260 MPa and below [@eatonmckay2022].",
             "And the layer's tensile curve is extrapolated far beyond its proof stress.",
         ),
+        text(
+            "**How firm is the early failure of the layer?** It rests on two layer",
+            "properties, and @tbl:sensitivity varies both for a",
+            f"{100 * sens['layer_share']:.0f} % layer at {sens['load']:.0f} MPa. With the",
+            "thesis values the layer starts the dwell at",
+            f"{sig(base['start_stresses'][1] / base['start_stresses'][0], 2)} times the stress of",
+            "the bulk, because that is its tensile strength relative to the bulk at the",
+            f"loading strain, and it ends at {sig(base['creep_strength_ratio'])} times, its",
+            "creep strength relative to the bulk. The transient is the difference. With the",
+            f"published proof stress of {stronger['layer_proof_stress']:.0f} MPa for the layer",
+            "[@eatonmckay2022] in place of 400 MPa, the layer reaches its ductility",
+            f"{percent_less(stronger['layer_life_over_steady'])} % sooner than the steady state",
+            f"predicts, in place of {percent_less(base['layer_life_over_steady'])} %. If instead",
+            "the layer is stronger in creep, the effect shrinks, and it is gone when the creep",
+            f"strength ratio reaches about {sig(gone['creep_strength_ratio'], 2)}: the layer then",
+            "starts at its steady-state stress. Beyond that the layer gains stress during",
+            "the dwell and reaches its ductility a little later than the steady state",
+            "predicts. Creep strength ratios of that size correspond to the creep-rate ratios",
+            "of hundreds to thousands that the tests of @sec:tests would need. So the early",
+            "failure of the layer is a result for the thesis properties. The theorems, the",
+            "steady state and the allowance as a bound do not depend on them.",
+        ),
+        tables.sensitivity(results),
         text(
             f"@fig:redistribution shows the case of a {100 * history['layer_share']:.0f} % layer",
             f"loaded plastically to {history['load']:.0f} MPa. The solution of",

@@ -92,7 +92,7 @@ def published_tests(results: dict):
     """Measured reduction of the minimum creep rate against what load shedding explains."""
     study = results["published_tests"]
     rows = study["rows"]
-    fig, ax = _figure(0.46)
+    fig, ax = _figure(0.44)
     thick = [row for row in rows if row["layer_share"] > 0.05]
     thin = [row for row in rows if row["layer_share"] <= 0.05]
     ax.plot(
@@ -100,13 +100,21 @@ def published_tests(results: dict):
         [row["two_bar_reduction"] for row in thick],
         color=CONTEXT,
         linewidth=LINE,
-        label="two bars, steady state, 138 µm layer",
+        label="uniform 138 µm layer (two bars)",
     )
     ax.plot(
         [row["stress"] for row in thick],
         [row["reduction_with_layer_at_proof"] for row in thick],
         **REFERENCE,
         label="138 µm layer held at its proof stress",
+    )
+    graded = results["graded_layer"]["rows"][0]["by_shape"]["erfc"]["reduction"]
+    ax.plot(
+        [row["stress"] for row in thick],
+        [graded for _ in thick],
+        color=SECOND,
+        linewidth=LINE,
+        label="graded 138 µm layer, creep strength as hardness",
     )
     ax.plot(
         [row["stress"] for row in thick],
@@ -126,9 +134,9 @@ def published_tests(results: dict):
     )
     low, high = study["as_received_scatter"]
     ax.axhspan(low, high, color=BAND, linewidth=0, label="scatter of the as-received tests")
-    ax.set_ylim(0.5, 6.0)
+    ax.set_ylim(0.5, 4.5)
     ax.set_xlabel("Test stress (MPa)")
     ax.set_ylabel("As-received rate / carburised rate")
-    ax.legend(frameon=False, loc="upper right", ncols=1)
+    ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(0.0, 1.02), ncols=2)
     fig.tight_layout()
     return fig

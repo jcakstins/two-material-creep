@@ -64,6 +64,13 @@ DECLARED = (
         "by hand, with the derivative identity checked by the computer-algebra system and the "
         "conclusion checked against the solver. It is not in Lean.",
     ),
+    Result(
+        "many-bars",
+        "Theorem",
+        "Many bars: everything stays within the spread of the start",
+        ("M1", "M2", "M3"),
+    ),
+    Result("graded-steady", "Proposition", "Norton creep in many bars", ("M4",)),
 )
 
 

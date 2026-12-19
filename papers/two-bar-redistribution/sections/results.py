@@ -230,4 +230,86 @@ def section(paper: Context) -> list:
             "the sections. For a thin layer the effect vanishes: the bulk is then too lightly",
             "stressed to creep.",
         ),
+        "### More than two bars {#sec:many}",
+        text(
+            "A layer whose properties vary with depth can be cut into slices, each of them a",
+            "bar. Let bars $i = 1, ..., N$ have moduli $E_i$, shares $phi_i$, creep laws $f_i$",
+            "and mismatch strains $m_i$. They have one total strain $epsilon(t)$ and carry",
+            "the mean stress $P$ between them:",
+        ),
+        tb.equation(
+            "sigma_i / E_i + c_i + m_i = epsilon, quad sum_i phi_i sigma_i = P, quad "
+            "D^+ c_i = f_i (sigma_i)",
+            label="eq:bars",
+        ),
+        text(
+            "Let $sigma_i^*$ be steady-state stresses for the same load: they share the load,",
+            "and at them every bar creeps at one rate $dot(epsilon)^*$. Measure the start of",
+            "each bar by its *elastic over-strain* $q_i = (sigma_i (0) - sigma_i^*) \\/ E_i$,",
+            'and let $q_"max"$ and $q_"min"$ be the largest and the smallest of them. Both sets',
+            'of stresses carry the same load, so $q_"max" >= 0 >= q_"min"$.',
+        ),
+        tb.equation(
+            'q_i - q_"max" <= c_i (t) - dot(epsilon)^* t <= q_i - q_"min"',
+            label="eq:many",
+        ),
+        tb.equation(
+            '-q_"max" <= epsilon(t) - epsilon(0) - dot(epsilon)^* t <= -q_"min", quad '
+            'abs(sigma_i (t) - sigma_i^*) <= E_i (q_"max" - q_"min")',
+            label="eq:many-total",
+        ),
+        n.statement(
+            "many-bars",
+            """Let every creep law be non-decreasing in stress. Then @eq:many holds for every
+            bar at every instant $t$ of the dwell, and so do the two bounds of
+            @eq:many-total, on the total strain and on every stress.""",
+        ),
+        proof(
+            "Put $h_i (t) = q_i - c_i (t) + dot(epsilon)^* t$. Subtracting the first of",
+            "@eq:bars at time 0 from itself at time $t$ gives",
+            "$(sigma_i (t) - sigma_i^*) \\/ E_i = h_i (t) + epsilon(t) - epsilon(0) -",
+            "dot(epsilon)^* t$, in which the last three terms are the same for every bar. So",
+            "the bar with the largest $h_i$ at an instant is the bar with the largest",
+            "over-strain at that instant, which is not negative because both sets of stresses",
+            "carry the same load. That bar is at or above its steady-state stress, creeps at",
+            "least as fast as $dot(epsilon)^*$, and its $h_i$ does not rise. A finite family of",
+            "functions whose largest member never rises stays below its largest start value;",
+            'the Lean proof shows this with a slowly rising fence. Hence $h_i <= q_"max"$,',
+            'and in the same way $h_i >= q_"min"$, which is @eq:many. For the total strain,',
+            "apply the identity to a bar that is at or above its steady-state stress at time",
+            "$t$, and then to one that is at or below it. The stress bound follows from the",
+            "identity and the two bounds together.",
+        ),
+        text(
+            'For two bars $q_"max" - q_"min"$ is exactly the redistribution allowance $a^*$',
+            f"of {n.name('strain-bound')} (checked by computer algebra), so",
+            f"{n.name('many-bars')} carries that result to any number of materials: *the",
+            "allowance is the spread of the elastic over-strains at the start.* The proof",
+            "does not reduce the model to one equation, and it cannot use one-way movement of",
+            "the stresses, which fails for three or more bars: the stress of a slice in the",
+            "middle can rise and then fall (@sec:graded has an example from the solver). The",
+            "bound on the total strain is the one a creep test sees: the measured strain is",
+            'never more than $q_"max"$ behind the steady-state line nor more than $-q_"min"$',
+            "ahead of it.",
+        ),
+        tb.equation(
+            "sigma_i^* = (P kappa_i) / (sum_j phi_j kappa_j), quad "
+            "dot(epsilon)^* = (P / (sum_j phi_j kappa_j))^n, quad kappa_i = A_i^(-1\\/n)",
+            label="eq:graded",
+        ),
+        n.statement(
+            "graded-steady",
+            """Let every bar creep by Norton's law $A_i sigma^n$ with one exponent $n > 0$, under
+            a tensile load. Then the stresses of @eq:graded share the load, and at them every
+            bar creeps at the rate $dot(epsilon)^*$ given there.""",
+        ),
+        proof("By substitution."),
+        text(
+            "$kappa_i$ is the stress that bar $i$ needs for unit creep rate, its creep",
+            "strength. If the shares add to one, a section made wholly of a bulk material of",
+            "strength $kappa$ creeps at $(P \\/ kappa)^n$, so the sliced section creeps more",
+            "slowly by the factor $(sum_j phi_j kappa_j \\/ kappa)^n$: the $n$-th power of the",
+            "area mean of the creep strength, relative to the bulk. With $n$ near 10, a mean",
+            "strength 6 % above the bulk already lowers the creep rate by a factor of 1.8.",
+        ),
     ]

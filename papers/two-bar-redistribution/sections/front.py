@@ -7,7 +7,7 @@ from wording import count, sig, text
 
 TITLE = "Stress redistribution in two-material creep"
 SUBTITLE = (
-    "Machine-checked bounds for the two-bar model, with numbers and published creep tests "
+    "Machine-checked bounds for two and many bars, with numbers and published creep tests "
     "for carburised Type 316H steel"
 )
 DATE = "19 December 2026"
@@ -42,6 +42,9 @@ def section(paper: Context) -> list:
     tests = results["published_tests"]["rows"]
     thick = [row for row in tests if row["layer_share"] > 0.05]
     (thin,) = (row for row in tests if row["layer_share"] <= 0.05)
+    deep_row, thin_row, _ = results["graded_layer"]["rows"]
+    graded = [shape["reduction"] for shape in deep_row["by_shape"].values()]
+    graded_thin = [shape["reduction"] for shape in thin_row["by_shape"].values()]
     return [
         "---",
         text(
@@ -55,26 +58,30 @@ def section(paper: Context) -> list:
             "earlier development for a single material point. The stress of either bar obeys the",
             "relaxation equation of the single-point model with the elastic follow-up factor",
             "of a bar beside an elastic partner, although the partner creeps. Each stress then",
-            "moves one way only, towards its steady-state value. The creep strain of each bar",
-            "never departs from the steady-state line by more than the elastic follow-up",
-            "strain of the stress change, at any time, whether or not the redistribution is",
-            "complete. The single-point relaxation equation with a primary load, with the",
-            "bar's own steady-state stress in the place of the primary stress, is an upper",
-            "bound on the stress of the bar that sheds load. For Norton creep, elastic loading",
-            "leaves nothing to redistribute when the ratio of the moduli equals the ratio of",
-            "the creep coefficients raised to the power $1\\/n$. With published average",
-            "properties of carburised Type 316H steel at 550 °C the two numbers are",
-            f"{sig(central['modulus_ratio'])} and {sig(central['matching_ratio'])}, so it is",
-            "plastic loading, not creep, that creates the transient: it over-stresses the",
-            "layer, and the layer then reaches its creep ductility up to",
-            f"{100 * shorter:.0f} % sooner than the steady state predicts in the cases studied. In",
-            f"{count(len(tests))} published creep tests on pre-carburised specimens the minimum",
-            f"creep rate fell by factors of {sig(min(r['measured_reduction'] for r in thick), 2)}",
-            f"to {sig(max(r['measured_reduction'] for r in tests), 2)}. Load shedding with those",
-            f"properties explains {sig(thick[0]['two_bar_reduction'], 2)}, and for the thinnest",
-            "layer it could not explain the measured factor unless the layer carried about",
-            f"{thin['layer_stress_needed'] / 1000:.1f} GPa. No finite-element analysis is used.",
-            "Proofs, code and results can be regenerated from one repository.",
+            "moves one way only, towards its steady-state value, and the creep strain of each",
+            "bar never departs from the steady-state line by more than the elastic follow-up",
+            "strain of the stress change, whether or not the redistribution is complete. For",
+            "any number of bars, such as the slices of a graded layer, every creep strain, the",
+            "total strain and every stress stay within the spread of the elastic over-strains",
+            "at the start. With published average properties of carburised Type 316H steel at",
+            "550 °C, elastic loading leaves almost nothing to redistribute: the ratio of the",
+            f"moduli is {sig(central['modulus_ratio'])} and the ratio that would leave nothing is",
+            f"{sig(central['matching_ratio'])}. Plastic loading over-stresses the layer, which",
+            f"then reaches its creep ductility up to {100 * shorter:.0f} % sooner than the steady",
+            "state predicts in the cases studied; this needs a layer that is stronger in",
+            "tension than in creep, relative to the bulk, and disappears if the two are equal.",
+            f"In {count(len(tests))} published creep tests on pre-carburised specimens of one cast",
+            "the minimum creep rate fell by factors of",
+            f"{sig(min(r['measured_reduction'] for r in thick), 2)} to",
+            f"{sig(max(r['measured_reduction'] for r in tests), 2)}. A uniform layer with the",
+            f"average properties explains {sig(thick[0]['two_bar_reduction'], 2)}. A graded layer",
+            "whose creep strength is proportional to its measured hardness, with nothing",
+            f"fitted, explains {sig(min(graded), 2)} to {sig(max(graded), 2)} for the more heavily",
+            "carburised specimens, which is most of what was measured, but only",
+            f"{sig(max(graded_thin), 2)} for the thinnest layer, where",
+            f"{sig(thin['measured_reduction'], 2)} was measured. No single relation between",
+            "hardness and creep strength fits all the published data. No finite-element",
+            "analysis is used. Proofs, code and results can be regenerated from one repository.",
         ),
         text(
             "**Keywords:** creep; stress redistribution; elastic follow-up; two-bar model;",

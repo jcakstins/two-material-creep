@@ -19,6 +19,7 @@ from sections import (
     appendix_lean,
     assessment,
     front,
+    graded,
     introduction,
     model,
     numbers,
@@ -28,7 +29,7 @@ from sections import (
 )
 
 # In reading order. The statement on AI use closes the body, just before the references.
-BODY = (front, introduction, model, results, numbers, tests, assessment, statement)
+BODY = (front, introduction, model, results, numbers, tests, graded, assessment, statement)
 APPENDICES = (appendix_lean,)
 
 

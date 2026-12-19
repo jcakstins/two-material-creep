@@ -22,8 +22,9 @@ def section(paper: Context) -> list:
         "## Appendix A. The Lean statements behind each result {#app:lean}",
         text(
             "The list ties each numbered result of this paper to the Lean theorems that were",
-            "machine-checked, and names every part that is not in Lean. All the theorems are",
-            "in the file `lean/TwoMaterialCreep/TwoBar.lean` of the repository. They build on",
+            "machine-checked, and names every part that is not in Lean. The theorems for two",
+            "bars are in the file `lean/TwoMaterialCreep/TwoBar.lean` of the repository and",
+            "those for many bars in `lean/TwoMaterialCreep/Bars.lean`. They build on",
             "the definitions of a dwell and the comparison principle of the earlier",
             "development [@cakstins2026], which the Lean project imports at a fixed commit.",
             "The exact Lean text of every statement, with its hypotheses, is in",

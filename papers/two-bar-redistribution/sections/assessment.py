@@ -38,9 +38,18 @@ def section(paper: Context) -> list:
             "For the material that gains stress, the steady creep strain is itself an upper bound.",
         ),
         text(
+            "For a section in more than two materials, or a graded one cut into slices, the",
+            f"third and fourth steps become one: by {n.name('many-bars')} every creep strain is",
+            "within the spread of the elastic over-strains of the steady-state line, and that",
+            "spread needs only the two sets of stresses of the first two steps.",
+        ),
+        text(
             "For carburised Type 316H with the properties of @tbl:data, the second step is",
             "where the effect lies: elastic loading leaves almost nothing to redistribute,",
             "and plastic loading leaves the layer over-stressed by tens to hundreds of MPa.",
+            "That holds for those properties, in which the layer is far stronger in tension",
+            "than in creep relative to the bulk; @tbl:sensitivity and @sec:graded show the",
+            "over-stress shrinking to nothing as the two strengths approach each other.",
             "In the steady state the layer and the bulk creep at the same rate, so under a",
             "sustained load the layer, with the lower ductility, is the first to exhaust it;",
             "the over-stress from loading brings that forward by $a^*$. In this model the",
@@ -51,20 +60,31 @@ def section(paper: Context) -> list:
         ),
         "## Limits {#sec:limits}",
         bullets(
-            "*The model.* Two uniform bars under uniaxial stress. A real layer is graded in "
-            "carbon, hardness and creep strength, sits on a curved surface and is under "
-            "multiaxial stress. Primary creep, tertiary creep and cracking of the layer are "
+            "*The model.* Bars under uniaxial stress: two uniform ones, or the slices of a "
+            "layer graded by an assumed hardness profile. A real layer sits on a curved "
+            "surface and is under multiaxial stress, and how its creep strength varies with "
+            "depth has not been measured in the sources used. Primary creep, tertiary creep "
+            "and cracking of the layer are "
             "left out; the published tests report cracks in the layer by 0.5 % creep strain "
             "[@eatonmckay2022], after which the layer no longer carries its share. Loading is "
             "monotonic. Temperature is uniform and oxidation is ignored.",
-            f"*The theorems.* {n.name('reduction')} to {n.name('partner')} need only creep laws "
-            f"that do not decrease with stress. {n.name('norton')} and "
-            f"{n.name('displacement')} need Norton creep with one exponent in both bars. Parts "
-            "marked in Appendix A are not in Lean.",
+            f"*The theorems.* The relation between the stress and the two creep strains in "
+            f"{n.name('reduction')} uses equilibrium and compatibility only, so it holds for "
+            f"any creep behaviour, primary creep included; the bounds built on it do not "
+            f"extend so freely. {n.name('reduction')} to {n.name('partner')} need creep laws "
+            f"that depend on stress alone and do not decrease with it. {n.name('norton')} and "
+            f"{n.name('displacement')} need Norton creep with one exponent in both bars, and "
+            f"{n.name('graded-steady')} in every bar. {n.name('many-bars')} needs creep laws "
+            "that do not decrease with stress and a steady state for the load; it does not "
+            "show that the steady state is approached. The slices are a finite number of "
+            "bars; no statement is made for a continuous profile. Parts marked in Appendix A "
+            "are not in Lean.",
             "*The data.* The layer properties are averages taken from the thesis, which "
             "attributes them to a report that is not public. The comparison of @sec:tests "
             f"rests on {count(len(paper.results['published_tests']['rows']))} tests from one "
-            "paper, each condition and stress tested once.",
+            "paper, each condition and stress tested once, and that of @sec:graded adds two "
+            "tests on a second cast and two hardness values per condition, with the profile "
+            "between them assumed.",
             "*The literature.* R5, R6 and R66 are proprietary and were not consulted; "
             "everything said about assessment practice comes from public papers and the "
             "public newsletter. The search for earlier statements of these results covered "
@@ -74,7 +94,10 @@ def section(paper: Context) -> list:
             "solution [@hyde1996] was not read; it is cited on the thesis's authority. Earlier "
             "work on the time and the strain of redistribution in creeping structures, "
             "notably by Calladine and by Ainsworth, is known to this work only from "
-            "secondary descriptions and is not cited. "
+            "secondary descriptions and is not cited. The bound for many bars was not "
+            "searched for separately; classical bounding theorems for the deformation of "
+            "creeping structures, associated with Leckie, Martin and Ponter, are known to "
+            "this work by name only and may contain it. "
             "Analytical modelling of carburised specimens exists at the plant operator "
             "[@r5r6news56] and was not found in public. *Not found* is the strongest claim of "
             "novelty made here.",
@@ -88,7 +111,8 @@ def section(paper: Context) -> list:
             "creep-fatigue tests on carburised specimens belong. Second, thin- and",
             "thick-walled cylinders with a layer, for which the thesis has steady-state",
             "solutions and the question is again the time before the steady state. Third,",
-            "graded layers, with finite-element analysis where closed forms run out.",
+            "measured hardness profiles in place of the assumed ones of @sec:graded, and",
+            "finite-element analysis where closed forms run out.",
         ),
         "## Conclusions {#sec:conclusions}",
         steps(
@@ -106,8 +130,18 @@ def section(paper: Context) -> list:
             "direction. Plastic loading over-stresses the layer, and the layer then reaches "
             "its ductility sooner than the steady state predicts, by an amount the allowance "
             "bounds closely.",
+            "That early failure needs a layer that is stronger in tension than in creep, "
+            "relative to the bulk. It disappears when the two strengths are equal, as they "
+            "are if both follow hardness.",
+            f"For any number of bars, every creep strain, the total strain and every stress "
+            f"stay within the spread of the elastic over-strains at the start "
+            f"({n.name('many-bars')}); for two bars the spread is $a^*$.",
             "Published minimum creep rates of pre-carburised specimens are lower than load "
-            "shedding to a layer of the measured depth and those properties explains, and "
-            "for the shallowest layer lower than any credible layer strength explains.",
+            "shedding to a uniform layer of the measured depth and the average properties "
+            "explains. A graded layer whose creep strength is proportional to its measured "
+            "hardness explains most of the reduction in the more heavily carburised specimens "
+            "of one cast with nothing fitted, and not the reduction in the thinnest layer or "
+            "in the second cast. No single relation between hardness and creep strength fits "
+            "all the data.",
         ),
     ]
