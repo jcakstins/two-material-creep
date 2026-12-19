@@ -83,6 +83,11 @@ def number(value: float | str) -> float:
     return math.inf if value == "inf" else float(value)
 
 
+# The Lean files this part of the series rests on. Statements in later files of the same
+# project belong to later parts.
+LEAN_FILES = ("TwoBar.lean", "Bars.lean", "Graded.lean")
+
+
 def _statements() -> dict[str, Statement]:
     text = (ROOT / "docs" / "statements.md").read_text(encoding="utf-8")
     entry = re.compile(
@@ -94,7 +99,7 @@ def _statements() -> dict[str, Statement]:
     for match in entry.finditer(text):
         if match["file"]:
             file = match["file"]
-        else:
+        elif Path(file).name in LEAN_FILES:
             statements[match["id"]] = Statement(
                 match["id"], match["name"], file, match["status"] == "proved"
             )

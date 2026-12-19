@@ -7,7 +7,7 @@ single-point definitions they build on (`IsDwell`, `norton`, `smde`, ...) are in
 CreepLean library, https://github.com/jcakstins/creep-lean, at the commit pinned in
 `lean/lakefile.toml`.
 
-22 of 22 numbered statements are machine-checked.
+27 of 27 numbered statements are machine-checked.
 
 ## `lean/TwoMaterialCreep/TwoBar.lean`
 
@@ -417,4 +417,94 @@ this brackets the equivalent layer between the two other averages.
 theorem mean_reduction_overstates [Nonempty ι] {φ A : ι → ℝ} {n : ℝ} (hφ : ∀ i, 0 < φ i)
     (hA : ∀ i, 0 < A i) (hn : 1 ≤ n) :
     meanStrength φ A n ≤ ((∑ i, φ i * (A i)⁻¹) / ∑ i, φ i) ^ (1 / n)
+```
+
+## `lean/TwoMaterialCreep/Damage.lean`
+
+### D1: `bars_creepStrain_eq` (proved)
+
+**D1 (the creep strain of a slice, from the strain of the specimen).** The creep strain of
+bar `i` is the total strain gained since the start of the dwell, which is what a creep test on
+the whole section records, plus the elastic strain the bar has shed:
+
+    cᵢ(t) = ε(t) − ε(0) − (σᵢ(t) − σᵢ(0))/Eᵢ.
+
+```lean
+theorem bars_creepStrain_eq (h : IsBars E φ f P m T ε σ c) (i : ι) {t : ℝ}
+    (ht : t ∈ Icc 0 T) :
+    c i t = ε t - ε 0 - (σ i t - σ i 0) / E i
+```
+
+### D2: `bars_creepStrain_near_measured` (proved)
+
+**D2 (the specimen records the creep strain of every slice, to within the allowance).**
+Under the conditions of `M1`, at every instant the creep strain of bar `i` differs from the
+strain the specimen has gained since loading by the bar's start over-strain, to within
+`hi − lo`:
+
+    |cᵢ(t) − (ε(t) − ε(0)) − (σᵢ(0) − sᵢ)/Eᵢ| ≤ hi − lo.
+
+```lean
+theorem bars_creepStrain_near_measured [Nonempty ι] (hE : ∀ i, 0 < E i) (hφ : ∀ i, 0 < φ i)
+    (hf : ∀ i, Monotone (f i)) (hs : ∑ i, φ i * s i = P) (hr : ∀ i, f i (s i) = r)
+    (hlo : ∀ j, lo ≤ overStrain E s σ j) (hhi : ∀ j, overStrain E s σ j ≤ hi)
+    (h : IsBars E φ f P m T ε σ c) :
+    ∀ i, ∀ t ∈ Icc 0 T, |c i t - (ε t - ε 0) - overStrain E s σ i| ≤ hi - lo
+```
+
+### D3: `bars_damage_order` (proved)
+
+**D3 (slices crack in the order of their ductilities).** Under the conditions of `M1`, let
+each bar have a creep ductility `d i` that does not depend on stress or rate, so that its
+damage is `cᵢ/dᵢ`. If the ductility of bar `i` is below that of bar `j` by at least twice the
+allowance `hi − lo`, then bar `i` has reached unit damage by the time bar `j` does:
+
+    dᵢ + 2·(hi − lo) ≤ dⱼ  and  dⱼ ≤ cⱼ(t)   imply   dᵢ ≤ cᵢ(t).
+
+The creep strengths of the bars do not enter.
+
+```lean
+theorem bars_damage_order [Nonempty ι] (hE : ∀ i, 0 < E i) (hφ : ∀ i, 0 < φ i)
+    (hf : ∀ i, Monotone (f i)) (hs : ∑ i, φ i * s i = P) (hr : ∀ i, f i (s i) = r)
+    (hlo : ∀ j, lo ≤ overStrain E s σ j) (hhi : ∀ j, overStrain E s σ j ≤ hi)
+    (h : IsBars E φ f P m T ε σ c) {i j : ι} (hd : d i + 2 * (hi - lo) ≤ d j) :
+    ∀ t ∈ Icc 0 T, d j ≤ c j t → d i ≤ c i t
+```
+
+### D4: `norton_smde_steady_damageRate` (proved)
+
+**D4 (stress-modified ductility: damage rate in the steady state).** With Norton creep
+`Aᵢ·σⁿ` and the stress-modified ductility `Cᵢ·ε̇^n₁·σ^(−m₁)` in every bar, in the steady state
+of `M4` (stress `r·κᵢ`, with `κᵢ = Aᵢ^(−1/n)` and `r` the reference stress) the damage rate of
+bar `i` is
+
+    (rⁿ)^(1−n₁) · r^m₁ · κᵢ^m₁ / Cᵢ.
+
+Only `κᵢ^m₁ / Cᵢ` differs between bars. With one ductility constant in every bar the damage
+rates stand in the ratio of the creep strengths to the power `m₁`.
+
+```lean
+theorem norton_smde_steady_damageRate {ι : Type*} {A C : ι → ℝ} {n n₁ m₁ r : ℝ}
+    (hA : ∀ i, 0 < A i) (hC : ∀ i, 0 < C i) (hn : 0 < n) (hr : 0 < r) :
+    ∀ i, damageRate (smde (C i) n₁ m₁) (norton (A i) n) (r * A i ^ (-(1 / n))) =
+      (r ^ n) ^ (1 - n₁) * r ^ m₁ * ((A i ^ (-(1 / n))) ^ m₁ / C i)
+```
+
+### D5: `uniform_layer_damage_understates` (proved)
+
+**D5 (the uniform layer understates the damage rate where the layer is strongest).** Under
+the conditions of `G1`, with one ductility constant `C` in the layer, the steady-state damage
+rate of slice `i` is the damage rate of the equivalent uniform layer times `(κᵢ / mean κ)^m₁`.
+For `m₁ ≥ 0` some slice has a factor of at least one: the strongest slice is damaged faster
+than the uniform layer says.
+
+```lean
+theorem uniform_layer_damage_understates {ι : Type*} [Fintype ι] [Nonempty ι] {φ A : ι → ℝ}
+    {C n n₁ m₁ r : ℝ} (hφ : ∀ i, 0 < φ i) (hA : ∀ i, 0 < A i) (hC : 0 < C) (hn : 0 < n)
+    (hr : 0 < r) (hm₁ : 0 ≤ m₁) :
+    (∀ i, damageRate (smde C n₁ m₁) (norton (A i) n) (r * A i ^ (-(1 / n))) =
+        (A i ^ (-(1 / n)) / meanStrength φ A n) ^ m₁ *
+          damageRate (smde C n₁ m₁) (norton (equivalentCoefficient φ A n) n)
+            (r * equivalentCoefficient φ A n ^ (-(1 / n)))) ∧
+      ∃ i, 1 ≤ (A i ^ (-(1 / n)) / meanStrength φ A n) ^ m₁
 ```
