@@ -105,13 +105,15 @@ def _body(loaded: sources.Sources) -> list:
             f"strength ratio of {sig(earlier['strength_ratio'], 3)} and predicts a reduction "
             f"of {sig(thick[0]['reduction_with_earlier_ratio'], 2)}, inside the scatter of "
             "the as-received tests.",
-            "**One test with a thin layer is not explained by the load the layer carries.** "
+            "**One test with a thin layer falls well outside the model.** "
             f"A layer of {1000 * thin['carburised_depth']:.0f} µm, "
             f"{100 * thin['layer_share']:.1f} % of the section, lowered the creep rate by "
-            f"{sig(thin['measured_reduction'], 2)}. That needs a layer "
+            f"{sig(thin['measured_reduction'], 2)}. In the model that needs a layer "
             f"{sig(thin['strength_ratio_needed'], 2)} times stronger than the bulk, carrying "
             f"about {float(sig(thin['layer_stress_needed'], 2)):.0f} MPa, where its proof "
-            f"stress is {study['layer_proof_stress']:.0f} MPa.",
+            f"stress is {study['layer_proof_stress']:.0f} MPa. It is one test, and I found no "
+            "aged but uncarburised control for that pre-conditioning, so I read no more "
+            "into it than that.",
             "**Before the steady state, the creep strain of each bar stays within a fixed "
             "distance of the steady-state line, at every instant.** For a thin layer that "
             "distance is $a^* approx P (tau - rho) \\/ E$, with $P$ the applied stress, "
@@ -159,24 +161,15 @@ def _body(loaded: sources.Sources) -> list:
             ),
             label="fig:note",
         ),
-        "**Three questions that decide what this is worth.**",
+        "**Two questions.**",
         steps(
-            "**Is load carried by the layer the reason these specimens creep more slowly?** "
-            "Finding 1 assumes it is. But the thin layer and the second cast show "
-            "reductions well beyond what load sharing predicts from their hardness "
-            "(@tbl:note), and the paper reports "
-            "cracks in the layer of every crept specimen and points to residual stress as "
-            "well [@eatonmckay2022]. If something else slows the bulk, "
-            "a creep law for the layer that is backed out of a specimen's creep rate, the "
-            f"ratio of {earlier['creep_rate_ratio']:.0f} included, is not a property of the "
-            "layer. Is there a test that separates the two, such as one with the layer "
-            "machined off after pre-conditioning?",
-            "**If it is the reason, which creep strength of the layer should an assessment "
-            "use?** These tests need a creep-rate ratio of "
-            f"{float(sig(min(rates), 2)):.0f} to {float(sig(max(rates), 2)):.0f}, not "
-            f"{earlier['creep_rate_ratio']:.0f}. The choice sets the sign of $tau - rho$: "
-            "whether a layer of low creep ductility sheds load during a dwell or picks it "
-            "up.",
+            "**Which creep strength of the layer is nearer to what assessments use?** "
+            "The same model gives two very different layers from two sets of data: a "
+            f"creep-rate ratio of {earlier['creep_rate_ratio']:.0f} from the hollow specimen "
+            "behind my thesis value, and "
+            f"{float(sig(min(rates), 2)):.0f} to {float(sig(max(rates), 2)):.0f} from these "
+            "tests. Is the difference understood? It sets the sign of $tau - rho$: whether "
+            "a layer of low creep ductility sheds load during a dwell or picks it up.",
             "**Is finding 3 already known?** It looks like a special case of the classical "
             "deformation bounds for creep. If it is, I would rather cite the result than "
             "claim it.",
