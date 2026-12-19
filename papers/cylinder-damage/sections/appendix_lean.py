@@ -1,4 +1,4 @@
-"""Appendix A: which Lean statements stand behind each numbered result, and what the paper
+"""Appendix B: which Lean statements stand behind each numbered result, and what the paper
 derives without Lean."""
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ def _entry(n: Numbered, key: str) -> str:
 def section(paper: Context) -> list:
     n = paper.numbered
     return [
-        "## Appendix A. The Lean statements behind each result {#app:lean}",
+        "## Appendix B. The Lean statements behind each result {#app:lean}",
         text(
             "The theorems of this part are in the file `lean/TwoMaterialCreep/Cylinder.lean`",
             "of the repository. The equivalent uniform layer is in `Graded.lean` of Part II",

@@ -1,4 +1,4 @@
-"""Section 2: the model."""
+"""Section 2, first half: the model."""
 
 from __future__ import annotations
 
@@ -10,7 +10,8 @@ from wording import text
 
 def section(paper: Context) -> list:
     return [
-        "## The model {#sec:model}",
+        "## Setting: the model and what is known {#sec:model}",
+        "### The model {#sec:cylinder}",
         text(
             "A long cylinder has inner radius $a$ and outer radius $b$, closed ends, and",
             "pressures $p_a$ inside and $p_b$ outside. The stresses are radial $sigma_r$, hoop",

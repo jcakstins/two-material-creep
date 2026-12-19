@@ -31,8 +31,9 @@ def section(paper: Context) -> list:
             "deterministic and does not involve the AI model. It establishes that each Lean",
             "statement follows from the Lean definitions. It does not establish that the model",
             "of @sec:model describes a carburised tube, which is a modelling judgement, and the",
-            "proofs printed in @sec:results are accounts for the reader. Appendix A names",
-            f"what is not in Lean. The computer-algebra derivation has {sources.checks} steps,",
+            "proofs printed in @sec:results and Appendix A are accounts for the reader.",
+            "Appendix B names what is not in Lean. The computer-algebra derivation has",
+            f"{sources.checks} steps,",
             "each an exact identity in symbols, and all hold.",
         ),
         text(
