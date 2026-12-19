@@ -1,0 +1,52 @@
+[project]
+name = "two-material-creep"
+version = "0.1.0"
+description = "Numerical models of creep in structures made of two materials, to accompany the TwoMaterialCreep proofs."
+readme = "README.md"
+authors = [{ name = "Janis Cakstins" }]
+requires-python = ">=3.13"
+dependencies = [
+    # materials, creep laws, ductility and the single-point dwell: the earlier project
+    "creep-numerics",
+    "numpy>=2.3",
+    "scipy>=1.16",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0",
+    "ruff>=0.14",
+    # the computer-algebra system behind the derivations in symbolic/
+    "sympy>=1.14",
+]
+# What draws the figures and typesets the papers. tabard is not on PyPI: it is built from
+# source at a pinned commit, which needs a Rust toolchain (mise installs one).
+paper = [
+    "matplotlib>=3.10.9",
+    "tabard[matplotlib]",
+]
+
+[tool.uv.sources]
+creep-numerics = { git = "https://github.com/jcakstins/creep-lean", subdirectory = "numerics", rev = "a9220a6fca74c9501480e67d61b50a4f88145327" }
+tabard = { git = "https://github.com/jcakstins/tabard", rev = "3c413b461ddcb6a35ef72402e3b05d2c079ef380" }
+
+[build-system]
+requires = ["uv_build>=0.11.32,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers -q"
+
+[tool.ruff]
+line-length = 100
+# Where first-party modules live, so that imports sort the same way wherever ruff is run from:
+# the package, and the scripts of each paper (which import each other by bare name).
+src = ["src", "../papers/two-bar-redistribution"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = [
+    # Greek letters and the multiplication sign are wanted in docstrings, comments and labels
+    "RUF001", "RUF002", "RUF003",
+]
