@@ -1,8 +1,8 @@
 """The paper's numbered results: lemmas, propositions, theorems and corollaries.
 
 They are declared once, in the order they appear. From that one list come the numbers
-("Theorem 4"), the statement blocks, and the
-list in Appendix A that ties each result to the Lean statements behind it. The build stops
+("Proposition 4"), the statement blocks, and the list in Appendix B that ties each result to
+the Lean statements behind it. The build stops
 if a Lean statement is cited that does not exist or is not proved, or if a statement of the
 Lean development is cited nowhere.
 """
@@ -21,23 +21,39 @@ class Result:
     title: str
     lean: tuple[str, ...]  # IDs of the Lean statements it rests on; empty if derived by hand
     by_hand: str = ""  # what, if anything, is derived in the paper and not in Lean
+    standing: str = "setting"  # "setting": known or a few lines, proved in Appendix A; "new"
 
 
-# In order of appearance. Section 3 of the paper states and proves them.
+# In order of appearance. The supporting results are stated in Section 2 and proved in
+# Appendix A; the one result of this part's own is stated and proved where it is used.
 DECLARED = (
     Result("slice-strain", "Proposition", "The creep strain of a slice", ("D1",)),
     Result(
         "measured",
-        "Theorem",
+        "Proposition",
         "The specimen records the creep strain of every slice",
         ("D2",),
     ),
-    Result("order", "Theorem", "Slices crack in the order of their ductilities", ("D3",)),
+    Result("order", "Proposition", "Slices crack in the order of their ductilities", ("D3",)),
     Result(
         "stress-modified",
         "Proposition",
         "Stress-modified ductility in the steady state",
         ("D4", "D5"),
+    ),
+    Result(
+        "bar-steady",
+        "Proposition",
+        "The steady state of a round bar is uniaxial",
+        ("T1", "T2", "T3"),
+        "Lean takes the equal radial and hoop creep rates of T1 as a hypothesis of T2. That "
+        "the uniaxial state does creep with those rates is checked by computer algebra.",
+    ),
+    Result(
+        "thin-layer",
+        "Proposition",
+        "Hoop stress of a thin layer before the steady state",
+        ("T4",),
     ),
     Result(
         "service",
@@ -47,8 +63,10 @@ DECLARED = (
         "The identity is that of {slice_strain}, whose proof uses only the shared strain and so "
         "holds when the creep laws change with time; Lean states it for fixed laws. That the "
         "stress of the layer stays between its start value and its final steady-state value "
-        "is proved in Part II (its Theorem 3) for a uniform layer hardened at once and is "
-        "observed in the solver for a layer that hardens gradually.",
+        "is proved in Part II for a uniform layer hardened at once (two bars, with the bulk "
+        "as the bar that starts above its steady-state stress) and is observed in the solver "
+        "for a layer that hardens gradually.",
+        "new",
     ),
 )
 
@@ -98,7 +116,7 @@ class Numbered:
         and closes with the Lean statements that it rests on."""
         _, result = self._results[key]
         head = f"**{self.name(key)} ({result.title}).**"
-        tail = f"*[Lean: {self.lean(key)}]*" if result.lean else "*[See Appendix A]*"
+        tail = f"*[Lean: {self.lean(key)}]*" if result.lean else "*[See Appendix B]*"
         body = [" ".join(paragraph.split()) for paragraph in paragraphs]
         body[0] = f"{head} {body[0]}"
         body[-1] = f"{body[-1]} {tail}"

@@ -88,7 +88,7 @@ def number(value: float | str) -> float:
 
 # The Lean file this part of the series adds. The statements of the earlier files belong to
 # Part II and are cited from there.
-LEAN_FILES = ("Damage.lean",)
+LEAN_FILES = ("Damage.lean", "RoundBar.lean")
 
 
 def _statements() -> dict[str, Statement]:
@@ -128,18 +128,21 @@ def _versions() -> dict[str, str]:
     }
 
 
+SYMBOLIC = ("symbolic/damage.py", "symbolic/round_bar.py")
+
+
 def _symbolic_steps() -> int:
-    """Run the computer-algebra derivation and return how many of its steps held. The build
-    stops if any step fails."""
-    run = subprocess.run(
-        [sys.executable, "symbolic/damage.py"],
-        cwd=ROOT / "numerics",
-        capture_output=True,
-        text=True,
-    )
-    if run.returncode != 0 or "all steps hold" not in run.stdout:
-        raise SystemExit(f"symbolic/damage.py failed:\n{run.stdout[-2000:]}{run.stderr[-2000:]}")
-    return len(re.findall(r"^ok ", run.stdout, re.M))
+    """Run the computer-algebra derivations and return how many of their steps held. The
+    build stops if any step fails."""
+    steps = 0
+    for script in SYMBOLIC:
+        run = subprocess.run(
+            [sys.executable, script], cwd=ROOT / "numerics", capture_output=True, text=True
+        )
+        if run.returncode != 0 or "all steps hold" not in run.stdout:
+            raise SystemExit(f"{script} failed:\n{run.stdout[-2000:]}{run.stderr[-2000:]}")
+        steps += len(re.findall(r"^ok ", run.stdout, re.M))
+    return steps
 
 
 def _passed(command: list[str], count: str) -> int:

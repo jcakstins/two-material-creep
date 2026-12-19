@@ -4,8 +4,9 @@
 
 Nothing is computed here. sources.py says where every fact comes from; numbered.py holds the
 list of results and ties each to its Lean statements; sections/ holds the text, one module per
-section; figures.py and tables.py draw from the stored results. To change a number, change its
-source and rebuild.
+section (the supporting results in setting.py, their proofs in appendix_proofs.py);
+figures.py and tables.py draw from the stored results. To change a number, change its source
+and rebuild.
 """
 
 from __future__ import annotations
@@ -17,20 +18,32 @@ from context import Context
 from numbered import Numbered
 from sections import (
     appendix_lean,
+    appendix_proofs,
     assessment,
     cracking,
     ductility,
     front,
     introduction,
-    model,
-    results,
     service,
+    setting,
+    sideways,
     statement,
 )
 
-# In reading order. The statement on AI use closes the body, just before the references.
-BODY = (front, introduction, model, results, cracking, ductility, service, assessment, statement)
-APPENDICES = (appendix_lean,)
+# In reading order: the setting (the model and what is known, without proofs), then the
+# findings. The statement on AI use closes the body, just before the references.
+BODY = (
+    front,
+    introduction,
+    setting,
+    cracking,
+    ductility,
+    service,
+    sideways,
+    assessment,
+    statement,
+)
+APPENDICES = (appendix_proofs, appendix_lean)
 
 
 def build() -> tb.Report:

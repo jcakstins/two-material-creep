@@ -154,3 +154,41 @@ def versions(sources: Sources):
         "Software versions and the location of the sources.",
         "tbl:versions",
     )
+
+
+def sideways(results: dict):
+    study = results["sideways_stress"]
+    chosen = "ductility does not depend on rate"
+    rows = []
+    for case in study["rows"][0]["cases"]:
+        found = [row["cases"][case] for row in study["rows"]]
+        rows.append(
+            {
+                "Start of the dwell": case[0].upper() + case[1:],
+                "Hoop stress at the surface, lowest (MPa)": _span(
+                    [c["surface_hoop_lowest"] for c in found]
+                ),
+                "Over the axial stress carried": _span(
+                    [c["hoop_over_axial_carried"] for c in found]
+                ),
+                "Triaxiality at the surface, lowest": _span(
+                    [c["surface_triaxiality_lowest"] for c in found]
+                ),
+                "Triaxiality on the axis, highest": _span(
+                    [c["axis_triaxiality_highest"] for c in found], 3
+                ),
+                "Damage at the surface": _span(
+                    [c["damage_over_uniaxial"][chosen]["surface"] for c in found]
+                ),
+            }
+        )
+    return _table(
+        rows,
+        "Radial and hoop stress in the 7 mm test bar with the four published layers, graded "
+        f"by hardness in three assumed shapes, held at {study['load']:.0f} MPa until the "
+        f"specimen has crept {100 * study['dwell_strain']:g} %. Triaxiality and damage are "
+        "ratios to uniaxial tension; the damage is by ductility exhaustion with Spindler's "
+        "factor for a ductility that does not depend on rate. The axial stress carried is "
+        "that of the surface above that of the axis at the same instant.",
+        "tbl:sideways",
+    )

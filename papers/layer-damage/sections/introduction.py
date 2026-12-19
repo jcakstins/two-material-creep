@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from context import Context
 from facts import facts, span
-from wording import steps, text
+from wording import bullets, steps, text
 
 
 def section(paper: Context) -> list:
@@ -43,23 +43,43 @@ def section(paper: Context) -> list:
             "layer forms while the component is under load. Does that change the damage?",
         ),
         text(
-            "On the first, four results are machine-checked (@sec:results). The creep",
-            "strain of each slice is the creep strain the specimen",
-            "records, to within a fixed allowance, so what a calculation has to supply is the",
-            "ductility of each slice and nothing else about its strain. On the second, the",
-            f"depth of cracking in {f.tests} published tests follows the creep strain and is",
-            "insensitive to the creep rate, and it gives an effective ductility that rises",
-            "through the layer from near zero at the surface to",
-            f"{span([row['strain_at_carburised_depth'] for row in f.full], 3)} % at the",
-            f"carburised depth. On the third, {n.name('service')} gives the sign: a layer that",
-            "hardens under load gains stress, so its creep strain is below that of the",
-            "component, where a specimen carburised before loading can start with its layer",
-            "over-stressed.",
+            "**What is new here.** Novelty is claimed only in the sense that these were not",
+            "found in the literature searched; R5 itself, R6 and internal reports were not",
+            "available, and the work rests on public papers only.",
+        ),
+        bullets(
+            f"*From published tests.* In {f.tests} sectioned tests the depth of cracking "
+            "follows the creep strain and is insensitive to the creep rate (@sec:cracking).",
+            "*From published tests.* The cracking gives an effective ductility that rises "
+            "through the layer, from near zero at the surface to "
+            f"{span([row['strain_at_carburised_depth'] for row in f.full], 3)} % at the "
+            "carburised depth. A single ductility for the layer, as in the earlier estimate, "
+            "does not describe it (@sec:cracking, @sec:ductility).",
+            "*Model with a published ductility law.* The uniform layer that is exact for the "
+            "creep rate understates the damage rate at the surface by a factor of "
+            f"{span(f.surface_factors)} (@sec:ductility).",
+            "*Proved for a uniform layer hardened at once, solver otherwise.* A layer that "
+            "hardens under load lags the section in creep strain, by at most an elastic "
+            f"strain ({n.name('service')}, @sec:service). The difference between a "
+            "pre-carburised specimen and plant is therefore bounded, and small.",
+            "*Solver, with the steady state proved.* The radial and hoop stresses of a round "
+            "bar, which bars in parallel leave out, change the damage counted at the surface "
+            "by a few per cent, in the safe direction (@sec:sideways).",
         ),
         text(
-            "Everything here is uniaxial. A pressurised cylinder adds a multiaxial stress",
-            "state and with it a ductility that depends on triaxiality; that is the subject",
-            "of the next part. R5 itself, R6 and internal reports were not available: the",
-            "work rests on public papers only.",
+            "**What is known and used here.** The slices of a section that strain together",
+            "share one creep strain to within an elastic strain, which Part II made exact as",
+            "the redistribution allowance. That a stronger layer carries more stress and",
+            "that a ductility which falls with stress is then lower in it are immediate.",
+            "That plastic or creep strain in the core puts a layer into hoop compression is",
+            "well known, and in the analyses of [@cakstins2020] it had gone by the end of the",
+            "dwell. These are stated in",
+            "@sec:setting as six short propositions, machine-checked, with proofs in",
+            "Appendix A. They are the scene, not the findings.",
+        ),
+        text(
+            "Everything here is uniaxial loading. A pressurised cylinder adds a multiaxial",
+            "stress state that does not die away and with it a ductility that depends on",
+            "triaxiality; that is the subject of Part IV.",
         ),
     ]

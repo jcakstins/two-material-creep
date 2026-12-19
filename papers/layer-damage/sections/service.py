@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import tabard as tb
+
 import tables
 from context import Context
 from facts import facts, signed, span
-from wording import sig, text
+from wording import proof, sig, text
 
 
 def section(paper: Context) -> list:
@@ -23,11 +25,38 @@ def section(paper: Context) -> list:
             "afterwards, some beyond the proof stress of the bulk. A component in plant is",
             "loaded first and carburises over years under that load. The layer then forms at",
             "the stress of the metal around it and gains stress only as it hardens and the",
-            f"section creeps. {n.name('service')} gives the consequence for its creep strain,",
-            "and @tbl:service the size, for a layer of the published share and a creep",
-            "strength in the range that the published creep rates need (Part II). The layer",
-            "was hardened at once, and in proportion to time while the specimen crept by",
-            "0.1 % and by 1 %; the three gave the same lag to the figures shown.",
+            "section creeps. Whether damage read from pre-carburised specimens carries over",
+            "to plant depends on what that does to the creep strain of the layer.",
+        ),
+        tb.equation(
+            "0 <= epsilon (t) - epsilon (0) - c_L (t) = (sigma_L (t) - P) / E <= "
+            "(P (rho - 1) (1 - phi)) / (E (1 + phi (rho - 1)))",
+            label="eq:lag",
+        ),
+        n.statement(
+            "service",
+            """Let all slices have one modulus $E$ and be loaded while alike, so that each
+            starts at the mean stress $P$. Let a layer of share $phi$ then harden under the
+            held load, to a creep strength $rho$ times that of the bulk. While the stress
+            $sigma_L$ of the layer stays between $P$ and its final steady-state value, its
+            creep strain $c_L$ is below the creep strain of the specimen by the amount in
+            @eq:lag, which is not negative and is at most the right side of @eq:lag.""",
+        ),
+        proof(
+            f"The equality is {n.name('slice-strain')} with $sigma_L (0) = P$; its proof uses",
+            "only the shared strain, so it holds while the creep law changes. The final",
+            "steady-state stress of the layer is $rho P \\/ (1 + phi (rho - 1))$.",
+        ),
+        text(
+            "The condition on the stress is proved in Part II for a uniform layer hardened at",
+            "once (two bars, with the bulk as the bar that starts above its steady-state",
+            "stress) and is observed in the solver for a layer that hardens gradually. So the",
+            "effect of carburising under load has a sign and a bound: the layer lags the",
+            "section, by no more than an elastic strain. @tbl:service gives the size for a",
+            "layer of the published share and a creep strength in the range that the",
+            "published creep rates need (Part II). The layer was hardened at once, and in",
+            "proportion to time while the specimen crept by 0.1 % and by 1 %; the three gave",
+            "the same lag to the figures shown.",
         ),
         tables.service(results),
         text(
