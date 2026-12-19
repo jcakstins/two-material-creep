@@ -31,6 +31,7 @@ LEAN_ROOT = Path(__file__).resolve().parent.parent
 STATEMENTS_FILE = LEAN_ROOT.parent / "docs" / "statements.md"
 FILES = [
     "TwoMaterialCreep/TwoBar.lean",
+    "TwoMaterialCreep/Bars.lean",
 ]
 NAMESPACE = "TwoMaterialCreep"
 # An optional docstring, then `theorem name`, then the signature up to the first ` :=`

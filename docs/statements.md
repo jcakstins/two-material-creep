@@ -7,7 +7,7 @@ single-point definitions they build on (`IsDwell`, `norton`, `smde`, ...) are in
 CreepLean library, https://github.com/jcakstins/creep-lean, at the commit pinned in
 `lean/lakefile.toml`.
 
-14 of 14 numbered statements are machine-checked.
+18 of 18 numbered statements are machine-checked.
 
 ## `lean/TwoMaterialCreep/TwoBar.lean`
 
@@ -274,4 +274,79 @@ theorem twoBar_zero_load_damage {E₁ E₂ φ₁ φ₂ A₁ A₂ n m T C n₁ m�
       (A₂ / (A₂ + A₁ * (φ₂ / φ₁) ^ n)) ^ (1 - n₁) *
         nortonSmdeDamage E₂ (A₂ + A₁ * (φ₂ / φ₁) ^ n) n (followUp E₁ E₂ φ₁ φ₂)
           (startStress E₁ E₂ φ₁ φ₂ 0 m) T C n₁ m₁
+```
+
+## `lean/TwoMaterialCreep/Bars.lean`
+
+### M1: `bars_creepStrain_bounds` (proved)
+
+**M1 (creep strain stays within the spread of the start over-strains).** Let `s` be the
+steady state for the load: the stresses `s i` share the load and every bar creeps at the one
+rate `r` there. Let the elastic over-strains at the start, `(σᵢ(0) − sᵢ)/Eᵢ`, all lie between
+`lo` and `hi`. Then for every bar and at every instant
+
+    (σᵢ(0) − sᵢ)/Eᵢ − hi ≤ cᵢ(t) − r·t ≤ (σᵢ(0) − sᵢ)/Eᵢ − lo.
+
+The creep strain of each bar is within `hi − lo` of the steady-state line, whatever the
+number of bars, whatever the creep laws (non-decreasing in stress) and however far the
+redistribution has gone. For two bars `hi − lo` is the allowance of statement `S2`.
+
+```lean
+theorem bars_creepStrain_bounds [Nonempty ι] (hE : ∀ i, 0 < E i) (hφ : ∀ i, 0 < φ i)
+    (hf : ∀ i, Monotone (f i)) (hs : ∑ i, φ i * s i = P) (hr : ∀ i, f i (s i) = r)
+    (hlo : ∀ j, lo ≤ overStrain E s σ j) (hhi : ∀ j, overStrain E s σ j ≤ hi)
+    (h : IsBars E φ f P m T ε σ c) :
+    ∀ i, ∀ t ∈ Icc 0 T,
+      overStrain E s σ i - hi ≤ c i t - r * t ∧ c i t - r * t ≤ overStrain E s σ i - lo
+```
+
+### M2: `bars_totalStrain_bounds` (proved)
+
+**M2 (total strain).** Under the conditions of `M1` the total strain, which is what a creep
+test on the whole section records, stays between `−hi` and `−lo` of the steady-state line:
+
+    −hi ≤ ε(t) − ε(0) − r·t ≤ −lo.
+
+It never lags the line by more than the largest start over-strain and never leads it by more
+than the largest start under-strain.
+
+```lean
+theorem bars_totalStrain_bounds [Nonempty ι] (hE : ∀ i, 0 < E i) (hφ : ∀ i, 0 < φ i)
+    (hf : ∀ i, Monotone (f i)) (hs : ∑ i, φ i * s i = P) (hr : ∀ i, f i (s i) = r)
+    (hlo : ∀ j, lo ≤ overStrain E s σ j) (hhi : ∀ j, overStrain E s σ j ≤ hi)
+    (h : IsBars E φ f P m T ε σ c) :
+    ∀ t ∈ Icc 0 T, -hi ≤ ε t - ε 0 - r * t ∧ ε t - ε 0 - r * t ≤ -lo
+```
+
+### M3: `bars_stress_bounds` (proved)
+
+**M3 (stress).** Under the conditions of `M1` the stress of every bar stays within
+`Eᵢ·(hi − lo)` of its steady-state stress, at every instant. With more than two bars a stress
+need not move one way, but it cannot leave this band.
+
+```lean
+theorem bars_stress_bounds [Nonempty ι] (hE : ∀ i, 0 < E i) (hφ : ∀ i, 0 < φ i)
+    (hf : ∀ i, Monotone (f i)) (hs : ∑ i, φ i * s i = P) (hr : ∀ i, f i (s i) = r)
+    (hlo : ∀ j, lo ≤ overStrain E s σ j) (hhi : ∀ j, overStrain E s σ j ≤ hi)
+    (h : IsBars E φ f P m T ε σ c) :
+    ∀ i, ∀ t ∈ Icc 0 T, |σ i t - s i| ≤ E i * (hi - lo)
+```
+
+### M4: `nortonBars_steady` (proved)
+
+**M4 (steady state for Norton creep in every bar).** With Norton creep `Aᵢ·σⁿ` in every
+bar, a common exponent and a tensile load, the stresses
+
+    sᵢ = P·κᵢ / Σⱼ φⱼ·κⱼ,      κᵢ = Aᵢ^(−1/n),
+
+share the load and every bar creeps at the rate `(P / Σⱼ φⱼ·κⱼ)ⁿ` there. Compared with the
+same section in one material with coefficient `A`, the creep rate is lower by the factor
+`(Σⱼ φⱼ·(A/Aⱼ)^(1/n))ⁿ` when the shares add to one.
+
+```lean
+theorem nortonBars_steady {ι : Type*} [Fintype ι] [Nonempty ι] {φ A : ι → ℝ} {n P : ℝ}
+    (hφ : ∀ i, 0 < φ i) (hA : ∀ i, 0 < A i) (hn : 0 < n) (hP : 0 ≤ P) :
+    (∑ i, φ i * (P * A i ^ (-(1 / n)) / ∑ j, φ j * A j ^ (-(1 / n))) = P) ∧
+      ∀ i, norton (A i) n (P * A i ^ (-(1 / n)) / ∑ j, φ j * A j ^ (-(1 / n))) =
+        (P / ∑ j, φ j * A j ^ (-(1 / n))) ^ n
 ```
