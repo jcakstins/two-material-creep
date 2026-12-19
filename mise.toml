@@ -60,6 +60,7 @@ run = [
   "uv run python symbolic/bars.py",
   "uv run python symbolic/graded.py",
   "uv run python symbolic/damage.py",
+  "uv run python symbolic/cylinder.py",
 ]
 
 [tasks.test]
@@ -83,6 +84,7 @@ dir = "numerics"
 run = [
   "uv run python ../papers/two-bar-redistribution/study.py",
   "uv run python ../papers/layer-damage/study.py",
+  "uv run python ../papers/cylinder-damage/study.py",
 ]
 
 [tasks."study:check"]
@@ -91,14 +93,16 @@ dir = "numerics"
 run = [
   "uv run python ../papers/two-bar-redistribution/study.py --check",
   "uv run python ../papers/layer-damage/study.py --check",
+  "uv run python ../papers/cylinder-damage/study.py --check",
 ]
 
 [tasks.paper]
-description = "Typeset the papers of Parts II and III, each from its results.json"
+description = "Typeset the papers of Parts II to IV, each from its results.json"
 dir = "numerics"
 run = [
   "uv run --group paper python ../papers/two-bar-redistribution/paper.py",
   "uv run --group paper python ../papers/layer-damage/paper.py",
+  "uv run --group paper python ../papers/cylinder-damage/paper.py",
 ]
 
 [tasks.note]
