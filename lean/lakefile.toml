@@ -1,0 +1,23 @@
+name = "TwoMaterialCreep"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["TwoMaterialCreep"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+weak.linter.style.header = false # personal project: no Mathlib copyright header
+
+# The definitions and theorems for one dwell at one material point (relaxation, elastic
+# follow-up, ductility-exhaustion damage, the comparison principle) come from the earlier
+# project, pinned to one commit. Mathlib comes with it, at the version that project pins.
+[[require]]
+name = "CreepLean"
+git = "https://github.com/jcakstins/creep-lean"
+rev = "a9220a6fca74c9501480e67d61b50a4f88145327"
+subDir = "lean"
+
+[[lean_lib]]
+name = "TwoMaterialCreep"
