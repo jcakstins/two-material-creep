@@ -184,9 +184,9 @@ def _body(loaded: sources.Sources) -> list:
         "**More, if it is of interest:**",
         bullets(
             (
-                f"The paper behind this note ({PAPER_PAGES} pages), with proofs and code, at "
-                f"[{url.removeprefix('https://')}]({url}): "
-                f"[paper.pdf]({url}/blob/main/papers/two-bar-redistribution/paper.pdf)."
+                f"At [{url.removeprefix('https://')}]({url}): the proofs, the code and the "
+                f"[{PAPER_PAGES}-page paper]"
+                f"({url}/blob/main/papers/two-bar-redistribution/paper.pdf) behind this note."
                 if url
                 else f"The paper behind this note ({PAPER_PAGES} pages), with proofs and "
                 "code: on request."
