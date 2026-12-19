@@ -29,7 +29,7 @@ published tests. Each part has a long paper and a short note that says what was 
 | Part II | [Stress redistribution in two-material creep](https://github.com/jcakstins/two-material-creep/blob/main/papers/two-bar-redistribution/part-2-two-material-creep.pdf) | 19 | Before the steady state, the creep strain of each bar stays within a fixed distance of the steady-state line. A uniform layer with the mean creep strength gives the creep rate of a graded layer exactly, but not the stress within it. |
 | Note on Part II | [How strong in creep is a carburised layer?](https://github.com/jcakstins/two-material-creep/blob/main/papers/two-bar-redistribution/part-2-note.pdf) | 2 | Published tests need a carburised layer about twice as strong in creep as the bulk, and one thin-layer test falls outside the model. |
 | Part III | [Creep damage through a carburised layer](https://github.com/jcakstins/two-material-creep/blob/main/papers/layer-damage/part-3-layer-damage.pdf) | 10 | A creep test records the creep strain of every slice of the layer, so the damage at the surface is set by the ductility there. In published sectioned tests the depth of cracking follows the creep strain and hardly the creep rate. |
-| Part IV (planned) | Damage in carburised cylinders under pressure: multiaxial stress and triaxiality | | |
+| Part IV | [Creep damage in a carburised cylinder](https://github.com/jcakstins/two-material-creep/blob/main/papers/cylinder-damage/part-4-cylinder-damage.pdf) | 11 | In the steady state a pressurised wall is bars in parallel in a reduced stress. At a surface with no pressure on it the triaxiality and Spindler's ductility factor are the same with or without a layer. |
 | Part V (planned) | Cyclic loading with plasticity in two bars | | |
 
 Part I is in [creep-lean](https://github.com/jcakstins/creep-lean); Parts II onwards are in
@@ -108,8 +108,43 @@ each slice, under uniaxial load, and sets that against published tests.
   one way is proved for a uniform layer hardened at once and observed in the solver
   otherwise.
 
-The model is uniaxial and has no cracks in it. Pressurised cylinders are left to the next
-part.
+The model is uniaxial and has no cracks in it. Pressurised cylinders are the subject of
+Part IV.
+
+## Part IV: creep damage in a carburised cylinder
+
+The paper is [`papers/cylinder-damage/part-4-cylinder-damage.pdf`](papers/cylinder-damage/part-4-cylinder-damage.pdf).
+It takes Parts II and III to a long pressurised cylinder with closed ends whose creep
+strength varies with radius in any way: a carburised layer on a tube.
+
+- **7 numbered statements, all proved in Lean 4** (C1 to C7).
+- **What is proved.** With no axial creep the axial force is that of closed ends, for any
+  grading. The hoop strain at any radius follows from that of the outer surface to within an
+  elastic strain, so in the steady state the creep strain rate at any depth is that of the
+  surface times the square of the ratio of the radii, whatever the wall is made of. The
+  stress state at a point, as a multiaxial ductility rule sees it, is the one ratio of
+  radial to von Mises stress: at a surface with no pressure on it the triaxiality is 1/√3
+  and Spindler's factor is one number, with or without a layer, and with the pressure inside
+  it is nowhere lower. The steady state for any grading is that of bars in parallel in the
+  reduced stress σ̄·r^(2/n), so the equivalent uniform layer of Part II applies unchanged. A
+  layer that hardens towards a free surface does not raise the triaxiality within itself.
+- **Numbers for the published layers on illustrative tubes** (3 mm wall). The layer is 1 to
+  5 % of the wall, lowers the creep rate by a factor of 1.1 to 1.4, and carries about twice
+  the von Mises stress of a surface without it, if creep strength follows hardness.
+  Spindler's factor at the surface is 0.47 to 0.69 for three published sets of constants.
+- **Before the steady state**, by a solver written for this part and checked against Lamé's
+  solution and the closed form: the creep strain of the layer lags what the diameter records
+  by 0.07 to 0.13 % strain at a reference stress of 100 MPa, whether the layer is there at
+  loading or forms under pressure. These are observations, not theorems.
+- **A prediction, not checked against any test.** If Spindler's factor holds in the layer,
+  the cracking that reached the carburised depth at about 1.4 % creep strain in the uniaxial
+  tests would reach it in a tube at a hoop creep strain of the outer surface of 0.7 to 0.8 %,
+  for the constants that go with a ductility that does not depend on rate (0.5 to 0.9 % over
+  the three sets).
+
+Steady creep of graded cylinders has its own literature, which was not reviewed: no claim is
+made that the steady-state formula is new. No test on a pressurised carburised tube was
+available.
 
 ## Layout
 
@@ -119,11 +154,13 @@ part.
 | `lean/TwoMaterialCreep/Bars.lean` | The same for any number of bars: the definition and statements M1 to M4. |
 | `lean/TwoMaterialCreep/Graded.lean` | A graded layer against the uniform layer with average properties: statements G1 to G4. |
 | `lean/TwoMaterialCreep/Damage.lean` | Creep damage in each bar: statements D1 to D5, the statements of Part III. |
+| `lean/TwoMaterialCreep/Cylinder.lean` | A pressurised cylinder with a graded wall: statements C1 to C7, the statements of Part IV. |
 | `lean/scripts/status.py` | Asks Lean which axioms each theorem depends on, and writes `docs/statements.md`. |
 | `docs/statements.md` | Every numbered statement with its exact Lean text and status. Generated; do not edit. |
-| `numerics/symbolic/two_bar.py`, `bars.py`, `graded.py`, `damage.py` | Computer algebra (SymPy): the derivations behind the statements, done exactly. |
+| `numerics/symbolic/two_bar.py`, `bars.py`, `graded.py`, `damage.py`, `cylinder.py` | Computer algebra (SymPy): the derivations behind the statements, done exactly. |
 | `numerics/src/two_material_creep/` | The Python package: the two-bar and many-bar models integrated directly, the closed forms, a layer graded by a hardness profile, and the data for carburised Type 316H and for the published tests, each value with its source. |
 | `papers/layer-damage/study.py` | The numerical study of Part III: published crack depths against creep strain, the stress-modified ductility at the local stress of the layer, and a layer that hardens under load. It writes its own `results.json`. |
+| `papers/cylinder-damage/study.py`, `paper.py` | The numerical study and the paper of Part IV: the published layers on illustrative tubes, the time before the steady state, and what the uniaxial cracking would mean in a tube. |
 | `papers/layer-damage/paper.py` | Typesets the Part III paper from that `results.json`, the Lean statement list and `refs.bib`. The text is in `sections/`. |
 | `papers/two-bar-redistribution/study.py` | The numerical study. It writes `results.json`, the source of the numbers in the paper. |
 | `papers/two-bar-redistribution/paper.py` | Typesets the paper from `results.json`, the Lean statement list and `refs.bib`. The text is in `sections/`, one module per section. |
@@ -162,7 +199,7 @@ provides and takes several minutes.
 | `lint` | Lint and format check of all Python. |
 | `test` | The unit tests of the package. |
 | `study:check` | Reruns the numerical study (a few seconds) and compares it with the stored `results.json` to one part in a million. |
-| `paper` | Typesets the papers of Parts II and III. Each build stops if a statement that the paper cites is missing or unproved, or if a derivation step or a test fails. |
+| `paper` | Typesets the papers of Parts II to IV. Each build stops if a statement that the paper cites is missing or unproved, or if a derivation step or a test fails. |
 | `note` | Typesets the two-page note. |
 
 Each task also runs on its own, for example `mise run proofs`.
@@ -171,7 +208,9 @@ Each task also runs on its own, for example `mise run proofs`.
 
 Lean guarantees that each numbered statement follows from the definitions of the two-bar model
 in `TwoBar.lean` and the many-bar model in `Bars.lean` and `Graded.lean`, and the single-point definitions they
-import. A statement counts as proved only
+import. The cylinder statements in `Cylinder.lean` take the equilibrium equation and the
+steady-state form of the stress as hypotheses; they are not derived from a three-dimensional
+continuum in Lean. A statement counts as proved only
 when Lean reports that it depends on nothing but the axioms `propext`, `Classical.choice` and
 `Quot.sound`.
 
