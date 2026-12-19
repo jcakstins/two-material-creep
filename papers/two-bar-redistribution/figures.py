@@ -32,32 +32,43 @@ def _figure(height: float, rows: int = 1, columns: int = 1, **subplots):
 
 
 def redistribution(results: dict):
-    """One dwell after plastic loading: the layer's stress with its two bounds, and the creep
-    strain of both bars about the steady-state line."""
+    """One dwell after plastic loading: the stress of each bar over the applied stress, with
+    the single-point bound on the layer, and the creep strain of both bars about the
+    steady-state line."""
     history = results["history"]
     hours = np.array(history["hours"])
     stress = np.array(history["stress"])
     creep = np.array(history["creep_strain"])
     constant = history["time_constant"]
-    steady_layer = history["steady_stresses"][1]
     shown = hours > 0.0
 
+    # Stress over the applied stress, which is the stress in a bar without a layer.
+    load = history["load"]
     fig, (left, right) = _figure(0.44, 1, 2)
+    left.axhline(1.0, color=MUTED, linewidth=0.6)
     left.semilogx(
         hours[shown] / constant,
-        np.array(history["single_point_stress"])[shown],
+        np.array(history["single_point_stress"])[shown] / load,
         color=CONTEXT,
         linewidth=LINE,
         label="single point",
     )
-    left.semilogx(
-        hours[shown] / constant, stress[1][shown], color=ACCENT, linewidth=LINE, label="two bars"
-    )
-    left.axhline(steady_layer, **REFERENCE, label="steady state")
+    # the bars are named on their curves; the legend holds the two comparisons
+    start = 1.5e-4
+    left.semilogx(hours[shown] / constant, stress[1][shown] / load, color=ACCENT, linewidth=LINE)
+    left.semilogx(hours[shown] / constant, stress[0][shown] / load, color=SECOND, linewidth=LINE)
+    left.text(start, stress[1][shown][0] / load + 0.06, "layer", color=MUTED, va="bottom")
+    left.text(start, stress[0][shown][0] / load - 0.06, "bulk", color=MUTED, va="top")
+    for steady in history["steady_stresses"]:
+        left.axhline(steady / load, **REFERENCE, label="steady state")
     left.set_xlim(1e-4, hours[-1] / constant)
+    left.set_ylim(0.5, 2.7)
     left.set_xlabel("Time / time constant")
-    left.set_ylabel("Stress in the layer (MPa)")
-    left.legend(frameon=False, loc="lower left", bbox_to_anchor=(0.0, 0.08))
+    left.set_ylabel("Stress / applied stress")
+    handles, labels = left.get_legend_handles_labels()
+    left.legend(
+        handles[:2], labels[:2], frameon=False, loc="center left", bbox_to_anchor=(0.0, 0.37)
+    )
 
     # Creep strain beyond the steady-state line, as a percentage, over the first eight time
     # constants: the layer above the line, the bulk below, the allowance of the theorem.

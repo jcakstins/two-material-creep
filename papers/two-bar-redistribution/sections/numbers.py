@@ -158,9 +158,10 @@ def section(paper: Context) -> list:
             figures.redistribution(results),
             caption=(
                 f"The {100 * history['layer_share']:.1f} % layer loaded plastically to "
-                f"{history['load']:.0f} MPa. Left: stress in the layer in the two-bar model, "
-                "with the single-point bound of @eq:single above it and the steady state "
-                "below (logarithmic time axis). Right: creep strain of each bar beyond the "
+                f"{history['load']:.0f} MPa. Left: stress in each bar over the applied stress, "
+                "which is the stress in a bar without a layer, with the single-point bound of "
+                "@eq:single on the layer and the steady states (logarithmic time axis). "
+                "Right: creep strain of each bar beyond the "
                 "steady-state line, with the redistribution allowance (shaded)."
             ),
             label="fig:redistribution",
