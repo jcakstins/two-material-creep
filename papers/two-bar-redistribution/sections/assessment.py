@@ -69,13 +69,14 @@ def section(paper: Context) -> list:
             f"*The theorems.* The relation between the stress and the two creep strains in "
             f"{n.name('reduction')} uses equilibrium and compatibility only, so it holds for "
             f"any creep behaviour, primary creep included; the bounds built on it do not "
-            f"extend so freely. {n.name('reduction')} to {n.name('partner')} need creep laws "
+            f"extend so freely. {n.name('reduction')} to {n.name('partner')}, "
+            f"{n.name('strain-bound')} and {n.name('upper-bound')} need creep laws "
             f"that depend on stress alone and do not decrease with it. {n.name('norton')} and "
             f"{n.name('displacement')} need Norton creep with one exponent in both bars, and "
             f"{n.name('graded-steady')} in every bar. {n.name('many-bars')} needs creep laws "
             "that do not decrease with stress and a steady state for the load; it does not "
             "show that the steady state is approached. The slices are a finite number of "
-            "bars; no statement is made for a continuous profile. Parts marked in Appendix A "
+            "bars; no statement is made for a continuous profile. Parts marked in Appendix B "
             "are not in Lean.",
             "*The data.* Everything measured comes from one published paper: "
             f"{count(len(paper.results['published_tests']['rows']))} creep tests on carburised "
@@ -119,31 +120,15 @@ def section(paper: Context) -> list:
         ),
         "## Conclusions {#sec:conclusions}",
         steps(
-            f"In the two-bar model the stress of each bar obeys the single-point relaxation "
-            f"equation with the elastic follow-up factor; the partner's creep changes the creep "
-            f"law in it and nothing else ({n.name('reduction')}).",
-            f"Each stress moves one way. The creep strain of each bar stays within the "
-            f"redistribution allowance $a^* = Z (sigma(0) - sigma^*) \\/ E$ of the steady-state "
-            f"line at every instant ({n.name('one-way')}, {n.name('strain-bound')}).",
-            f"For the bar that sheds stress the single-point equation with primary load, "
-            f"aimed at the bar's steady-state stress, is an upper bound on stress, creep "
-            f"strain and damage ({n.name('upper-bound')}).",
-            "Read through the steady state, the published creep rates of the more heavily "
-            "carburised specimens need a layer about twice as strong in creep as the bulk. "
-            "Its published hardness and proof stress say the same. An earlier creep-rate "
-            "ratio from a hollow specimen is far lower and does not account for those tests.",
-            "After plastic loading the layer sheds stress if it is stronger in tension than "
-            "in creep, relative to the bulk, and gains stress otherwise; for a thin layer the "
-            "allowance is the elastic strain of the mean stress times the difference of the "
-            "two ratios. The published values allow either sign.",
+            f"The creep strain of each bar stays within the redistribution allowance "
+            f"$a^* = Z (sigma(0) - sigma^*) \\/ E$ of the steady-state line at every instant, "
+            f"whether or not the redistribution is complete ({n.name('strain-bound')}).",
             f"For any number of bars, every creep strain, the total strain and every stress "
             f"stay within the spread of the elastic over-strains at the start "
             f"({n.name('many-bars')}); for two bars the spread is $a^*$.",
-            "A graded layer whose creep strength is proportional to its measured hardness "
-            "explains most of the reduction in the more heavily carburised specimens of one "
-            "cast with nothing fitted, and not the reduction in the thinnest layer or in the "
-            "second cast. No single relation between hardness and creep strength fits all "
-            "the data.",
+            f"For the bar that sheds stress the single-point equation with primary load, "
+            f"aimed at the bar's steady-state stress, is an upper bound on stress, creep "
+            f"strain and damage ({n.name('upper-bound')}).",
             f"For Norton creep with one exponent, a uniform layer with the area mean of the "
             f"creep strength reproduces the steady creep rate and the load carried by a "
             f"graded layer exactly, and loses the stress within the layer, which is higher "
@@ -151,5 +136,22 @@ def section(paper: Context) -> list:
             f"({n.name('uniform-equivalent')}). A uniform layer with the mean creep "
             f"coefficient is always weaker than that, and one with the mean rate reduction "
             f"always stronger ({n.name('other-averages')}).",
+            "Read through the steady state, the published creep rates of the more heavily "
+            "carburised specimens need a layer about twice as strong in creep as the bulk. "
+            "Its published hardness and proof stress say the same. An earlier creep-rate "
+            "ratio from a hollow specimen is far lower and does not account for those tests.",
+            "A graded layer whose creep strength is proportional to its measured hardness "
+            "explains most of the reduction in the more heavily carburised specimens of one "
+            "cast with nothing fitted, and not the reduction in the thinnest layer or in the "
+            "second cast. No single relation between hardness and creep strength fits all "
+            "the data.",
+            "After plastic loading the layer sheds stress if it is stronger in tension than "
+            "in creep, relative to the bulk, and gains stress otherwise; for a thin layer the "
+            "allowance is the elastic strain of the mean stress times the difference of the "
+            "two ratios. The published values allow either sign.",
+            f"These rest on two known results of the model: the stress of each bar obeys the "
+            f"single-point relaxation equation with the elastic follow-up factor, where the "
+            f"partner's creep changes the creep law and nothing else ({n.name('reduction')}), "
+            f"and each stress moves one way ({n.name('one-way')}).",
         ),
     ]

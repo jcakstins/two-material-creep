@@ -1,13 +1,39 @@
-"""Section 1: why the two-bar model, what is known, what this paper adds."""
+"""Section 1: the question, what is new here, and what is known and used."""
 
 from __future__ import annotations
 
 from context import Context
-from wording import bullets, text
+from wording import bullets, sig, text
+
+
+def _span(values: list[float], digits: int = 3) -> str:
+    return f"{sig(min(values), digits)} to {sig(max(values), digits)}"
+
+
+def _whole(values: list[float]) -> str:
+    low, high = (f"{float(sig(value, 2)):.0f}" for value in (min(values), max(values)))
+    return f"{low} to {high}"
 
 
 def section(paper: Context) -> list:
     n = paper.numbered
+    results = paper.results
+    study = results["published_tests"]
+    thick = [row for row in study["rows"] if row["layer_share"] > 0.05]
+    needed = [row["strength_ratio_needed"] for row in thick]
+    rate_ratios = [row["creep_rate_ratio_needed"] for row in thick]
+    earlier = study["earlier_value"]
+    published = [
+        row
+        for row in results["cases"]["rows"]
+        if row["strength_ratio"] > earlier["strength_ratio"] + 1e-9
+    ]
+    over = [100 * row["layer_over_strain"] for row in published]
+    surface = [
+        shape["surface_stress_over_uniform"]
+        for row in results["uniform_or_graded"]["rows"]
+        for shape in row["by_shape"].values()
+    ]
     return [
         "## Introduction {#sec:intro}",
         text(
@@ -48,51 +74,77 @@ def section(paper: Context) -> list:
             "checks the theorems built on them, a numerical solver that does not use the",
             "theorems puts numbers on them, and published tests are set against the result.",
         ),
-        "**What is shown.**",
+        text(
+            "**What is new here.** Each item names its kind of evidence. *New* means not found",
+            "in the literature that was searched, and no more (@sec:limits).",
+        ),
         bullets(
-            f"*One equation.* The stress of either bar obeys the single-point relaxation "
-            f"equation, with the follow-up factor of a bar beside an elastic partner and "
-            f"with the difference of the two creep rates as the creep law ({n.name('reduction')}). "
-            f"The follow-up factor for an elastic partner is classical "
-            f"[@robinson1955; @boylenakamura1987]. Every theorem of the earlier paper about a "
-            f"dwell then applies.",
-            f"*One direction.* Each stress moves monotonically to its steady-state value and "
-            f"does not overshoot ({n.name('one-way')}).",
-            f"*A bound on creep strain that needs no redistribution time.* The creep strain of "
-            f"each bar is within one elastic follow-up strain of the steady-state line at "
-            f"every instant ({n.name('strain-bound')}).",
+            f"*A bound on creep strain that needs no redistribution time.* The creep strain "
+            f"of each bar is within one elastic follow-up strain, the *redistribution "
+            f"allowance*, of the steady-state line at every instant, whether or not the "
+            f"redistribution is complete ({n.name('strain-bound')}; proved in Lean).",
+            f"*The same for any number of bars.* Every creep strain, the total strain and "
+            f"every stress stay within the spread of the elastic over-strains at the start "
+            f"({n.name('many-bars')}; proved in Lean). The slices of a graded layer are the "
+            f"application.",
             f"*A link to the assessment equation.* The relaxation equation with primary load, "
             f"with the bar's own steady-state stress as the primary stress, bounds the stress "
             f"and the damage of the bar that sheds load from above; the steady state bounds "
-            f"them from below ({n.name('upper-bound')}).",
-            f"*A matching condition.* For Norton creep, elastic loading already gives the "
-            f"steady-state stresses when $E_2\\/E_1 = (A_1\\/A_2)^(1\\/n)$ ({n.name('norton')}).",
-            f"*Many bars.* For any number of bars the creep strains, the total strain and the "
-            f"stresses stay within the spread of the elastic over-strains at the start "
-            f"({n.name('many-bars')}); a graded layer is the application.",
-            "*Published tests.* Published creep rates of pre-carburised specimens need a "
-            "layer about twice as strong in creep as the bulk, which is what its published "
-            "hardness and proof stress suggest, and far more than an earlier value "
-            "(@sec:tests). A layer graded as its measured hardness, with nothing fitted, "
-            "explains one set of tests and not the others (@sec:graded).",
-            "*The transient.* After plastic loading the layer sheds stress if it is stronger "
-            "in tension than in creep, relative to the bulk, and gains stress otherwise; the "
-            "published values allow either (@sec:numbers).",
+            f"them from below ({n.name('upper-bound')}; proved in Lean).",
+            f"*What a uniform layer with average properties keeps and loses.* A uniform layer "
+            f"with the area mean of the creep strength gives the steady creep rate of a "
+            f"graded layer exactly, and the two other natural averages lie either side of it "
+            f"({n.name('uniform-equivalent')}, {n.name('other-averages')}; proved in Lean). It "
+            f"does not give the stress within the layer: for the published layers, graded as "
+            f"their hardness, the stress at the surface is {_span(surface)} times that of the "
+            f"uniform layer (formula evaluated on published hardness values, with an assumed "
+            f"profile between them; @sec:graded).",
+            f"*How strong the layer is in creep.* Published creep rates of pre-carburised "
+            f"specimens, read through the steady state, need a layer {_span(needed, 2)} times "
+            f"stronger in creep than the bulk: a creep-rate ratio of {_whole(rate_ratios)} at "
+            f"one stress, against an earlier value of {earlier['creep_rate_ratio']:.0f}. "
+            f"That is what the layer's published hardness and proof stress suggest. One test "
+            f"on a thin layer falls outside the model (read from published tests; "
+            f"@sec:tests). A layer graded as its measured hardness, with nothing fitted, "
+            f"explains one set of tests and not the others (@sec:graded).",
+            f"*The transient in those specimens is bounded, and its sign is open.* After "
+            f"plastic loading the layer sheds stress if it is stronger in tension than in "
+            f"creep, relative to the bulk, and gains stress otherwise. The published values "
+            f"allow either, and bound the layer's creep strain to within {sig(min(over), 1)} "
+            f"to +{sig(max(over), 1)} % strain of the steady-state line (closed form, checked "
+            f"against a solver that does not use the theorems; @sec:numbers).",
         ),
         text(
-            "**What is claimed as new, and what is not.** The reduction, the follow-up factor",
-            "and the steady state are known. Structures of two or more bars under cyclic load",
+            "**What is known and used here.** @sec:model states these without proof, and",
+            "Appendix A proves them. The one tool of the proofs is the comparison principle",
+            f"of the earlier paper ({n.name('comparison')}).",
+        ),
+        bullets(
+            f"The stress of either bar obeys the single-point relaxation equation with the "
+            f"follow-up factor of a bar beside an elastic partner, which is classical "
+            f"[@robinson1955; @boylenakamura1987] ({n.name('reduction')}). Every theorem of the "
+            f"earlier paper about a dwell then applies.",
+            f"Each stress moves one way to its steady-state value and does not overshoot "
+            f"({n.name('one-way')}).",
+            f"A partner that creeps faster leaves more stress on the other bar "
+            f"({n.name('partner')}).",
+            f"For Norton creep the steady state is classical [@hyde1996; @cakstins2020]. "
+            f"Elastic loading already gives it when $E_2\\/E_1 = (A_1\\/A_2)^(1\\/n)$, which "
+            f"follows in two lines ({n.name('norton')}); so does the steady state of many "
+            f"bars ({n.name('graded-steady')}).",
+            f"With no load, a mismatch stress relaxes as a single point with a larger creep "
+            f"coefficient ({n.name('displacement')}).",
+        ),
+        text(
+            "**The limits of the claim.** Structures of two or more bars under cyclic load",
             "have been solved for shakedown and ratchetting, for clad components",
             "[@messner2018] and for twin-wall blades with creep [@skamniotis2022]; those",
             "analyses address the cyclic state and not the transient of a single dwell with",
             "two creep laws. Approximate allowances for redistribution, of the form of a",
             "steady creep strain plus an elastic strain, are reported for the assessment of",
-            "creep crack growth in sources that were not available to this work. The",
-            "statements above are exact, two-sided and machine-checked for this structure, and",
-            "the matching",
-            "condition, the bound by the single-point equation and the comparison with the",
-            "published tests were not found in the literature that was searched (@sec:limits",
-            "lists what was and was not read). No claim is made that they are absent from",
-            "textbooks on creep of structures, which could not be consulted.",
+            "creep crack growth in sources that were not available to this work. The bounds",
+            "above are exact, two-sided and machine-checked for this structure. No claim is",
+            "made that they are absent from textbooks on creep of structures, which could not",
+            "be consulted.",
         ),
     ]

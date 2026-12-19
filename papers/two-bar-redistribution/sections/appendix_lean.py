@@ -1,4 +1,4 @@
-"""Appendix A: which Lean statements stand behind each numbered result, and what the paper
+"""Appendix B: which Lean statements stand behind each numbered result, and what the paper
 derives without Lean."""
 
 from __future__ import annotations
@@ -13,13 +13,14 @@ def _entry(n: Numbered, key: str) -> str:
     theorems = ", ".join(f"{sid} `{name}`" for sid, name in n.theorem_names(key))
     lean = f"{theorems}." if theorems else "No Lean statement in this repository."
     by_hand = n.by_hand(key)
-    return f"**{n.name(key)}.** {lean}" + (f" *Note:* {by_hand}" if by_hand else "")
+    where = " Proof in Appendix A." if n.standing(key) == "setting" and theorems else ""
+    return f"**{n.name(key)}.** {lean}{where}" + (f" *Note:* {by_hand}" if by_hand else "")
 
 
 def section(paper: Context) -> list:
     n = paper.numbered
     return [
-        "## Appendix A. The Lean statements behind each result {#app:lean}",
+        "## Appendix B. The Lean statements behind each result {#app:lean}",
         text(
             "The list ties each numbered result of this paper to the Lean theorems that were",
             "machine-checked, and names every part that is not in Lean. The theorems for two",

@@ -1,8 +1,9 @@
 """The paper's numbered results: lemmas, propositions, theorems and corollaries.
 
-They are declared once, in the order they appear. From that one list come the numbers
-("Theorem 4"), the statement blocks, and the
-list in Appendix A that ties each result to the Lean statements behind it. The build stops
+They are declared once, in the order they appear: first the supporting results of Section 2,
+which are known or follow in a few lines and are proved in Appendix A, then the new results
+of Section 3. From that one list come the numbers ("Theorem 4"), the statement blocks, and
+the list in Appendix B that ties each result to the Lean statements behind it. The build stops
 if a Lean statement is cited that does not exist or is not proved, or if a statement of the
 Lean development is cited nowhere.
 """
@@ -21,9 +22,11 @@ class Result:
     title: str
     lean: tuple[str, ...]  # IDs of the Lean statements it rests on; empty if derived by hand
     by_hand: str = ""  # what, if anything, is derived in the paper and not in Lean
+    standing: str = "new"  # "setting": known or a few lines, proved in Appendix A; or "new"
 
 
-# In order of appearance. Section 3 of the paper states and proves them.
+# In order of appearance. Section 2 states the supporting results and Appendix A proves them;
+# Section 3 states and proves the new ones.
 DECLARED = (
     Result(
         "comparison",
@@ -31,22 +34,13 @@ DECLARED = (
         "Comparison principle",
         (),
         "Machine-checked in the earlier project (its statement O1) and used from there.",
+        standing="setting",
     ),
-    Result("reduction", "Proposition", "One relaxation equation", ("R1", "R2")),
-    Result("one-way", "Theorem", "The stresses move one way", ("S1", "S6", "S7")),
+    Result("reduction", "Proposition", "One relaxation equation", ("R1", "R2"), standing="setting"),
     Result(
-        "strain-bound",
-        "Theorem",
-        "Creep strain stays within one follow-up strain of the steady-state line",
-        ("S2",),
+        "one-way", "Theorem", "The stresses move one way", ("S1", "S6", "S7"), standing="setting"
     ),
-    Result(
-        "upper-bound",
-        "Theorem",
-        "The single-point equation with primary load is an upper bound",
-        ("S3", "S4"),
-    ),
-    Result("partner", "Proposition", "A partner that creeps faster", ("S5",)),
+    Result("partner", "Proposition", "A partner that creeps faster", ("S5",), standing="setting"),
     Result(
         "norton",
         "Proposition",
@@ -54,6 +48,7 @@ DECLARED = (
         ("N1", "N2", "N3"),
         "Part (iii), the time constant, is derived with the computer-algebra system and "
         "checked against the solver. It is not in Lean.",
+        standing="setting",
     ),
     Result(
         "displacement",
@@ -63,6 +58,16 @@ DECLARED = (
         "Part (iii), that the damage of bar 2 falls as the partner creeps faster, is derived "
         "by hand, with the derivative identity checked by the computer-algebra system and the "
         "conclusion checked against the solver. It is not in Lean.",
+        standing="setting",
+    ),
+    Result(
+        "graded-steady", "Proposition", "Norton creep in many bars", ("M4",), standing="setting"
+    ),
+    Result(
+        "strain-bound",
+        "Theorem",
+        "Creep strain stays within one follow-up strain of the steady-state line",
+        ("S2",),
     ),
     Result(
         "many-bars",
@@ -70,7 +75,12 @@ DECLARED = (
         "Many bars: everything stays within the spread of the start",
         ("M1", "M2", "M3"),
     ),
-    Result("graded-steady", "Proposition", "Norton creep in many bars", ("M4",)),
+    Result(
+        "upper-bound",
+        "Theorem",
+        "The single-point equation with primary load is an upper bound",
+        ("S3", "S4"),
+    ),
     Result(
         "uniform-equivalent",
         "Theorem",
@@ -79,6 +89,7 @@ DECLARED = (
     ),
     Result("other-averages", "Proposition", "Two other averages lie either side", ("G3", "G4")),
 )
+assert all(result.standing in ("setting", "new") for result in DECLARED)
 
 
 class Numbered:
@@ -126,11 +137,15 @@ class Numbered:
         and closes with the Lean statements that it rests on."""
         _, result = self._results[key]
         head = f"**{self.name(key)} ({result.title}).**"
-        tail = f"*[Lean: {self.lean(key)}]*" if result.lean else "*[See Appendix A]*"
+        tail = f"*[Lean: {self.lean(key)}]*" if result.lean else "*[See Appendix B]*"
         body = [" ".join(paragraph.split()) for paragraph in paragraphs]
         body[0] = f"{head} {body[0]}"
         body[-1] = f"{body[-1]} {tail}"
         return "\n>\n".join("> " + paragraph for paragraph in body)
+
+    def standing(self, key: str) -> str:
+        """ "setting" for a supporting result proved in Appendix A, "new" for a finding."""
+        return self._results[key][1].standing
 
     def by_hand(self, key: str) -> str:
         """What the paper derives for a result without Lean, with the results it names."""

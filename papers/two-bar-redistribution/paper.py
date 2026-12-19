@@ -17,20 +17,23 @@ from context import Context
 from numbered import Numbered
 from sections import (
     appendix_lean,
+    appendix_proofs,
     assessment,
+    findings,
     front,
     graded,
     introduction,
-    model,
     numbers,
-    results,
+    setting,
     statement,
     tests,
 )
 
-# In reading order. The statement on AI use closes the body, just before the references.
-BODY = (front, introduction, model, results, tests, numbers, graded, assessment, statement)
-APPENDICES = (appendix_lean,)
+# In reading order: the setting (the model and what is known), the new results, then the
+# published tests and the numbers. The statement on AI use closes the body, just before the
+# references. Appendix A proves the supporting results; Appendix B lists the Lean statements.
+BODY = (front, introduction, setting, findings, tests, numbers, graded, assessment, statement)
+APPENDICES = (appendix_proofs, appendix_lean)
 
 
 def build() -> tb.Report:
