@@ -53,6 +53,6 @@ def section(paper: Context) -> list:
             "it, transfers from a bar to a tube; and the steady state. An interrupted test on",
             "a pressurised carburised tube, sectioned as the uniaxial tests were, would check",
             "it directly, and would tell the three sets of constants apart: they give hoop",
-            f"strains from {span([min(v) for v in f.hoop_strain.values()])} %.",
+            f"strains from {span([x for v in f.hoop_strain.values() for x in v])} %.",
         ),
     ]
