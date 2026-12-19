@@ -27,8 +27,8 @@ published tests. Each part has a long paper and a short note that says what was 
 | Part I | [Elastic follow-up and creep damage in a dwell](https://github.com/jcakstins/creep-lean/blob/main/papers/topic1-elastic-follow-up/part-1-elastic-follow-up.pdf) | 40 | Under stated conditions, a larger follow-up factor never gives less creep damage. For Norton creep the damage of a dwell follows one curve with a single peak. |
 | Note on Part I | [The most damaging creep rate in a relaxation dwell](https://github.com/jcakstins/creep-lean/blob/main/papers/topic1-elastic-follow-up/part-1-note.pdf) | 5 | The short version of Part I. |
 | Part II | [Stress redistribution in two-material creep](https://github.com/jcakstins/two-material-creep/blob/main/papers/two-bar-redistribution/part-2-two-material-creep.pdf) | 19 | Before the steady state, the creep strain of each bar stays within a fixed distance of the steady-state line. A uniform layer with the mean creep strength gives the creep rate of a graded layer exactly, but not the stress within it. |
-| Note on Part II | [How strong in creep is a carburised layer?](https://github.com/jcakstins/two-material-creep/blob/main/papers/two-bar-redistribution/part-2-note.pdf) | 2 | Published tests need a carburised layer about twice as strong in creep as the bulk, and one thin-layer test falls outside the model. |
-| Part III | [Creep damage through a carburised layer](https://github.com/jcakstins/two-material-creep/blob/main/papers/layer-damage/part-3-layer-damage.pdf) | 12 | In published sectioned tests the depth of cracking follows the creep strain and hardly the creep rate, which gives an effective ductility that rises from near zero at the surface. A uniform layer with the mean strength understates the damage rate at the surface. The radial and hoop stresses a layer sets up in a round test bar change the damage there by a few per cent. |
+| Note on Parts II to IV | [Creep and creep damage in a carburised layer](https://github.com/jcakstins/two-material-creep/blob/main/papers/two-bar-redistribution/part-2-note.pdf) | 2 | The findings of Parts II to IV in two pages, for a reader who knows the subject. |
+| Part III | [Creep damage through a carburised layer](https://github.com/jcakstins/two-material-creep/blob/main/papers/layer-damage/part-3-layer-damage.pdf) | 12 | In published sectioned tests the depth of cracking follows the creep strain and hardly the creep rate, which gives an effective ductility that rises from near zero at the surface. A uniform layer with the mean strength understates the damage rate at the surface. A check agrees with what is known for uniaxial specimens: radial and hoop stress change the damage at the surface by only a few per cent. |
 | Part IV | [Creep damage in a carburised cylinder](https://github.com/jcakstins/two-material-creep/blob/main/papers/cylinder-damage/part-4-cylinder-damage.pdf) | 12 | At a surface with no pressure on it the triaxiality and Spindler's ductility factor are the same with or without a layer, and a layer that hardens towards the surface does not raise the triaxiality within itself. If that factor holds in the layer, cracking would reach the carburised depth in a tube at about half the creep strain of the uniaxial tests: a prediction, untested. |
 | Part V (planned) | Cyclic loading with plasticity in two bars | | |
 
@@ -39,7 +39,8 @@ development of Part I at a pinned commit.
 ## Part II: stress redistribution in two-material creep
 
 The paper is [`papers/two-bar-redistribution/part-2-two-material-creep.pdf`](papers/two-bar-redistribution/part-2-two-material-creep.pdf),
-and its two-page note is [`part-2-note.pdf`](papers/two-bar-redistribution/part-2-note.pdf).
+and [`part-2-note.pdf`](papers/two-bar-redistribution/part-2-note.pdf) is a two-page note on the
+findings of Parts II to IV.
 It treats two bars in parallel, each with its own stiffness, creep law and ductility, in the
 time before the steady state, for any start of the dwell (elastic loading, plastic loading,
 a mismatch strain).
@@ -111,14 +112,14 @@ the setting, with those proofs in an appendix.
   loading can have up to 0.2 % more. The identity is proved; that the layer's stress rises
   one way is proved for a uniform layer hardened at once and observed in the solver
   otherwise.
-- **Radial and hoop stress in the round test bar.** A layer that carries more axial stress
-  than the core is squeezed around its circumference while it sheds that stress. In a 7 mm
-  bar with the published layers, solved as rings with a Poisson's ratio of 0.3, the surface
-  hoop stress reaches 33 to 87 MPa in compression, the triaxiality at the surface falls to
-  0.79 to 0.88 of its uniaxial value, and the damage counted at the surface with a published
-  multiaxial ductility factor is 0.93 to 0.98 of the uniaxial count. In steady creep the bar
-  is uniaxial again (proved), so bars in parallel are exact there. Plastic strain on loading
-  is taken as axial, and residual stress from carburising is not modelled.
+- **A check: radial and hoop stress in the round test bar.** These are known to matter
+  little in a uniaxial specimen, and the model agrees. In a 7 mm bar with the published
+  layers, solved as rings with a Poisson's ratio of 0.3, the surface hoop stress reaches 33
+  to 87 MPa in compression while the layer sheds axial stress, and the damage counted at the
+  surface with a published multiaxial ductility factor is 0.93 to 0.98 of the uniaxial
+  count. In steady creep the bar is uniaxial again (proved), so bars in parallel are exact
+  there. Plastic strain on loading is taken as axial, and residual stress from carburising
+  is not modelled.
 - **9 numbered statements, all proved in Lean 4**: D1 to D5 on the many-bar model of
   Part II, and T1 to T4 on a solid round bar.
 
@@ -184,7 +185,7 @@ available.
 | `papers/layer-damage/paper.py` | Typesets the Part III paper from that `results.json`, the Lean statement list and `refs.bib`. The text is in `sections/`. |
 | `papers/two-bar-redistribution/study.py` | The numerical study. It writes `results.json`, the source of the numbers in the paper. |
 | `papers/two-bar-redistribution/paper.py` | Typesets the paper from `results.json`, the Lean statement list and `refs.bib`. The text is in `sections/`, one module per section. |
-| `papers/two-bar-redistribution/note.py` | Typesets `part-2-note.pdf`, a two-page note on what the published tests say about the creep strength of the layer, from the same `results.json`. |
+| `papers/two-bar-redistribution/note.py` | Typesets `part-2-note.pdf`, a two-page note on the findings of Parts II to IV, from the `results.json` of each part. |
 | `papers/kit/` | The look of the papers: page layouts and the STIX Two fonts. |
 | `mise.toml`, `.github/workflows/ci.yml` | Pinned tools and the tasks that rerun everything. |
 
