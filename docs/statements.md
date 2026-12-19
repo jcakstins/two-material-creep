@@ -7,7 +7,7 @@ single-point definitions they build on (`IsDwell`, `norton`, `smde`, ...) are in
 CreepLean library, https://github.com/jcakstins/creep-lean, at the commit pinned in
 `lean/lakefile.toml`.
 
-34 of 34 numbered statements are machine-checked.
+38 of 38 numbered statements are machine-checked.
 
 ## `lean/TwoMaterialCreep/TwoBar.lean`
 
@@ -658,4 +658,88 @@ theorem graded_layer_radial_le {a b n c r : ℝ} {κ σr σe : ℝ → ℝ} (ha 
     (hderiv : ∀ r ∈ Icc a b, HasDerivAt σr (2 / Real.sqrt 3 * σe r / r) r)
     (hr : r ∈ Icc a b) (hfree : σr b = 0) (hup : ∀ s ∈ Icc r b, κ r ≤ κ s) :
     σr r ≤ -(n / Real.sqrt 3) * (c * κ r) * (r ^ (-(2 / n)) - b ^ (-(2 / n)))
+```
+
+## `lean/TwoMaterialCreep/RoundBar.lean`
+
+### T1: `bar_sideways_contraction` (proved)
+
+**T1 (one sideways contraction).** Let `u` be the radial displacement rate in a solid bar
+of radius `b`, continuous up to the axis, and let the axial strain rate `e` be the same at
+every radius. If there is no change of volume, `u' + u/r + e = 0`, then
+
+    u(r) = −e·r/2,    so    u'(r) = u(r)/r = −e/2:
+
+the radial and hoop strain rates are both half the axial rate with the sign changed, at every
+radius, whatever the bar is made of.
+
+```lean
+theorem bar_sideways_contraction {b e : ℝ} {u du : ℝ → ℝ}
+    (hcont : ContinuousOn u (Icc 0 b))
+    (hderiv : ∀ r ∈ Ioo 0 b, HasDerivAt u (du r) r)
+    (hvol : ∀ r ∈ Ioo 0 b, du r + u r / r + e = 0) :
+    (∀ r ∈ Ioc 0 b, u r = -e * r / 2) ∧
+      ∀ r ∈ Ioo 0 b, du r = -e / 2 ∧ u r / r = -e / 2
+```
+
+### T2: `bar_steady_uniaxial` (proved)
+
+**T2 (the steady state of a round bar is uniaxial).** Let the radial stress obey
+equilibrium, `r·σr' = σt − σr`, with no load on the surface, `σr(b) = 0`. Let the radial and
+hoop creep rates `er`, `et` follow the flow rule, `er − et = λ·(σr − σt)` with `λ > 0` (for
+the Levy-Mises rule `λ` is three halves of the equivalent creep rate over the von Mises
+stress), and let them be equal, which is what `T1` gives when the strain rates are creep rates
+alone. Then at every radius
+
+    σr = σt = 0.
+
+Every slice is in uniaxial tension, for any variation of creep strength, or of the creep law,
+with depth.
+
+```lean
+theorem bar_steady_uniaxial {b : ℝ} {σr σt dσr lam er et : ℝ → ℝ}
+    (hderiv : ∀ r ∈ Ioc 0 b, HasDerivAt σr (dσr r) r)
+    (heq : ∀ r ∈ Ioc 0 b, r * dσr r = σt r - σr r)
+    (hlam : ∀ r ∈ Ioc 0 b, 0 < lam r)
+    (hflow : ∀ r ∈ Ioc 0 b, er r - et r = lam r * (σr r - σt r))
+    (hrates : ∀ r ∈ Ioc 0 b, er r = et r)
+    (hfree : σr b = 0) :
+    ∀ r ∈ Ioc 0 b, σr r = 0 ∧ σt r = 0
+```
+
+### T3: `uniaxial_state` (proved)
+
+**T3 (uniaxial tension, as a ductility rule sees it).** With no radial or hoop stress and
+an axial stress `σ > 0`, the von Mises stress is `σ`, the triaxiality is one third, and
+Spindler's factor is one for any constants: the multiaxial ductility is the uniaxial one.
+
+```lean
+theorem uniaxial_state {p q σ : ℝ} (hσ : 0 < σ) :
+    vonMises 0 0 σ = σ ∧ (0 + 0 + σ) / 3 / vonMises 0 0 σ = 1 / 3 ∧
+      spindler p q σ ((0 + 0 + σ) / 3) (vonMises 0 0 σ) = 1
+```
+
+### T4: `thin_layer_hoop` (proved)
+
+**T4 (hoop stress in a thin layer before the steady state).** A thin layer on a core in
+uniaxial tension `σB`. Both have modulus `E` and Poisson's ratio `ν`; the core has an axial
+inelastic strain `eB` and the layer `eL`, each with a sideways contraction of half. The layer
+is too thin to load the core sideways, so its radial stress is zero and it takes the axial
+and hoop strain of the core:
+
+    (σz − ν·σt)/E + eL = σB/E + eB,        (σt − ν·σz)/E − eL/2 = −ν·σB/E − eB/2.
+
+Then
+
+    σt = −(1 − 2ν)/(2 − ν) · (σz − σB),      σz − σB = (1 − ν/2)/(1 − ν²) · E·(eB − eL).
+
+A layer that carries more axial stress than the core is in hoop compression, by 0.235 of the
+difference for `ν = 0.3`, and not at all for `ν = 1/2`.
+
+```lean
+theorem thin_layer_hoop {E ν σz σt σB eL eB : ℝ} (hE : 0 < E) (hν : -1 < ν) (hν' : ν < 1)
+    (haxial : (σz - ν * σt) / E + eL = σB / E + eB)
+    (hhoop : (σt - ν * σz) / E - eL / 2 = -ν * σB / E - eB / 2) :
+    σt = -(1 - 2 * ν) / (2 - ν) * (σz - σB) ∧
+      σz - σB = (1 - ν / 2) / (1 - ν ^ 2) * (E * (eB - eL))
 ```
