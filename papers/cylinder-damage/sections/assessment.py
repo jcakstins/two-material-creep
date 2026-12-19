@@ -20,8 +20,8 @@ def section(paper: Context) -> list:
             "**Stress.** The wall is bars in parallel in the reduced stress "
             f"({n.name('steady')}). A uniform layer with the mean strength by the shares "
             "$w_j$ is exact for the creep rate and for the bulk, and understates the stress "
-            f"at the surface by {span(f.over('surface_over_uniform'), 3)} for the published "
-            "layers, as in the bar.",
+            f"at the surface by a factor of {span(f.over('surface_over_uniform'), 3)} for the "
+            "published layers, as in the bar.",
             "**Multiaxial ductility.** At a surface with no pressure on it the factor is "
             f"$F_0$, {sig(f.surface_factor[RATE_FREE], 2)} for the constants of a ductility "
             "that does not depend on rate, with or without a layer "

@@ -40,7 +40,7 @@ def section(paper: Context) -> list:
             "itself and never raises it. The effect of a layer on its own damage is therefore",
             "through its stress, its creep rate and its uniaxial ductility. A uniform layer",
             "with the mean strength gives the creep rate and the stress outside the layer",
-            "exactly and understates the von Mises stress at the surface by",
+            "exactly and understates the von Mises stress at the surface by a factor of",
             f"{span(f.over('surface_over_uniform'), 3)} for published layers, if creep",
             "strength follows hardness.",
             f"{count(len(statements)).capitalize()} statements are proved in the Lean 4 proof",

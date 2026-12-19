@@ -49,7 +49,8 @@ def section(paper: Context) -> list:
             "equality by computer algebra).",
             "*The averaged layer in a tube.* A uniform layer with the mean strength is exact "
             "for the creep rate and for the stress outside the layer, and understates the von "
-            f"Mises stress at the surface by {span(f.over('surface_over_uniform'), 3)} for "
+            "Mises stress at the surface by a factor of "
+            f"{span(f.over('surface_over_uniform'), 3)} for "
             f"the published layers, if creep strength follows hardness ({n.name('uniform')}, "
             "by hand from Lean statements of Parts II and III; the numbers from the closed "
             "form).",
