@@ -21,20 +21,34 @@ from creep_numerics import CreepLaw, Ductility, Material, simulate_dwell
 
 from two_material_creep import (
     Bar,
+    Bars,
+    HardnessProfile,
+    RambergOsgood,
     TwoBar,
+    load_together,
     loading_mismatch,
     matching_modulus_ratio,
+    norton_steady,
     norton_steady_stresses,
+    over_strains,
+    power_needed,
+    proof_stress,
+    rate_reduction,
+    round_bar_slices,
     strain_per_time_constant,
 )
 from two_material_creep import carburised_316h as steel
 from two_material_creep import precarburised_tests as tests
+from two_material_creep.graded import SHAPES
 
 HERE = Path(__file__).resolve().parent
 N = steel.CREEP_EXPONENT
 LOADS = (140.0, 200.0, 260.0)  # mean stress in MPa: the range of the thesis's tests and models
 LAYER_SHARES = (0.025, 0.1, 0.57)  # thin plant-like layers and the thesis's hollow specimen
 TIME_CONSTANTS = 40.0  # each case is run for this many time constants of the approach
+STRENGTH_RATIOS = (1.6, 2.0, 2.5)  # layer over bulk stress at one creep rate, for sensitivity
+SLICES = 400  # rings that a graded layer is cut into for sums over the section
+SLICES_SOLVED = 12  # rings when the slices are integrated in time
 
 
 def coefficients(reduction: float = steel.CREEP_RATE_REDUCTION) -> tuple[float, float]:
@@ -240,12 +254,20 @@ def displacement_control() -> dict:
     return {"hours": hours, "mismatch": mismatch, "rate_exponent": rate_exponent, "rows": rows}
 
 
+def as_received_fit() -> tuple[float, float]:
+    """Norton fit to the published rates of the High Mn cast as received: the exponent, and
+    the logarithm of the coefficient per second."""
+    stress, rate = np.array(tests.AS_RECEIVED).T
+    exponent, intercept = np.polyfit(np.log(stress), np.log(rate), 1)
+    return float(exponent), float(intercept)
+
+
 def published_tests() -> dict:
     """The published minimum creep rates of pre-carburised specimens against what shedding
     load to the layer can explain. The exponent and coefficient of the bulk are fitted to the
     published rates of the same cast as received; nothing else is fitted."""
     stress, rate = np.array(tests.AS_RECEIVED).T
-    exponent, intercept = np.polyfit(np.log(stress), np.log(rate), 1)
+    exponent, intercept = as_received_fit()
     scatter = np.exp(np.log(rate) - (intercept + exponent * np.log(stress)))
 
     def as_received(at: float) -> float:
@@ -293,6 +315,201 @@ def published_tests() -> dict:
     }
 
 
+def sensitivity() -> dict:
+    """How the transient after plastic loading depends on the two layer properties it turns
+    on: the layer's tensile strength and its creep strength. The thesis values give a layer
+    that is 2.1 times stronger than the bulk in tension at 0.2 % plastic strain but 1.36
+    times stronger in creep; the published proof stress of 516 MPa and larger creep strengths
+    are tried here."""
+    load, share = 200.0, 0.1
+    shares = (1.0 - share, share)
+    stronger = steel.LAYER_TENSILE.strength * tests.PROOF_STRESS_LAYER / 400.0
+    curves = {
+        400.0: steel.LAYER_TENSILE,
+        tests.PROOF_STRESS_LAYER: RambergOsgood(
+            steel.LAYER_MODULUS, stronger, steel.LAYER_TENSILE.exponent
+        ),
+    }
+    rows = []
+    for proof, curve in curves.items():
+        mismatch = loading_mismatch(load, shares, (steel.BULK_TENSILE, curve))
+        for strength_ratio in (steel.CREEP_RATE_REDUCTION ** (1.0 / N), *STRENGTH_RATIOS):
+            reduction = strength_ratio**N
+            structure = carburised(share, creep_rate_reduction=reduction)
+            start = structure.stresses(load, (0.0, 0.0), mismatch)
+            steady = norton_steady_stresses(load, shares, coefficients(reduction), N)
+            steady_rate = steel.BULK_CREEP_COEFFICIENT * steady[0] ** N
+            # signed: positive when the layer starts above its steady stress and sheds
+            layer_over_strain = structure.follow_up() / steel.LAYER_MODULUS * (start[1] - steady[1])
+            life = []
+            for bar, ductility in enumerate((steel.BULK_DUCTILITY, steel.LAYER_DUCTILITY)):
+                steady_life = ductility / steady_rate
+                long_run = structure.simulate(load, 2.0 * steady_life, mismatch)
+                assert long_run.creep_strain[bar, -1] > ductility
+                reached = np.interp(ductility, long_run.creep_strain[bar], long_run.hours)
+                life.append(float(reached / steady_life))
+            rows.append(
+                {
+                    "layer_proof_stress": proof,
+                    "creep_strength_ratio": strength_ratio,
+                    "creep_rate_reduction": reduction,
+                    "start_stresses": start,
+                    "steady_stresses": steady,
+                    "layer_over_strain": layer_over_strain,
+                    "bulk_life_over_steady": life[0],
+                    "layer_life_over_steady": life[1],
+                }
+            )
+    return {"load": load, "layer_share": share, "rows": rows}
+
+
+def _measured_reduction(condition: tests.Condition, load: float, rate: float) -> float:
+    """Creep rate as received over the rate of a carburised test, at the same stress."""
+    exponent, intercept = as_received_fit()
+    if condition is tests.LOW_MN_CONDITION:  # one test as received; exponent borrowed
+        at, as_received = tests.LOW_MN_AS_RECEIVED
+        return as_received * (load / at) ** exponent / rate
+    return math.exp(intercept) * load**exponent / rate
+
+
+def graded_layer() -> dict:
+    """The published tests against a layer whose strength falls with depth as its hardness
+    does. Hypothesis: the stress needed for a given creep rate is proportional to the local
+    hardness. Nothing is fitted; the profile shape between the two published hardness values
+    is varied."""
+    exponent, _ = as_received_fit()
+    uniform_ratio = steel.CREEP_RATE_REDUCTION ** (1.0 / exponent)
+    rows = []
+    for condition in (*tests.CONDITIONS, tests.LOW_MN_CONDITION):
+        measured = [_measured_reduction(condition, *test) for test in condition.tests]
+        share = tests.layer_share(condition.carburised_depth)
+        by_shape = {}
+        for shape in SHAPES:
+            profile = HardnessProfile(
+                condition.hardness_ratio, condition.carburised_depth, shape, tests.DEPTH_THRESHOLD
+            )
+            shares, ratios = round_bar_slices(tests.SPECIMEN_DIAMETER, profile, SLICES)
+            powers = [power_needed(shares, ratios, exponent, m) for m in measured]
+            by_shape[shape] = {
+                "reach": profile.reach(),
+                "mean_hardness_excess": float(shares @ ratios - 1.0),
+                "reduction": rate_reduction(shares, ratios, exponent),
+                "power_needed": [min(powers), max(powers)],
+            }
+        rows.append(
+            {
+                "condition": condition.name,
+                "hardness_ratio": condition.hardness_ratio,
+                "carburised_depth": condition.carburised_depth,
+                "tests": len(measured),
+                "measured_reduction": [min(measured), max(measured)],
+                "uniform_layer_reduction": (1.0 - share + share * uniform_ratio) ** exponent,
+                "by_shape": by_shape,
+            }
+        )
+    # The hollow specimen of the thesis: what the measured reduction needs, by statement M4
+    needed = steel.SPECIMEN_RATE_REDUCTION ** (1.0 / N) - 1.0
+    bulk_hardness, surface_hardness = steel.LAYER_HARDNESS_HV
+    surface_excess = surface_hardness / bulk_hardness - 1.0
+    edge_excess = steel.LAYER_DEPTH_HARDNESS_THRESHOLD - 1.0
+    return {
+        "fitted_exponent": exponent,
+        "slices": SLICES,
+        "rows": rows,
+        "thesis_specimen": {
+            "mean_strength_excess_needed": needed,
+            "excess_needed_within_layer": needed / steel.SPECIMEN_LAYER_SHARE,
+            # reported for layers of this depth, not for this specimen: a straight fall from
+            # the surface value to the value that defines the depth
+            "reported_hardness_excess_within_layer": 0.5 * (surface_excess + edge_excess),
+        },
+    }
+
+
+def graded_loading() -> dict:
+    """Loading and the transient for the more heavily carburised condition, if tensile strength
+    and creep strength both rise in proportion to hardness. The tensile curve as received is
+    the thesis's curve for the bulk, moved to the published proof stress and modulus of this
+    cast; its hardening exponent is therefore borrowed."""
+    exponent, intercept = as_received_fit()
+    coefficient = math.exp(intercept) * 3600.0  # per hour
+    hardening = steel.BULK_TENSILE.exponent
+    ductility = Ductility.constant(steel.BULK_DUCTILITY)
+
+    def tensile(ratio: float) -> RambergOsgood:
+        strength = ratio * tests.PROOF_STRESS_AS_RECEIVED / 0.002 ** (1.0 / hardening)
+        return RambergOsgood(tests.MODULUS_AS_RECEIVED, strength, hardening)
+
+    proof = []
+    for condition in tests.CONDITIONS:
+        profile = HardnessProfile(
+            condition.hardness_ratio, condition.carburised_depth, "erfc", tests.DEPTH_THRESHOLD
+        )
+        shares, ratios = round_bar_slices(tests.SPECIMEN_DIAMETER, profile, SLICES_SOLVED)
+        measured = [row[1] for row in condition.loading]
+        proof.append(
+            {
+                "condition": condition.name,
+                "graded": proof_stress(shares, [tensile(r) for r in ratios]),
+                "measured": [min(measured), max(measured)],
+                "measured_mean": float(np.mean(measured)),
+            }
+        )
+
+    condition, load = tests.CONDITIONS[0], 240.0
+    profile = HardnessProfile(
+        condition.hardness_ratio, condition.carburised_depth, "erfc", tests.DEPTH_THRESHOLD
+    )
+    shares, ratios = round_bar_slices(tests.SPECIMEN_DIAMETER, profile, SLICES_SOLVED)
+    creep_coefficients = coefficient * ratios ** (-exponent)
+    structure = Bars(
+        tuple(
+            Bar(Material(tests.MODULUS_AS_RECEIVED, CreepLaw.norton(a, exponent), ductility), s)
+            for a, s in zip(creep_coefficients, shares, strict=True)
+        )
+    )
+    _, start, plastic = load_together(load, shares, [tensile(r) for r in ratios])
+    steady = norton_steady(load, shares, creep_coefficients, exponent)
+    steady_rate = float(creep_coefficients[-1] * steady[-1] ** exponent)
+    over = over_strains(start, steady, structure.moduli)
+    spread = float(over.max() - over.min())
+    hours = 40.0 * spread / steady_rate
+    history = structure.simulate(load, hours, plastic)
+    line = steady_rate * history.hours
+    excess = history.creep_strain - line
+    total = history.total_strain - history.total_strain[0] - line
+    slack = 1e-12
+    # statements M1, M2 and M3 at every sampled instant
+    assert np.all(excess >= (over - over.max())[:, None] - slack)
+    assert np.all(excess <= (over - over.min())[:, None] + slack)
+    assert np.all(total >= -over.max() - slack) and np.all(total <= -over.min() + slack)
+    assert np.all(
+        np.abs(history.stress - steady[:, None]) <= structure.moduli[:, None] * spread + 1e-6
+    )
+    # A stress that moves one way stays between its first and last values. How far each
+    # slice's stress goes beyond both, in MPa: far above the solver's tolerance when it does.
+    ends = np.sort(history.stress[:, [0, -1]], axis=1)
+    beyond = np.maximum(
+        history.stress.max(axis=1) - ends[:, 1], ends[:, 0] - history.stress.min(axis=1)
+    )
+    return {
+        "proof_stress": proof,
+        "proof_stress_as_received": tests.PROOF_STRESS_AS_RECEIVED,
+        "condition": condition.name,
+        "load": load,
+        "slices": SLICES_SOLVED,
+        "start_stresses": start.tolist(),
+        "steady_stresses": steady.tolist(),
+        "over_strains": over.tolist(),
+        "spread": spread,
+        "largest_departure_from_line": float(np.abs(excess).max()),
+        "largest_total_strain_departure": float(np.abs(total).max()),
+        "end_stress_error": float(np.abs(history.stress[:, -1] / steady - 1.0).max()),
+        "slices_whose_stress_turns": int(np.sum(beyond > 1e-3)),
+        "largest_stress_beyond_its_ends": float(beyond.max()),
+    }
+
+
 def run() -> dict:
     return {
         "published_tests": published_tests(),
@@ -301,6 +518,9 @@ def run() -> dict:
         "cases": cases(),
         "history": history_for_figure(),
         "displacement_control": displacement_control(),
+        "sensitivity": sensitivity(),
+        "graded_layer": graded_layer(),
+        "graded_loading": graded_loading(),
     }
 
 
