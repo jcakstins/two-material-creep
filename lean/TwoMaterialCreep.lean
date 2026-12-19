@@ -2,3 +2,4 @@ module
 
 public import TwoMaterialCreep.TwoBar
 public import TwoMaterialCreep.Bars
+public import TwoMaterialCreep.Graded

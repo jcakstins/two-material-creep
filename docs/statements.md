@@ -7,7 +7,7 @@ single-point definitions they build on (`IsDwell`, `norton`, `smde`, ...) are in
 CreepLean library, https://github.com/jcakstins/creep-lean, at the commit pinned in
 `lean/lakefile.toml`.
 
-18 of 18 numbered statements are machine-checked.
+22 of 22 numbered statements are machine-checked.
 
 ## `lean/TwoMaterialCreep/TwoBar.lean`
 
@@ -349,4 +349,72 @@ theorem nortonBars_steady {ι : Type*} [Fintype ι] [Nonempty ι] {φ A : ι →
     (∑ i, φ i * (P * A i ^ (-(1 / n)) / ∑ j, φ j * A j ^ (-(1 / n))) = P) ∧
       ∀ i, norton (A i) n (P * A i ^ (-(1 / n)) / ∑ j, φ j * A j ^ (-(1 / n))) =
         (P / ∑ j, φ j * A j ^ (-(1 / n))) ^ n
+```
+
+## `lean/TwoMaterialCreep/Graded.lean`
+
+### G1: `uniform_layer_equivalent` (proved)
+
+**G1 (the uniform layer that is equivalent in the steady state).** Let a layer be cut into
+slices with shares `φᵢ` and Norton coefficients `Aᵢ`, with a common exponent `n`, and let the
+uniform layer have the share `Σ φᵢ` and the coefficient `(mean κ)^(−n)`, where `mean κ` is the
+area mean of the strengths `κᵢ = Aᵢ^(−1/n)`. Then
+
+* the two layers have the same `Σ φ·κ`, the only way in which the layer enters the steady
+  state of statement `M4`: every other bar has the same stress and the creep rate is the same;
+* at any reference stress `r` the uniform layer carries the same load as the slices together;
+* the uniform layer creeps at the common rate `rⁿ` at its stress `r·mean κ`.
+
+```lean
+theorem uniform_layer_equivalent [Nonempty ι] {φ A : ι → ℝ} {n : ℝ} (hφ : ∀ i, 0 < φ i)
+    (hA : ∀ i, 0 < A i) (hn : 0 < n) :
+    ((∑ i, φ i) * equivalentCoefficient φ A n ^ (-(1 / n)) = ∑ i, φ i * A i ^ (-(1 / n))) ∧
+      (∀ r : ℝ, ∑ i, φ i * (r * A i ^ (-(1 / n))) =
+        (∑ i, φ i) * (r * equivalentCoefficient φ A n ^ (-(1 / n)))) ∧
+      ∀ r : ℝ, 0 ≤ r →
+        norton (equivalentCoefficient φ A n) n (r * equivalentCoefficient φ A n ^ (-(1 / n))) =
+          r ^ n
+```
+
+### G2: `slice_stress_over_uniform` (proved)
+
+**G2 (what the uniform layer cannot give: the stress within the layer).** In the steady
+state the stress of slice `i` is the stress of the equivalent uniform layer times
+`κᵢ / mean κ`. Some slice is at or above the uniform stress: the strongest one is above it by
+the ratio of the peak strength to the mean strength.
+
+```lean
+theorem slice_stress_over_uniform [Nonempty ι] {φ A : ι → ℝ} {n : ℝ} (hφ : ∀ i, 0 < φ i)
+    (hA : ∀ i, 0 < A i) (hn : 0 < n) :
+    (∀ (i : ι) (r : ℝ), r * A i ^ (-(1 / n)) =
+        A i ^ (-(1 / n)) / meanStrength φ A n *
+          (r * equivalentCoefficient φ A n ^ (-(1 / n)))) ∧
+      ∃ i, meanStrength φ A n ≤ A i ^ (-(1 / n))
+```
+
+### G3: `mean_coefficient_understates` (proved)
+
+**G3 (averaging the creep coefficient makes the layer look weaker).** The uniform layer
+whose coefficient is the area mean of the coefficients `Aᵢ` is never stronger than the
+equivalent uniform layer, for any grading: its strength is at most the mean strength, and the
+equivalent coefficient is at most the mean coefficient.
+
+```lean
+theorem mean_coefficient_understates [Nonempty ι] {φ A : ι → ℝ} {n : ℝ} (hφ : ∀ i, 0 < φ i)
+    (hA : ∀ i, 0 < A i) (hn : 0 < n) :
+    (((∑ i, φ i * A i) / ∑ i, φ i) ^ (-(1 / n)) ≤ meanStrength φ A n) ∧
+      equivalentCoefficient φ A n ≤ (∑ i, φ i * A i) / ∑ i, φ i
+```
+
+### G4: `mean_reduction_overstates` (proved)
+
+**G4 (averaging the reduction of the creep rate makes the layer look stronger).** For an
+exponent of at least one, the mean strength is at most the strength of the uniform layer
+whose reduction of the creep rate, `1/A`, is the area mean of the reductions `1/Aᵢ`. With `G3`
+this brackets the equivalent layer between the two other averages.
+
+```lean
+theorem mean_reduction_overstates [Nonempty ι] {φ A : ι → ℝ} {n : ℝ} (hφ : ∀ i, 0 < φ i)
+    (hA : ∀ i, 0 < A i) (hn : 1 ≤ n) :
+    meanStrength φ A n ≤ ((∑ i, φ i * (A i)⁻¹) / ∑ i, φ i) ^ (1 / n)
 ```

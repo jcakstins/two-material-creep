@@ -32,6 +32,7 @@ STATEMENTS_FILE = LEAN_ROOT.parent / "docs" / "statements.md"
 FILES = [
     "TwoMaterialCreep/TwoBar.lean",
     "TwoMaterialCreep/Bars.lean",
+    "TwoMaterialCreep/Graded.lean",
 ]
 NAMESPACE = "TwoMaterialCreep"
 # An optional docstring, then `theorem name`, then the signature up to the first ` :=`
