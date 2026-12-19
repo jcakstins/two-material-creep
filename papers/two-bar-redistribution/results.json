@@ -2562,5 +2562,212 @@
     "largest_stress_beyond_its_ends": 0.12112737165145404
    }
   ]
+ },
+ "uniform_or_graded": {
+  "exponent": 9.817311437138335,
+  "slices": 400,
+  "rows": [
+   {
+    "condition": "3000 h at 600 \u00b0C",
+    "carburised_depth": 0.138,
+    "hardness_ratio": 2.323529411764706,
+    "by_shape": {
+     "linear": {
+      "layer_share": 0.07730253061224492,
+      "strength": {
+       "mean_strength": 1.7655305197796474,
+       "mean_coefficient": 1.4905618615886207,
+       "mean_reduction": 1.9656045579105998
+      },
+      "creep_rate_ratio": {
+       "mean_strength": 265.2473251040036,
+       "mean_coefficient": 50.330469990573825,
+       "mean_reduction": 760.9272118173989
+      },
+      "reduction": {
+       "mean_strength": 1.7804791640569864,
+       "mean_coefficient": 1.459535350288623,
+       "mean_reduction": 2.052421383270569
+      },
+      "reduction_graded": 1.7804791640569864,
+      "surface_stress_over_uniform": 1.3160516828985214
+     },
+     "exponential": {
+      "layer_share": 0.07730253061224492,
+      "strength": {
+       "mean_strength": 1.5981004507398708,
+       "mean_coefficient": 1.3918144601547617,
+       "mean_reduction": 1.8490919301556856
+      },
+      "creep_rate_ratio": {
+       "mean_strength": 99.73431387807304,
+       "mean_coefficient": 25.679275881798123,
+       "mean_reduction": 417.6521939775346
+      },
+      "reduction": {
+       "mean_strength": 1.6769974357921058,
+       "mean_coefficient": 1.4439032801039018,
+       "mean_reduction": 2.0058514407574055
+      },
+      "reduction_graded": 1.6769974357921058,
+      "surface_stress_over_uniform": 1.4539320170324614
+     },
+     "erfc": {
+      "layer_share": 0.07730253061224492,
+      "strength": {
+       "mean_strength": 1.6769390577981709,
+       "mean_coefficient": 1.4280573726565224,
+       "mean_reduction": 1.9141589498516183
+      },
+      "creep_rate_ratio": {
+       "mean_strength": 160.0132924126906,
+       "mean_coefficient": 33.05112872693944,
+       "mean_reduction": 586.4970444705029
+      },
+      "reduction": {
+       "mean_strength": 1.7233736260876698,
+       "mean_coefficient": 1.4389980553501998,
+       "mean_reduction": 2.04038979959917
+      },
+      "reduction_graded": 1.7233736260876698,
+      "surface_stress_over_uniform": 1.3855777292321592
+     }
+    }
+   },
+   {
+    "condition": "8000 h at 550 \u00b0C",
+    "carburised_depth": 0.034,
+    "hardness_ratio": 1.9310344827586206,
+    "by_shape": {
+     "linear": {
+      "layer_share": 0.019334204081632476,
+      "strength": {
+       "mean_strength": 1.5661119159191972,
+       "mean_coefficient": 1.426771354519678,
+       "mean_reduction": 1.6721954156135457
+      },
+      "creep_rate_ratio": {
+       "mean_strength": 81.7779168073557,
+       "mean_coefficient": 32.760086028076664,
+       "mean_reduction": 155.62461796154997
+      },
+      "reduction": {
+       "mean_strength": 1.1184855275541472,
+       "mean_coefficient": 1.089580121298448,
+       "mean_reduction": 1.140951705295427
+      },
+      "reduction_graded": 1.1184855275541472,
+      "surface_stress_over_uniform": 1.2330118065829538
+     },
+     "exponential": {
+      "layer_share": 0.019334204081632476,
+      "strength": {
+       "mean_strength": 1.475893698370618,
+       "mean_coefficient": 1.3620383413132138,
+       "mean_reduction": 1.600091049947852
+      },
+      "creep_rate_ratio": {
+       "mean_strength": 45.673716837062216,
+       "mean_coefficient": 20.7672253116039,
+       "mean_reduction": 100.96063163414676
+      },
+      "reduction": {
+       "mean_strength": 1.1208172507490162,
+       "mean_coefficient": 1.0971035637595812,
+       "mean_reduction": 1.1472090584026053
+      },
+      "reduction_graded": 1.1208172507490162,
+      "surface_stress_over_uniform": 1.3083831748116255
+     },
+     "erfc": {
+      "layer_share": 0.019334204081632476,
+      "strength": {
+       "mean_strength": 1.5220054821862865,
+       "mean_coefficient": 1.389968068609222,
+       "mean_reduction": 1.6417723080986886
+      },
+      "creep_rate_ratio": {
+       "mean_strength": 61.77842199905108,
+       "mean_coefficient": 25.346785443951784,
+       "mean_reduction": 129.9553167424887
+      },
+      "reduction": {
+       "mean_strength": 1.1196420801146445,
+       "mean_coefficient": 1.092209359135132,
+       "mean_reduction": 1.145058958237832
+      },
+      "reduction_graded": 1.1196420801146445,
+      "surface_stress_over_uniform": 1.2687434476154342
+     }
+    }
+   },
+   {
+    "condition": "Low Mn, 3000 h at 600 \u00b0C",
+    "carburised_depth": 0.144,
+    "hardness_ratio": 2.2777777777777777,
+    "by_shape": {
+     "linear": {
+      "layer_share": 0.08059297959183685,
+      "strength": {
+       "mean_strength": 1.7426617163392963,
+       "mean_coefficient": 1.4844158271196504,
+       "mean_reduction": 1.9312078453541572
+      },
+      "creep_rate_ratio": {
+       "mean_strength": 233.38021316582208,
+       "mean_coefficient": 48.32974688470901,
+       "mean_reduction": 639.8416077194252
+      },
+      "reduction": {
+       "mean_strength": 1.7935595051502118,
+       "mean_coefficient": 1.4766379130707865,
+       "mean_reduction": 2.0621849548020132
+      },
+      "reduction_graded": 1.7935595051502118,
+      "surface_stress_over_uniform": 1.3070682372953983
+     },
+     "exponential": {
+      "layer_share": 0.08059297959183685,
+      "strength": {
+       "mean_strength": 1.5847223510826578,
+       "mean_coefficient": 1.3892288665629315,
+       "mean_reduction": 1.8197562272120864
+      },
+      "creep_rate_ratio": {
+       "mean_strength": 91.83382493310442,
+       "mean_coefficient": 25.214760565985397,
+       "mean_reduction": 356.9691636173093
+      },
+      "reduction": {
+       "mean_strength": 1.6983443513571113,
+       "mean_coefficient": 1.4652078410035911,
+       "mean_reduction": 2.0223998164345107
+      },
+      "reduction_graded": 1.6983443513571077,
+      "surface_stress_over_uniform": 1.4373355535886998
+     },
+     "erfc": {
+      "layer_share": 0.08059297959183685,
+      "strength": {
+       "mean_strength": 1.659677141080563,
+       "mean_coefficient": 1.4247234892165064,
+       "mean_reduction": 1.8821932261858216
+      },
+      "creep_rate_ratio": {
+       "mean_strength": 144.55739949600184,
+       "mean_coefficient": 32.301376180455385,
+       "mean_reduction": 497.1232234329989
+      },
+      "reduction": {
+       "mean_strength": 1.741447295796837,
+       "mean_coefficient": 1.4585479688371328,
+       "mean_reduction": 2.05383021472135
+      },
+      "reduction_graded": 1.741447295796837,
+      "surface_stress_over_uniform": 1.3724222147777423
+     }
+    }
+   }
+  ]
  }
 }

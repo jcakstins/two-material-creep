@@ -35,8 +35,10 @@ from two_material_creep import (
     over_strains,
     power_needed,
     rate_reduction,
+    round_bar_parts,
     round_bar_slices,
     strain_per_time_constant,
+    uniform_layer,
 )
 from two_material_creep import carburised_316h as earlier
 from two_material_creep import precarburised_tests as tests
@@ -407,6 +409,54 @@ def graded_layer() -> dict:
     return {"fitted_exponent": N, "slices": SLICES, "rows": rows}
 
 
+def uniform_or_graded() -> dict:
+    """What replacing a graded layer by a uniform one keeps and loses (statements G1 to G4),
+    for the published conditions with the creep strength of each slice proportional to its
+    hardness. The layer is the metal down to the published depth. The rest of the section
+    keeps its own slices, so every difference in a row comes from the layer alone."""
+    rows = []
+    for condition in (*tests.CONDITIONS, tests.LOW_MN_CONDITION):
+        by_shape = {}
+        for shape in SHAPES:
+            profile = HardnessProfile(
+                condition.hardness_ratio, condition.carburised_depth, shape, tests.DEPTH_THRESHOLD
+            )
+            (shares, ratios), (rest_shares, rest_ratios) = round_bar_parts(
+                tests.SPECIMEN_DIAMETER, profile, SLICES
+            )
+            layer = uniform_layer(shares, ratios, N)
+            rest = float(rest_shares @ rest_ratios)
+            strengths = {
+                "mean_strength": layer.mean_strength,
+                "mean_coefficient": layer.from_mean_coefficient,
+                "mean_reduction": layer.from_mean_reduction,
+            }
+            by_shape[shape] = {
+                "layer_share": layer.share,
+                "strength": strengths,
+                "creep_rate_ratio": {key: value**N for key, value in strengths.items()},
+                "reduction": {
+                    key: float((layer.share * value + rest) ** N)
+                    for key, value in strengths.items()
+                },
+                "reduction_graded": rate_reduction(
+                    np.concatenate([shares, rest_shares]),
+                    np.concatenate([ratios, rest_ratios]),
+                    N,
+                ),
+                "surface_stress_over_uniform": condition.hardness_ratio / layer.mean_strength,
+            }
+        rows.append(
+            {
+                "condition": condition.name,
+                "carburised_depth": condition.carburised_depth,
+                "hardness_ratio": condition.hardness_ratio,
+                "by_shape": by_shape,
+            }
+        )
+    return {"exponent": N, "slices": SLICES, "rows": rows}
+
+
 def graded_loading() -> dict:
     """Loading and the transient for the more heavily carburised condition, with the layer
     cut into slices. The creep strength of each slice follows its hardness. Its stress when
@@ -495,6 +545,7 @@ def run() -> dict:
         "displacement_control": displacement_control(),
         "graded_layer": graded_layer(),
         "graded_loading": graded_loading(),
+        "uniform_or_graded": uniform_or_graded(),
     }
 
 
