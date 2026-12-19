@@ -1,0 +1,134 @@
+"""The paper's figures. Each takes results.json as loaded and returns a matplotlib figure in
+the look of the papers' kit.
+
+One style throughout: the series the text is about takes the accent colour, what it is
+compared with steps back to grey, and reference lines are thin, dashed and grey.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+import tabard as tb
+
+from sources import KIT
+
+ACCENT = "#1F5FB8"
+SECOND = "#0F2C59"
+CONTEXT = "#8E97A6"
+MUTED = "#3F4650"
+BAND = "#E6E9EE"
+
+LINE = 1.7  # width of a data line, in points
+REFERENCE = dict(color=MUTED, linewidth=0.9, linestyle=(0, (5, 3)))
+
+
+def _figure(height: float, rows: int = 1, columns: int = 1, **subplots):
+    """A figure as wide as the text and `height` times as tall, with a grid of axes."""
+    fig, _ = tb.chart(brand=KIT)
+    width = fig.get_size_inches()[0]
+    fig.clf()
+    fig.set_size_inches(width, width * height)
+    return fig, fig.subplots(rows, columns, **subplots)
+
+
+def redistribution(results: dict):
+    """One dwell after plastic loading: the layer's stress with its two bounds, and the creep
+    strain of both bars about the steady-state line."""
+    history = results["history"]
+    hours = np.array(history["hours"])
+    stress = np.array(history["stress"])
+    creep = np.array(history["creep_strain"])
+    constant = history["time_constant"]
+    steady_layer = history["steady_stresses"][1]
+    shown = hours > 0.0
+
+    fig, (left, right) = _figure(0.44, 1, 2)
+    left.semilogx(
+        hours[shown] / constant,
+        np.array(history["single_point_stress"])[shown],
+        color=CONTEXT,
+        linewidth=LINE,
+        label="single-point equation",
+    )
+    left.semilogx(
+        hours[shown] / constant, stress[1][shown], color=ACCENT, linewidth=LINE, label="two bars"
+    )
+    left.axhline(steady_layer, **REFERENCE, label="steady state")
+    left.set_xlim(1e-4, hours[-1] / constant)
+    left.set_xlabel("Time / time constant")
+    left.set_ylabel("Stress in the layer (MPa)")
+    left.legend(frameon=False, loc="lower left", bbox_to_anchor=(0.0, 0.08))
+
+    # Creep strain beyond the steady-state line, as a percentage, over the first eight time
+    # constants: the layer above the line, the bulk below, the allowance of the theorem.
+    early = hours <= 8.0 * constant
+    line = history["steady_rate"] * hours
+    right.axhspan(0.0, 100.0 * history["allowance"], color=BAND, linewidth=0)
+    right.axhline(100.0 * history["allowance"], **REFERENCE, label="allowance")
+    right.axhline(0.0, color=MUTED, linewidth=0.6)
+    right.plot(
+        hours[early] / constant,
+        100.0 * (creep[1] - line)[early],
+        color=ACCENT,
+        linewidth=LINE,
+        label="layer",
+    )
+    right.plot(
+        hours[early] / constant,
+        100.0 * (creep[0] - line)[early],
+        color=SECOND,
+        linewidth=LINE,
+        label="bulk",
+    )
+    right.set_xlim(0.0, 8.0)
+    right.set_xlabel("Time / time constant")
+    right.set_ylabel("Creep strain beyond the steady line (%)")
+    right.legend(frameon=False, loc="center right")
+    fig.tight_layout()
+    return fig
+
+
+def published_tests(results: dict):
+    """Measured reduction of the minimum creep rate against what load shedding explains."""
+    study = results["published_tests"]
+    rows = study["rows"]
+    fig, ax = _figure(0.46)
+    thick = [row for row in rows if row["layer_share"] > 0.05]
+    thin = [row for row in rows if row["layer_share"] <= 0.05]
+    ax.plot(
+        [row["stress"] for row in thick],
+        [row["two_bar_reduction"] for row in thick],
+        color=CONTEXT,
+        linewidth=LINE,
+        label="two bars, steady state, 138 µm layer",
+    )
+    ax.plot(
+        [row["stress"] for row in thick],
+        [row["reduction_with_layer_at_proof"] for row in thick],
+        **REFERENCE,
+        label="138 µm layer held at its proof stress",
+    )
+    ax.plot(
+        [row["stress"] for row in thick],
+        [row["measured_reduction"] for row in thick],
+        "o",
+        color=ACCENT,
+        markersize=6,
+        label="measured, 138 µm layer",
+    )
+    ax.plot(
+        [row["stress"] for row in thin],
+        [row["measured_reduction"] for row in thin],
+        "s",
+        color=SECOND,
+        markersize=6,
+        label="measured, 34 µm layer",
+    )
+    low, high = study["as_received_scatter"]
+    ax.axhspan(low, high, color=BAND, linewidth=0, label="scatter of the as-received tests")
+    ax.set_ylim(0.5, 6.0)
+    ax.set_xlabel("Test stress (MPa)")
+    ax.set_ylabel("As-received rate / carburised rate")
+    ax.legend(frameon=False, loc="upper right", ncols=1)
+    fig.tight_layout()
+    return fig
