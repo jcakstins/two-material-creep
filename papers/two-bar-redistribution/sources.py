@@ -25,12 +25,12 @@ KIT = HERE.parent / "kit"  # the look of the papers: fonts, colours, page layout
 
 # The address of the repository. If it is None, the paper says that the repository is
 # private while the draft is under review.
-REPOSITORY_URL: str | None = None
+REPOSITORY_URL: str | None = "https://github.com/jcakstins/two-material-creep"
 
 # Paths that a build writes. The commit the paper names is the last one that changed
 # anything else, so a paper built from a clean checkout names the sources it was built from
 # even after its own PDF is committed on top.
-_BUILT = ("papers/*/paper.pdf", "papers/*/pages")
+_BUILT = ("papers/*/paper.pdf", "papers/*/note.pdf", "papers/*/pages")
 
 
 @dataclass(frozen=True)

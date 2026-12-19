@@ -183,11 +183,13 @@ def _body(loaded: sources.Sources) -> list:
         ),
         "**More, if it is of interest:**",
         bullets(
-            f"The paper behind this note ({PAPER_PAGES} pages), with proofs and code: "
-            + (
-                f"{url}/blob/main/papers/two-bar-redistribution/paper.pdf."
+            (
+                f"The paper behind this note ({PAPER_PAGES} pages), with proofs and code, at "
+                f"[{url.removeprefix('https://')}]({url}): "
+                f"[paper.pdf]({url}/blob/main/papers/two-bar-redistribution/paper.pdf)."
                 if url
-                else "on request."
+                else f"The paper behind this note ({PAPER_PAGES} pages), with proofs and "
+                "code: on request."
             ),
             f"Earlier work in the same project, at [{EARLIER_URL.removeprefix('https://')}]"
             f"({EARLIER_URL}): elastic follow-up and creep damage in a dwell, as a "
