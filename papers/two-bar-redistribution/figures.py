@@ -48,7 +48,7 @@ def redistribution(results: dict):
         np.array(history["single_point_stress"])[shown],
         color=CONTEXT,
         linewidth=LINE,
-        label="single-point equation",
+        label="single point",
     )
     left.semilogx(
         hours[shown] / constant, stress[1][shown], color=ACCENT, linewidth=LINE, label="two bars"
