@@ -164,6 +164,49 @@ def graded(results: dict):
     )
 
 
+def averages(results: dict):
+    def span(values, digits: int = 3) -> str:
+        low, high = sig(min(values), digits), sig(max(values), digits)
+        return low if low == high else f"{low} to {high}"
+
+    def whole(values) -> str:
+        low, high = (f"{float(sig(v, 2)):.0f}" for v in (min(values), max(values)))
+        return low if low == high else f"{low} to {high}"
+
+    names = ("High Mn, 600 °C", "High Mn, 550 °C", "Low Mn, 600 °C")
+    rows = []
+    for name, row in zip(names, results["uniform_or_graded"]["rows"], strict=True):
+        shapes = list(row["by_shape"].values())
+        rows.append(
+            {
+                "Cast and treatment": name,
+                "Rate ratio: equivalent": whole(
+                    [s["creep_rate_ratio"]["mean_strength"] for s in shapes]
+                ),
+                "mean coefficient": whole(
+                    [s["creep_rate_ratio"]["mean_coefficient"] for s in shapes]
+                ),
+                "mean reduction": whole([s["creep_rate_ratio"]["mean_reduction"] for s in shapes]),
+                "Reduction: graded": span([s["reduction"]["mean_strength"] for s in shapes]),
+                "mean coefficient ": span([s["reduction"]["mean_coefficient"] for s in shapes]),
+                "mean reduction ": span([s["reduction"]["mean_reduction"] for s in shapes]),
+                "Surface / uniform stress": span(
+                    [s["surface_stress_over_uniform"] for s in shapes]
+                ),
+            }
+        )
+    return _table(
+        rows,
+        "One graded layer replaced by a uniform layer of the published depth in three ways, "
+        "with creep strength proportional to hardness: the equivalent layer (mean strength), "
+        "the layer with the mean creep coefficient and the layer with the mean rate reduction. "
+        "Rate ratio: creep rate of the bulk over that of the layer at one stress. Reduction: "
+        "of the specimen's minimum creep rate; the equivalent layer gives the graded value. "
+        "Ranges are over three assumed profile shapes. Treatments as in @tbl:graded.",
+        "tbl:averages",
+    )
+
+
 def versions(sources: Sources):
     repository = sources.repository
     if repository.commit is None:

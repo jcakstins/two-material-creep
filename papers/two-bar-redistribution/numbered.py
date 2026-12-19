@@ -71,6 +71,13 @@ DECLARED = (
         ("M1", "M2", "M3"),
     ),
     Result("graded-steady", "Proposition", "Norton creep in many bars", ("M4",)),
+    Result(
+        "uniform-equivalent",
+        "Theorem",
+        "The uniform layer that replaces a graded one",
+        ("G1", "G2"),
+    ),
+    Result("other-averages", "Proposition", "Two other averages lie either side", ("G3", "G4")),
 )
 
 

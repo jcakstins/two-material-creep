@@ -312,4 +312,61 @@ def section(paper: Context) -> list:
             "area mean of the creep strength, relative to the bulk. With $n$ near 10, a mean",
             "strength 6 % above the bulk already lowers the creep rate by a factor of 1.8.",
         ),
+        "### A uniform layer in place of a graded one {#sec:uniform}",
+        text(
+            "A calculation often replaces a graded layer by one uniform material with average",
+            "properties. Which average, and what is lost? Let $L$ be the slices of the layer,",
+            "$Phi$ their total share and a bar over a symbol the area mean over the layer, so",
+            "that the mean strength and the creep coefficient that goes with it are",
+        ),
+        tb.equation(
+            "overline(kappa) = 1 / Phi sum_(i in L) phi_i kappa_i, quad "
+            'A_"eq" = overline(kappa)^(-n), quad Phi = sum_(i in L) phi_i',
+            label="eq:equivalent",
+        ),
+        tb.equation(
+            "(overline(A))^(-1\\/n) <= overline(kappa) <= (overline(1\\/A))^(1\\/n)",
+            label="eq:bracket",
+        ),
+        n.statement(
+            "uniform-equivalent",
+            f"""Under the conditions of {n.name("graded-steady")}, replace the slices of the
+            layer by one bar with the share $Phi$ and the coefficient $A_"eq"$ of
+            @eq:equivalent. Then (i) the steady-state stress of every other bar, the creep
+            rate and the load carried by the layer are unchanged; (ii) in the steady state
+            the stress of slice $i$ is $kappa_i \\/ overline(kappa)$ times the stress of the
+            uniform layer, and the strongest slice is at or above it.""",
+        ),
+        proof(
+            "The layer enters @eq:graded only through $sum_(i in L) phi_i kappa_i$, which is",
+            '$Phi overline(kappa)$, and $A_"eq"^(-1\\/n) = overline(kappa)$: this is (i). In',
+            "the steady state every stress is one reference stress times the strength of its",
+            "bar, which gives the ratio in (ii). A mean cannot exceed its largest member.",
+        ),
+        n.statement(
+            "other-averages",
+            """For any grading of the layer the first inequality of @eq:bracket holds for every
+            $n > 0$, and the second for every $n >= 1$: the uniform layer with the mean creep
+            coefficient is never stronger than the equivalent layer, and the uniform layer
+            with the mean reduction of the creep rate is never weaker.""",
+        ),
+        proof(
+            "The function $x^(-1\\/n)$ is convex for $x > 0$, so by Jensen's inequality the",
+            "mean of $A_i^(-1\\/n)$ is at least the same power of the mean of $A_i$. The Lean",
+            "proof takes this from the concavity of the logarithm and the convexity of the",
+            "exponential. The second inequality is the power-mean inequality for the",
+            "$kappa_i$, since $kappa_i^n = 1 \\/ A_i$.",
+        ),
+        text(
+            "So the average that is exact for the steady state is the area mean of the creep",
+            "strength, and the uniform layer that carries it reproduces the deformation of",
+            "the structure. What it cannot give is the stress inside the layer, which",
+            "follows the local strength. The two other averages are natural ones to take: a",
+            "mean of the creep coefficient is dominated by the weakest slices, which carry the",
+            "least stress, and a mean of the rate reduction by the strongest. For two slices",
+            "the computer algebra gives the gap in closed form: with $n = 1$ the mean",
+            "strength exceeds the strength from the mean coefficient by a positive multiple",
+            "of $(A_1 - A_2)^2$, so the two agree only for a uniform layer. @sec:graded puts",
+            "numbers on all three for the published tests.",
+        ),
     ]

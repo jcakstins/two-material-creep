@@ -144,5 +144,12 @@ def section(paper: Context) -> list:
             "cast with nothing fitted, and not the reduction in the thinnest layer or in the "
             "second cast. No single relation between hardness and creep strength fits all "
             "the data.",
+            f"For Norton creep with one exponent, a uniform layer with the area mean of the "
+            f"creep strength reproduces the steady creep rate and the load carried by a "
+            f"graded layer exactly, and loses the stress within the layer, which is higher "
+            f"at the surface by the ratio of the peak strength to the mean "
+            f"({n.name('uniform-equivalent')}). A uniform layer with the mean creep "
+            f"coefficient is always weaker than that, and one with the mean rate reduction "
+            f"always stronger ({n.name('other-averages')}).",
         ),
     ]

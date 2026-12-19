@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import tables
 from context import Context
 from wording import count, sig, text
@@ -9,6 +11,16 @@ from wording import count, sig, text
 
 def _percent(strain: float, digits: int = 2) -> str:
     return sig(100.0 * strain, digits)
+
+
+def _span(values: list[float], digits: int = 3) -> str:
+    low, high = sig(min(values), digits), sig(max(values), digits)
+    return low if low == high else f"{low} to {high}"
+
+
+def _whole(values: list[float]) -> str:
+    low, high = (f"{float(sig(value, 2)):.0f}" for value in (min(values), max(values)))
+    return low if low == high else f"{low} to {high}"
 
 
 def section(paper: Context) -> list:
@@ -26,6 +38,25 @@ def section(paper: Context) -> list:
         return [p for shape in row["by_shape"].values() for p in shape["power_needed"]]
 
     excess = [shape["mean_hardness_excess"] for shape in deep["by_shape"].values()]
+    heavy, light, _ = (
+        list(row["by_shape"].values()) for row in paper.results["uniform_or_graded"]["rows"]
+    )
+
+    def strengths(shapes: list[dict], average: str) -> list[float]:
+        return [shape["strength"][average] for shape in shapes]
+
+    def ratios(shapes: list[dict], average: str) -> list[float]:
+        return [shape["creep_rate_ratio"][average] for shape in shapes]
+
+    def lowered(shapes: list[dict], average: str) -> list[float]:
+        return [shape["reduction"][average] for shape in shapes]
+
+    spread = [
+        shape["creep_rate_ratio"]["mean_reduction"] / shape["creep_rate_ratio"]["mean_coefficient"]
+        for shape in heavy
+    ]
+    for shape in heavy + light:
+        assert math.isclose(shape["reduction"]["mean_strength"], shape["reduction_graded"])
     assert same["spread"] < 1e-9, "the text says the transient is absent"
     assert min(deep["measured_reduction"]) < max(reductions(deep)), "the text says they overlap"
     return [
@@ -85,6 +116,52 @@ def section(paper: Context) -> list:
             "would separate them is a creep test on a carburised specimen and on a specimen",
             "given the same thermal history without the gas, both with a measured hardness",
             "profile.",
+        ),
+        "### A uniform layer with average properties {#sec:average}",
+        text(
+            f"{n.name('uniform-equivalent')} and {n.name('other-averages')} say what a uniform",
+            "layer with average properties keeps and what it loses. @tbl:averages puts numbers",
+            "on them for the published conditions, under the hypothesis of this section and",
+            "for a uniform layer of the published depth. For the heavier treatment of the High",
+            f"Mn cast the equivalent layer has {_span(strengths(heavy, 'mean_strength'))} times",
+            "the strength of the bulk, a creep-rate ratio of",
+            f"{_whole(ratios(heavy, 'mean_strength'))}. The mean of the creep coefficient over",
+            f"the same layer gives a ratio of {_whole(ratios(heavy, 'mean_coefficient'))}, and a",
+            "uniform layer with it lowers the creep rate of the specimen by",
+            f"{_span(lowered(heavy, 'mean_coefficient'))} where the graded layer gives",
+            f"{_span(lowered(heavy, 'mean_strength'))}. The mean of the rate reduction gives a",
+            f"ratio of {_whole(ratios(heavy, 'mean_reduction'))} and a reduction of",
+            f"{_span(lowered(heavy, 'mean_reduction'))}. One layer therefore has three",
+            '"average" creep-rate ratios that differ by a factor of',
+            f"{_whole(spread)} between the lowest and the highest, and only one of them",
+            "reproduces the creep rate of the specimen.",
+        ),
+        tables.averages(paper.results),
+        text(
+            "**What the uniform layer loses is the stress within the layer.** At the surface",
+            "the steady-state stress is",
+            f"{_span([s['surface_stress_over_uniform'] for s in heavy])} times that of the",
+            "equivalent uniform layer for the heavier treatment and",
+            f"{_span([s['surface_stress_over_uniform'] for s in light])} times for the lighter",
+            "one. A damage calculation that depends on stress, through a ductility that falls",
+            "with stress or through cracking of the surface on loading, needs the local value.",
+            "**What it keeps is the creep strain.** The slices share one total strain, and by",
+            f"{n.name('many-bars')} the creep strains of any two of them differ by at most",
+            "twice the spread of the elastic over-strains at the start, however the layer is",
+            "graded. Where a calculation of strain-based damage with a uniform layer differs",
+            "from one with the graded layer, it is therefore through the local ductility and",
+            "the local stress and, within that bound, not through the strain.",
+        ),
+        text(
+            "Three limits apply. The results are for the steady state and for one creep",
+            "exponent in every slice; with exponents that differ, no single uniform layer is",
+            "equivalent at every load. The hardness profile is assumed. And as far as its",
+            "public description goes, the earlier creep-rate ratio of @sec:tests was itself",
+            "backed out of a specimen's creep rate with a uniform layer, which by",
+            f"{n.name('uniform-equivalent')} makes it a mean strength: the difference between it",
+            "and the published tests is not an effect of averaging. What the proposition does",
+            "say is that a graded profile scaled to a stated mean creep coefficient is a",
+            "stronger layer than the uniform one with that coefficient.",
         ),
         text(
             "**Loading and the transient under the same hypothesis.** If the tensile strength",
