@@ -1,0 +1,102 @@
+# One file to rerun everything:
+#
+#   mise install          # the tools pinned below
+#   mise run setup        # Lean, the prebuilt Mathlib library, the Python packages (once)
+#   mise run reproduce    # proofs, derivations, tests, study and paper, in that order
+#
+# Versions are pinned in three places, each the single source for its part:
+#   this file              uv and Rust
+#   lean/lean-toolchain    Lean (elan reads it), with lean/lake-manifest.json for Mathlib and
+#                          for the earlier CreepLean project
+#   numerics/uv.lock       Python itself (numerics/.python-version) and every Python package
+
+[tools]
+uv = "0.11.32"
+# Rust only builds tabard, the library that typesets the paper. Its repository asks for this version.
+rust = "1.99.1"
+
+[env]
+# elan installs `lean` and `lake` here
+_.path = ["{{env.HOME}}/.elan/bin"]
+
+# ---------------------------------------------------------------------------------------- setup
+
+[tasks."setup:lean"]
+description = "Install Lean through elan and download the prebuilt Mathlib library"
+dir = "lean"
+run = [
+  "command -v elan >/dev/null || curl --proto '=https' --tlsv1.2 -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none",
+  "lake exe cache get",
+]
+
+[tasks."setup:python"]
+description = "Install Python and the locked packages, including tabard for the paper"
+dir = "numerics"
+run = "uv sync --locked --group paper"
+
+[tasks.setup]
+description = "Everything that has to be installed once"
+depends = ["setup:lean", "setup:python"]
+
+# --------------------------------------------------------------------------------------- proofs
+
+[tasks.proofs]
+description = "Have Lean check every proof"
+dir = "lean"
+run = "lake build"
+
+[tasks.status]
+description = "List which statements are proved and rewrite docs/statements.md; fail unless every one is proved"
+dir = "numerics"
+run = "uv run python ../lean/scripts/status.py --statements --expect-open ''"
+
+# ------------------------------------------------------------------------------------- numerics
+
+[tasks.symbolic]
+description = "Redo the computer-algebra derivations exactly (SymPy)"
+dir = "numerics"
+run = "uv run python symbolic/two_bar.py"
+
+[tasks.test]
+description = "Unit tests of the numerics package"
+dir = "numerics"
+run = "uv run pytest"
+
+[tasks.lint]
+description = "Lint and format check of all Python"
+dir = "numerics"
+run = [
+  "uv run ruff check . ../papers ../lean/scripts",
+  "uv run ruff format --check . ../papers ../lean/scripts",
+]
+
+# ---------------------------------------------------------------------------------------- paper
+
+[tasks.study]
+description = "Rerun the two-bar study and rewrite its results.json"
+dir = "numerics"
+run = "uv run python ../papers/two-bar-redistribution/study.py"
+
+[tasks."study:check"]
+description = "Rerun the two-bar study and compare with the stored results.json"
+dir = "numerics"
+run = "uv run python ../papers/two-bar-redistribution/study.py --check"
+
+[tasks.paper]
+description = "Typeset the two-bar paper from results.json"
+dir = "numerics"
+run = "uv run --group paper python ../papers/two-bar-redistribution/paper.py"
+
+# ------------------------------------------------------------------------------------ all of it
+
+[tasks.reproduce]
+description = "Proofs, statement list, derivations, lint, tests, study comparison and paper"
+run = [
+  { task = "proofs" },
+  { task = "status" },
+  { task = "symbolic" },
+  { task = "lint" },
+  { task = "test" },
+  { task = "study:check" },
+  { task = "paper" },
+]
