@@ -152,7 +152,7 @@ def section(paper: Context) -> list:
         ),
         "### Triaxiality within the layer {#sec:layer}",
         tb.equation(
-            "sigma_r (r) / (overline(sigma) (r)) <= -n / sqrt(3) [1 - (r / b)^(2 / n)]",
+            "(sigma_r (r)) / (overline(sigma) (r)) <= -n / sqrt(3) [1 - (r / b)^(2 / n)]",
             label="eq:layer",
         ),
         n.statement(
