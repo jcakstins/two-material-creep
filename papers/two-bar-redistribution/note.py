@@ -65,14 +65,6 @@ def _table(results: dict):
     )
 
 
-def _shorter(fig, height: float = 0.36):
-    """The same figure at `height` times its width, to save space in the note."""
-    width = fig.get_size_inches()[0]
-    fig.set_size_inches(width, width * height)
-    fig.tight_layout()
-    return fig
-
-
 def _body(loaded: sources.Sources) -> list:
     results = loaded.results
     study = results["published_tests"]
@@ -160,8 +152,11 @@ def _body(loaded: sources.Sources) -> list:
         ),
         _table(results),
         tb.figure(
-            _shorter(figures.published_tests(results)),
-            caption=("Measured reduction of the minimum creep rate against three predictions."),
+            figures.strength_needed(results),
+            caption=(
+                "The creep strength each test needs of a uniform layer, beside the peak "
+                "hardness of that layer, both as multiples of the bulk's."
+            ),
             label="fig:note",
         ),
         "**Three questions that decide what this is worth.**",
