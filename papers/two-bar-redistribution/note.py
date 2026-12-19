@@ -13,13 +13,18 @@ import tabard as tb
 
 import figures
 import sources
-from wording import count, sig, steps, text
+from wording import bullets, count, sig, steps, text
 
 TITLE = "How strong in creep is a carburised layer?"
 SUBTITLE = "A two-page note on published creep tests of pre-carburised Type 316H steel"
 DATE = "19 December 2026"
 AUTHORS = "**Janis Cakstins**"
 PAPER_PAGES = 17
+# The earlier project, in its own repository: page and statement counts as published there.
+EARLIER_URL = "https://github.com/jcakstins/creep-lean"
+EARLIER_NOTE_PAGES = 5
+EARLIER_PAPER_PAGES = 41
+EARLIER_STATEMENTS = 66
 STATUS = (
     "A hobby project, not peer reviewed. The calculations, the machine-checked proofs behind "
     "them and this text were produced with Claude, an AI model made by Anthropic, under my "
@@ -175,11 +180,19 @@ def _body(loaded: sources.Sources) -> list:
             "measured hardness profiles (the profile shape is assumed here), and Chevalier "
             "and Dean's paper at SMiRT-23 on carburised layer properties.",
         ),
-        (
-            f"Proofs and code: {url}. Full paper ({PAPER_PAGES} pages): "
-            f"{url}/blob/main/papers/two-bar-redistribution/paper.pdf."
-            if url
-            else f"The proofs, the code and a {PAPER_PAGES}-page paper are available on request."
+        "**More, if it is of interest.** Each of these is optional.",
+        bullets(
+            f"The paper behind this note ({PAPER_PAGES} pages, {len(statements)} "
+            "machine-checked statements), with proofs and code: "
+            + (
+                f"{url}/blob/main/papers/two-bar-redistribution/paper.pdf."
+                if url
+                else "on request."
+            ),
+            f"Earlier work in the same project, at [{EARLIER_URL.removeprefix('https://')}]"
+            f"({EARLIER_URL}): elastic follow-up and creep damage in a dwell, as a "
+            f"{EARLIER_NOTE_PAGES}-page note and a {EARLIER_PAPER_PAGES}-page paper with "
+            f"{EARLIER_STATEMENTS} machine-checked statements.",
         ),
     ]
 
