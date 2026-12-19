@@ -16,9 +16,29 @@ says who did what, and how each part can be checked without trusting the AI mode
 
 **Status.** A draft. Not peer reviewed and not submitted anywhere.
 
-## Paper 1: stress redistribution in two-material creep
+## Papers in this series
 
-The paper is [`papers/two-bar-redistribution/paper.pdf`](papers/two-bar-redistribution/paper.pdf).
+*Machine-checked creep mechanics.* Each part states a model in Lean, proves its results,
+derives the closed forms by computer algebra, and sets them against numerical studies and
+published tests. Each part has a long paper and a short note that says what was found.
+
+| | Title | Pages | What it finds |
+|---|---|---|---|
+| Part I | [Elastic follow-up and creep damage in a dwell](https://github.com/jcakstins/creep-lean/blob/main/papers/topic1-elastic-follow-up/part-1-elastic-follow-up.pdf) | 41 | Under stated conditions, a larger follow-up factor never gives less creep damage. For Norton creep the damage of a dwell follows one curve with a single peak. |
+| Note on Part I | [The most damaging creep rate in a relaxation dwell](https://github.com/jcakstins/creep-lean/blob/main/papers/topic1-elastic-follow-up/part-1-note.pdf) | 5 | The short version of Part I. |
+| Part II | [Stress redistribution in two-material creep](https://github.com/jcakstins/two-material-creep/blob/main/papers/two-bar-redistribution/part-2-two-material-creep.pdf) | 17 | Before the steady state, the creep strain of each bar stays within a fixed distance of the steady-state line. |
+| Note on Part II | [How strong in creep is a carburised layer?](https://github.com/jcakstins/two-material-creep/blob/main/papers/two-bar-redistribution/part-2-note.pdf) | 2 | Published tests need a carburised layer about twice as strong in creep as the bulk, and one thin-layer test is not explained by load sharing. |
+| Part III (planned) | Cyclic loading with plasticity in two bars | | |
+| Part IV (planned) | Thin- and thick-walled cylinders | | |
+
+Part I is in [creep-lean](https://github.com/jcakstins/creep-lean); Parts II onwards are in
+[two-material-creep](https://github.com/jcakstins/two-material-creep), which imports the Lean
+development of Part I at a pinned commit.
+
+## Part II: stress redistribution in two-material creep
+
+The paper is [`papers/two-bar-redistribution/part-2-two-material-creep.pdf`](papers/two-bar-redistribution/part-2-two-material-creep.pdf),
+and its two-page note is [`part-2-note.pdf`](papers/two-bar-redistribution/part-2-note.pdf).
 It treats two bars in parallel, each with its own stiffness, creep law and ductility, in the
 time before the steady state, for any start of the dwell (elastic loading, plastic loading,
 a mismatch strain).
@@ -60,7 +80,7 @@ not public and were not consulted.
 | `numerics/src/two_material_creep/` | The Python package: the two-bar and many-bar models integrated directly, the closed forms, a layer graded by a hardness profile, and the data for carburised Type 316H and for the published tests, each value with its source. |
 | `papers/two-bar-redistribution/study.py` | The numerical study. It writes `results.json`, the source of the numbers in the paper. |
 | `papers/two-bar-redistribution/paper.py` | Typesets the paper from `results.json`, the Lean statement list and `refs.bib`. The text is in `sections/`, one module per section. |
-| `papers/two-bar-redistribution/note.py` | Typesets `note.pdf`, a two-page note on what the published tests say about the creep strength of the layer, from the same `results.json`. |
+| `papers/two-bar-redistribution/note.py` | Typesets `part-2-note.pdf`, a two-page note on what the published tests say about the creep strength of the layer, from the same `results.json`. |
 | `papers/kit/` | The look of the papers: page layouts and the STIX Two fonts. |
 | `mise.toml`, `.github/workflows/ci.yml` | Pinned tools and the tasks that rerun everything. |
 

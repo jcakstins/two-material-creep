@@ -1,7 +1,7 @@
 """Typeset the two-page note: what the published creep tests on pre-carburised specimens say
 about the creep strength of the layer, and the questions that follow.
 
-    python note.py    # writes note.pdf, and pages/note-NN.png to look at, next to this file
+    python note.py    # writes part-2-note.pdf, and pages/note-NN.png to look at, next to this file
 
 Like the paper, the note types in no number: each comes from results.json or from the Lean
 statement list, through sources.py.
@@ -20,11 +20,12 @@ SUBTITLE = "A two-page note on published creep tests of pre-carburised Type 316H
 DATE = "19 December 2026"
 AUTHORS = "**Janis Cakstins**"
 PAPER_PAGES = 17
-# The earlier project, in its own repository: page and statement counts as published there.
+# Part I of the series, in its own repository: page counts as published there.
 EARLIER_URL = "https://github.com/jcakstins/creep-lean"
 EARLIER_NOTE_PAGES = 5
 EARLIER_PAPER_PAGES = 41
 STATUS = (
+    f"A note on {sources.PART} of the series *{sources.SERIES}*. "
     "A hobby project, not peer reviewed. The calculations, the machine-checked proofs behind "
     "them and this text were produced with Claude, an AI model made by Anthropic, under my "
     "direction. R5, R6 and internal reports were not available to it; everything here "
@@ -189,16 +190,16 @@ def _body(loaded: sources.Sources) -> list:
         "**More, if it is of interest:**",
         bullets(
             (
-                f"The proofs, the code and the [{PAPER_PAGES}-page paper]"
-                f"({url}/blob/main/papers/two-bar-redistribution/paper.pdf): "
-                f"[{url.removeprefix('https://')}]({url})."
+                f"{sources.PART}, the [{PAPER_PAGES}-page paper]"
+                f"({url}/blob/main/papers/two-bar-redistribution/{sources.PAPER_PDF}) behind "
+                f"this note, with proofs and code: [{url.removeprefix('https://')}]({url})."
                 if url
                 else f"The paper behind this note ({PAPER_PAGES} pages), with proofs and "
                 "code: on request."
             ),
-            f"Earlier work, at [{EARLIER_URL.removeprefix('https://')}]({EARLIER_URL}): "
-            f"elastic follow-up and creep damage in a dwell, as a {EARLIER_NOTE_PAGES}-page "
-            f"note and a {EARLIER_PAPER_PAGES}-page paper.",
+            f"Part I, on elastic follow-up and creep damage in a dwell, as a "
+            f"{EARLIER_NOTE_PAGES}-page note and a {EARLIER_PAPER_PAGES}-page paper: "
+            f"[{EARLIER_URL.removeprefix('https://')}]({EARLIER_URL}).",
         ),
     ]
 
@@ -225,7 +226,7 @@ if __name__ == "__main__":
     pages = sources.HERE / "pages"
     for stale in pages.glob("note-*.png"):
         stale.unlink()
-    problems = build().save(sources.HERE / "note.pdf", pages / "note.png")
+    problems = build().save(sources.HERE / sources.NOTE_PDF, pages / "note.png")
     if problems:
         raise SystemExit("the layout has problems:\n" + "\n".join(str(p) for p in problems))
-    print(f"wrote {sources.HERE / 'note.pdf'} and page images in {pages}")
+    print(f"wrote {sources.HERE / sources.NOTE_PDF} and page images in {pages}")
