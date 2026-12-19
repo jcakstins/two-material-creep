@@ -26,25 +26,25 @@ def _figure(height: float, rows: int = 1, columns: int = 1, **subplots):
 
 
 def cracking(results: dict):
-    """Depth of cracking against creep strain, one panel for each cast and treatment: the
-    mean depth with its scatter, the deepest crack, the carburised depth and the fitted
-    line."""
+    """Depth of cracking as a fraction of the carburised depth against creep strain, one
+    panel for each cast and treatment on one scale: the mean depth with its scatter, the
+    deepest crack and the fitted line."""
     rows = results["cracking_against_strain"]["rows"]
     fig, axes = _figure(0.72, 2, 2, sharex=True, sharey=True)
     for index, (axis, row) in enumerate(zip(axes.flat, rows, strict=True)):
+        depth = row["carburised_depth"]
         strain = np.array([t["creep_strain"] for t in row["tests"]])
-        mean = 1000.0 * np.array([t["mean_crack"] for t in row["tests"]])
-        scatter = 1000.0 * np.array([t["crack_scatter"] for t in row["tests"]])
-        deepest = 1000.0 * np.array([t["deepest_crack"] for t in row["tests"]])
-        depth = 1000.0 * row["carburised_depth"]
-        axis.axhline(depth, **REFERENCE, label="carburised depth")
+        mean = np.array([t["mean_crack"] for t in row["tests"]]) / depth
+        scatter = np.array([t["crack_scatter"] for t in row["tests"]]) / depth
+        deepest = np.array([t["deepest_crack"] for t in row["tests"]]) / depth
+        axis.axhline(1.0, **REFERENCE, label="carburised depth")
         axis.plot(
             strain, deepest, "o", color=CONTEXT, markersize=4.5, label="deepest crack", zorder=2
         )
         line = np.array([0.0, 1.7])
         axis.plot(
             line,
-            1000.0 * (line - row["strain_at_surface"]) / row["strain_per_depth"],
+            (line - row["strain_at_surface"]) / row["strain_per_depth"] / depth,
             color=ACCENT,
             linewidth=1.0,
             zorder=3,
@@ -63,13 +63,15 @@ def cracking(results: dict):
             label="mean crack depth",
             zorder=4,
         )
-        axis.set_title(row["condition"], fontsize="medium", loc="left")
+        axis.set_title(
+            f"{row['condition']} ({1000.0 * depth:.0f} µm)", fontsize="medium", loc="left"
+        )
         axis.set_xlim(0.0, 1.7)
-        axis.set_ylim(0.0, 420.0)
+        axis.set_ylim(0.0, 4.4)
         if index >= 2:
             axis.set_xlabel("Creep strain at interruption (%)")
         if index % 2 == 0:
-            axis.set_ylabel("Crack depth (µm)")
+            axis.set_ylabel("Crack depth /\ncarburised depth")
     axes.flat[0].legend(frameon=False, loc="upper left", fontsize="small")
     fig.tight_layout()
     return fig

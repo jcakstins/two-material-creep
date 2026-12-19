@@ -36,8 +36,9 @@ def section(paper: Context) -> list:
         tb.figure(
             figures.cracking(results),
             caption=(
-                "Crack depth against creep strain at interruption [@eatonmckay2022]. Bars: "
-                "the standard deviation of the crack depths in a specimen. Line: the fit of "
+                "Crack depth as a fraction of the carburised depth, given in each heading, "
+                "against creep strain at interruption [@eatonmckay2022]. Bars: the standard "
+                "deviation of the crack depths in a specimen. Line: the fit of "
                 "@tbl:conditions."
             ),
             label="fig:cracking",
