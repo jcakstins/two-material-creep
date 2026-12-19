@@ -6,7 +6,6 @@ from __future__ import annotations
 import tabard as tb
 
 from sources import Sources
-from two_material_creep import carburised_316h as steel
 from wording import hours, sig
 
 
@@ -18,89 +17,89 @@ def _table(rows: list[dict], caption: str, label: str):
     return tb.table(rows, caption=caption, label=label, markdown=True)
 
 
-def data():
-    low, high = steel.LAYER_MODULUS_RANGE
-    slow, slower = steel.CREEP_RATE_REDUCTION_RANGE
-    bulk, layer = steel.BULK_TENSILE, steel.LAYER_TENSILE
+def data(results: dict):
+    study = results["published_tests"]
+    deep = study["specimen_proof_stress"]
+    low, high = (sig(value, 2) for value in deep["tensile_ratio_range"])
+    conditions = {row["condition"]: row for row in study["rows"]}
+    hardness = " and ".join(sig(row["hardness_ratio"]) for row in conditions.values())
+    depths = " and ".join(f"{1000 * row['carburised_depth']:.0f}" for row in conditions.values())
     rows = [
+        ("Young's modulus, as received", f"{study['modulus_as_received'] / 1e3:.0f} GPa"),
+        ("0.2 % proof stress, as received", f"{study['proof_stress_as_received']:.0f} MPa"),
         (
-            "Young's modulus",
-            f"{steel.BULK_MODULUS / 1e3:.0f} GPa",
-            f"{steel.LAYER_MODULUS / 1e3:.0f} GPa ({low / 1e3:.0f} to {high / 1e3:.0f})",
+            "Creep rate, as received",
+            f"$A sigma^n$ with $n = {sig(study['fitted_exponent'])}$, fitted here to "
+            f"{study['as_received_tests']} published rates",
         ),
+        ("0.2 % proof stress of the layer", f"{study['layer_proof_stress']:.0f} MPa"),
+        ("Carburised depth", f"{depths} µm for the two treatments"),
+        ("Peak hardness of the layer over bulk hardness", hardness),
         (
-            "Creep rate, $A sigma^n$",
-            f"$n = {steel.CREEP_EXPONENT}$, $A = 8.876 times 10^(-35)$ per second (MPa)",
-            f"Same $n$; $A$ lower by a factor of {steel.CREEP_RATE_REDUCTION:.0f} "
-            f"({slow} to {slower})",
-        ),
-        (
-            "Creep ductility",
-            f"{100 * steel.BULK_DUCTILITY:.1f} %",
-            f"{100 * steel.LAYER_DUCTILITY:.2f} %",
-        ),
-        (
-            "Tensile curve, plastic strain",
-            f"$(sigma \\/ {bulk.strength})^({bulk.exponent:.2f})$",
-            f"$(sigma \\/ {layer.strength:.0f})^({layer.exponent:.2f})$",
+            "0.2 % proof stress of the carburised specimens",
+            f"{deep['measured'][0]:.0f} to {deep['measured'][1]:.0f} MPa after the heavier "
+            f"treatment; a tensile ratio of {sig(deep['tensile_ratio'], 2)} ({low} to {high})",
         ),
     ]
     return _table(
-        [{"Property": p, "Bulk (bar 1)": b, "Carburised layer (bar 2)": c} for p, b, c in rows],
-        "Properties at 550 °C used in @sec:numbers, all from the thesis [@cakstins2020], which "
-        "attributes the layer values to a report that is not public. Ranges in brackets are "
-        "those of the thesis's parametric study. The bulk ductility is the layer's times the "
-        "thesis's reduction factor of 3.5.",
+        [{"Quantity at 550 °C": name, "Published value": value} for name, value in rows],
+        "Values used, all from the published tests on the High Mn cast [@eatonmckay2022]. The "
+        "tensile ratio in the last row is this paper's reading of the specimens' proof stress, "
+        "assuming that the bulk is unchanged by the treatment. The creep strength, the "
+        "tensile curve and the modulus of the layer are not among the published values and "
+        "are varied.",
         "tbl:data",
     )
 
 
-def matching(results: dict):
+def elastic(results: dict):
     rows = [
         {
-            "Layer modulus (GPa)": f"{row['layer_modulus'] / 1e3:.0f}",
-            "Creep-rate ratio": f"{row['creep_rate_reduction']:g}",
-            "Modulus ratio": sig(row["modulus_ratio"]),
-            "Matching ratio": sig(row["matching_ratio"]),
-            "Layer start / steady stress": sig(row["start_over_steady_layer"]),
-            "The layer": "sheds" if row["start_over_steady_layer"] > 1.0 else "gains",
+            "Modulus ratio": f"{row['modulus_ratio']:g}",
+            "Creep strength ratio": sig(row["strength_ratio"]),
+            "Layer start / steady stress": sig(row["start_over_steady_layer"], 2),
+            "Layer over-strain (%)": f"{100 * row['layer_over_strain']:.2f}",
         }
-        for row in results["matching"]["rows"]
+        for row in results["elastic"]["rows"]
     ]
+    study = results["elastic"]
     return _table(
         rows,
-        "Elastic loading over the ranges of the two layer properties: the ratio of the moduli "
-        "against the matching ratio that leaves nothing to redistribute, and the layer's "
-        "elastic stress as a fraction of its steady-state stress "
-        f"({100 * results['matching']['layer_share']:.0f} % layer).",
+        f"Elastic loading of the {100 * study['layer_share']:.1f} % layer to "
+        f"{study['load']:.0f} MPa: the layer's elastic stress as a fraction of its steady-state "
+        "stress, and its over-strain (negative: the layer starts below its steady-state stress "
+        "and gains stress). The first creep strength ratio is the earlier value; the other two "
+        "span what the published tests need.",
         "tbl:matching",
     )
 
 
 def plastic(results: dict):
+    study = results["cases"]
     rows = []
-    for row in results["cases"]["rows"]:
-        if row["loading"] != "plastic":
+    for row in study["rows"]:
+        if row["load"] != 240.0 or row["layer_share"] < 0.05:
             continue
-        layer, bulk = row["life"][1], row["life"][0]
         rows.append(
             {
-                "Mean stress (MPa)": f"{row['load']:.0f}",
-                "Layer share (%)": f"{100 * row['layer_share']:g}",
-                "Loading strain (%)": _percent(row["loading_strain"]),
+                "Tensile ratio": sig(row["tensile_ratio"]),
+                "Creep strength ratio": sig(row["strength_ratio"]),
                 "Layer stress, start (MPa)": f"{row['start_stresses'][1]:.0f}",
                 "Layer stress, steady (MPa)": f"{row['steady_stresses'][1]:.0f}",
-                "Allowance (%)": _percent(row["allowance"]),
+                "Layer over-strain (%)": f"{100 * row['layer_over_strain']:.2f}",
+                "Thin-layer estimate (%)": f"{100 * row['thin_layer_estimate']:.2f}",
                 "Time constant (h)": hours(float(sig(row["time_constant"], 2))),
-                "Layer life ratio": f"{layer['two_bar'] / layer['steady_estimate']:.2f}",
-                "Bulk life ratio": f"{bulk['two_bar'] / bulk['steady_estimate']:.2f}",
+                "Time to 0.5 % in the layer": f"{row['time_to_cracking_strain_over_steady']:.2f}",
             }
         )
     return _table(
         rows,
-        "Plastic loading. The start stress of the layer, its steady-state stress, the "
-        "redistribution allowance, the time constant, and the time for each bar to reach its "
-        "creep ductility as a ratio to the steady-state estimate.",
+        "Plastic loading of the 7.7 % layer to 240 MPa. The over-strain is the redistribution "
+        "allowance with its sign: positive when the layer starts above its steady-state stress "
+        "and sheds. The thin-layer estimate is @eq:thin. The last column is the time for the "
+        "layer's creep strain to reach 0.5 %, as a ratio to the steady-state estimate. The "
+        "first creep strength ratio is the earlier value; the other two span what the "
+        "published tests need.",
         "tbl:plastic",
     )
 
@@ -111,46 +110,20 @@ def published(results: dict):
             "Layer depth (mm)": f"{row['carburised_depth']:g}",
             "Stress (MPa)": f"{row['stress']:.0f}",
             "Measured reduction": sig(row["measured_reduction"]),
-            "Two-bar reduction": sig(row["two_bar_reduction"]),
+            "Creep strength ratio needed": sig(row["strength_ratio_needed"]),
             "Layer stress needed (MPa)": f"{float(sig(row['layer_stress_needed'])):.0f}",
             "Reduction, layer at proof stress": sig(row["reduction_with_layer_at_proof"], 2),
-            "Depth needed (mm)": sig(row["carburised_depth_needed"], 2),
+            "Reduction, earlier ratio": sig(row["reduction_with_earlier_ratio"]),
         }
         for row in results["published_tests"]["rows"]
     ]
     return _table(
         rows,
         "Published minimum creep rates of pre-carburised specimens [@eatonmckay2022] as a "
-        "reduction on the fitted rate of the same cast as received, against the two-bar "
-        "steady state. The deeper layer is from 3000 hours at 600 °C, the shallow one from "
-        "8000 hours at 550 °C.",
+        "reduction on the fitted rate of the same cast as received, and what a uniform layer "
+        "of the measured depth must do to explain each. The deeper layer is from 3000 hours "
+        "at 600 °C, the shallow one from 8000 hours at 550 °C.",
         "tbl:published",
-    )
-
-
-def sensitivity(results: dict):
-    rows = [
-        {
-            "Layer proof stress (MPa)": f"{row['layer_proof_stress']:.0f}",
-            "Creep strength ratio": sig(row["creep_strength_ratio"]),
-            "Creep-rate ratio": hours(float(sig(row["creep_rate_reduction"], 2))),
-            "Layer stress, start (MPa)": f"{row['start_stresses'][1]:.0f}",
-            "Layer stress, steady (MPa)": f"{row['steady_stresses'][1]:.0f}",
-            "Layer over-strain (%)": f"{round(100 * row['layer_over_strain'], 2) + 0.0:.2f}",
-            "Layer life ratio": f"{row['layer_life_over_steady']:.2f}",
-            "Bulk life ratio": f"{row['bulk_life_over_steady']:.2f}",
-        }
-        for row in results["sensitivity"]["rows"]
-    ]
-    study = results["sensitivity"]
-    return _table(
-        rows,
-        f"Plastic loading of a {100 * study['layer_share']:.0f} % layer to "
-        f"{study['load']:.0f} MPa with the layer's tensile strength and creep strength varied. "
-        "The creep strength ratio is the layer's stress over the bulk's at one creep rate; the "
-        "first row of each block is the thesis value. The over-strain is the layer's allowance "
-        "with its sign: negative when the layer starts below its steady-state stress.",
-        "tbl:sensitivity",
     )
 
 
@@ -169,22 +142,23 @@ def graded(results: dict):
                 "Depth (mm)": f"{row['carburised_depth']:g}",
                 "Tests": f"{row['tests']}",
                 "Measured reduction": span(row["measured_reduction"]),
-                "Uniform layer": sig(row["uniform_layer_reduction"]),
                 "Graded, strength as hardness": span([s["reduction"] for s in shapes]),
                 "Power of hardness needed": span([p for s in shapes for p in s["power_needed"]], 2),
+                "Uniform layer: strength ratio needed": span(
+                    row["uniform_strength_ratio_needed"], 2
+                ),
             }
         )
-    for row, name in zip(
-        rows, ("High Mn, 600 °C", "High Mn, 550 °C", "Low Mn, 600 °C"), strict=True
-    ):
+    names = ("High Mn, 600 °C", "High Mn, 550 °C", "Low Mn, 600 °C")
+    for row, name in zip(rows, names, strict=True):
         row["Cast and treatment"] = name
     return _table(
         rows,
         "Reduction of the minimum creep rate by pre-carburisation [@eatonmckay2022]: measured, "
-        "from the uniform layer of @sec:tests, and from a graded layer whose creep strength is "
-        "proportional to its hardness. The treatments are 3000 hours at 600 °C and 8000 hours "
-        "at 550 °C. Ranges in the last two columns are over three assumed "
-        "profile shapes and, in the last, over the tests. The Low Mn row rests on one "
+        "and from a graded layer whose creep strength is proportional to its hardness. The "
+        "treatments are 3000 hours at 600 °C and 8000 hours at 550 °C. Ranges in the graded "
+        "columns are over three assumed profile shapes and, for the power, over the tests. The "
+        "last column is the uniform layer of @sec:tests. The Low Mn row rests on one "
         "as-received test and a borrowed exponent.",
         "tbl:graded",
     )

@@ -97,10 +97,10 @@ def published_tests(results: dict):
     thin = [row for row in rows if row["layer_share"] <= 0.05]
     ax.plot(
         [row["stress"] for row in thick],
-        [row["two_bar_reduction"] for row in thick],
+        [row["reduction_with_earlier_ratio"] for row in thick],
         color=CONTEXT,
         linewidth=LINE,
-        label="uniform 138 µm layer (two bars)",
+        label="uniform 138 µm layer, earlier creep-rate ratio",
     )
     ax.plot(
         [row["stress"] for row in thick],
@@ -114,7 +114,7 @@ def published_tests(results: dict):
         [graded for _ in thick],
         color=SECOND,
         linewidth=LINE,
-        label="graded 138 µm layer, creep strength as hardness",
+        label="graded 138 µm layer, strength as hardness",
     )
     ax.plot(
         [row["stress"] for row in thick],

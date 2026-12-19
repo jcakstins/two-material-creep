@@ -7,8 +7,8 @@ from wording import count, sig, text
 
 TITLE = "Stress redistribution in two-material creep"
 SUBTITLE = (
-    "Machine-checked bounds for two and many bars, with numbers and published creep tests "
-    "for carburised Type 316H steel"
+    "Machine-checked bounds for two and many bars, set against published creep tests on "
+    "carburised Type 316H steel"
 )
 DATE = "19 December 2026"
 
@@ -20,28 +20,23 @@ STATUS = (
 )
 
 
-def worst_plastic_case(results: dict) -> dict:
-    """The plastic-loading case in which the layer's life is shortened most."""
-    rows = [row for row in results["cases"]["rows"] if row["loading"] == "plastic"]
-    return min(rows, key=lambda row: row["life"][1]["two_bar"] / row["life"][1]["steady_estimate"])
-
-
 def section(paper: Context) -> list:
     results = paper.results
     statements = paper.sources.statements
     proved = sum(statement.proved for statement in statements.values())
     assert proved == len(statements), "the abstract says that every statement is proved"
-    matching = results["matching"]["rows"]
-    (central,) = (
-        row
-        for row in matching
-        if row["layer_modulus"] == 205e3 and row["creep_rate_reduction"] == 22.0
-    )
-    worst = worst_plastic_case(results)
-    shorter = 1.0 - worst["life"][1]["two_bar"] / worst["life"][1]["steady_estimate"]
-    tests = results["published_tests"]["rows"]
+    study = results["published_tests"]
+    tests = study["rows"]
     thick = [row for row in tests if row["layer_share"] > 0.05]
     (thin,) = (row for row in tests if row["layer_share"] <= 0.05)
+    needed = [row["strength_ratio_needed"] for row in thick]
+    earlier = study["earlier_value"]
+    published = [
+        row
+        for row in results["cases"]["rows"]
+        if row["strength_ratio"] > earlier["strength_ratio"] + 1e-9
+    ]
+    over = [100 * row["layer_over_strain"] for row in published]
     deep_row, thin_row, _ = results["graded_layer"]["rows"]
     graded = [shape["reduction"] for shape in deep_row["by_shape"].values()]
     graded_thin = [shape["reduction"] for shape in thin_row["by_shape"].values()]
@@ -52,36 +47,37 @@ def section(paper: Context) -> list:
             "parent metal are two materials that strain together while they share a load. The",
             "simplest model is two bars in parallel, each with its own stiffness, creep law and",
             "ductility. Its steady state is classical. This paper treats the time before the",
-            "steady state, for any start of the dwell: elastic loading, plastic loading or a",
-            "mismatch strain. The model is stated in the Lean 4 proof assistant and",
-            f"{len(statements)} statements about it are proved, all machine-checked, on top of an",
-            "earlier development for a single material point. The stress of either bar obeys the",
-            "relaxation equation of the single-point model with the elastic follow-up factor",
-            "of a bar beside an elastic partner, although the partner creeps. Each stress then",
-            "moves one way only, towards its steady-state value, and the creep strain of each",
+            "steady state, for any start of the dwell, and sets the model against published",
+            "creep tests on pre-carburised Type 316H steel. The model is stated in the Lean 4",
+            f"proof assistant and {len(statements)} statements about it are proved, all",
+            "machine-checked, on top of an earlier development for a single material point.",
+            "The stress of either bar obeys the relaxation equation of the single-point model",
+            "with the elastic follow-up factor of a bar beside an elastic partner, although",
+            "the partner creeps. Each stress moves one way only, and the creep strain of each",
             "bar never departs from the steady-state line by more than the elastic follow-up",
             "strain of the stress change, whether or not the redistribution is complete. For",
             "any number of bars, such as the slices of a graded layer, every creep strain, the",
             "total strain and every stress stay within the spread of the elastic over-strains",
-            "at the start. With published average properties of carburised Type 316H steel at",
-            "550 °C, elastic loading leaves almost nothing to redistribute: the ratio of the",
-            f"moduli is {sig(central['modulus_ratio'])} and the ratio that would leave nothing is",
-            f"{sig(central['matching_ratio'])}. Plastic loading over-stresses the layer, which",
-            f"then reaches its creep ductility up to {100 * shorter:.0f} % sooner than the steady",
-            "state predicts in the cases studied; this needs a layer that is stronger in",
-            "tension than in creep, relative to the bulk, and disappears if the two are equal.",
-            f"In {count(len(tests))} published creep tests on pre-carburised specimens of one cast",
-            "the minimum creep rate fell by factors of",
-            f"{sig(min(r['measured_reduction'] for r in thick), 2)} to",
-            f"{sig(max(r['measured_reduction'] for r in tests), 2)}. A uniform layer with the",
-            f"average properties explains {sig(thick[0]['two_bar_reduction'], 2)}. A graded layer",
-            "whose creep strength is proportional to its measured hardness, with nothing",
-            f"fitted, explains {sig(min(graded), 2)} to {sig(max(graded), 2)} for the more heavily",
-            "carburised specimens, which is most of what was measured, but only",
-            f"{sig(max(graded_thin), 2)} for the thinnest layer, where",
-            f"{sig(thin['measured_reduction'], 2)} was measured. No single relation between",
-            "hardness and creep strength fits all the published data. No finite-element",
-            "analysis is used. Proofs, code and results can be regenerated from one repository.",
+            f"at the start. In {count(len(thick))} published tests on specimens with a",
+            f"{1000 * thick[0]['carburised_depth']:.0f} µm layer the minimum creep rate fell by",
+            f"factors of {sig(min(r['measured_reduction'] for r in thick), 2)} to",
+            f"{sig(max(r['measured_reduction'] for r in thick), 2)}. Read through the steady",
+            f"state, that needs a layer {sig(min(needed), 2)} to {sig(max(needed), 2)} times",
+            "stronger in creep than the bulk, which agrees with its published hardness",
+            f"({sig(thick[0]['hardness_ratio'], 2)} times the bulk at its peak) and proof stress",
+            f"({sig(study['proof_stress_ratio'], 2)} times), and not with an earlier creep-rate",
+            f"ratio of {earlier['creep_rate_ratio']:.0f}, which is a strength ratio of",
+            f"{sig(earlier['strength_ratio'], 3)}. A graded layer whose creep strength is",
+            "proportional to its measured hardness, with nothing fitted, gives",
+            f"{sig(min(graded), 2)} to {sig(max(graded), 2)} for those specimens but only",
+            f"{sig(max(graded_thin), 2)} for a {1000 * thin['carburised_depth']:.0f} µm layer,",
+            f"where {sig(thin['measured_reduction'], 2)} was measured in one test. After",
+            "plastic loading the layer sheds stress if it is stronger in tension than in",
+            "creep, relative to the bulk, and gains stress otherwise; the published values",
+            "allow either, and bound the layer's creep strain to within",
+            f"{sig(min(over), 1)} to +{sig(max(over), 1)} % strain of the steady-state line. No",
+            "finite-element analysis is used. Proofs, code and results can be regenerated",
+            "from one repository.",
         ),
         text(
             "**Keywords:** creep; stress redistribution; elastic follow-up; two-bar model;",

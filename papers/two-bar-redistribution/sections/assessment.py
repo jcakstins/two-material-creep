@@ -11,16 +11,16 @@ def section(paper: Context) -> list:
     return [
         "## What the results mean {#sec:meaning}",
         text(
-            "**For the steady-state solutions.** The thesis set its steady-state solutions",
-            "aside as of limited direct use, because redistribution in carburised sections",
-            "takes $10^4$ to $10^5$ hours and damage can start before it ends",
-            "[@cakstins2020]. In the two-bar model that conclusion can be sharpened. The",
+            "**For the steady-state solutions.** Steady-state solutions for a carburised",
+            "section have been judged of limited direct use, because finite-element models",
+            "take $10^4$ to $10^5$ hours to redistribute and damage can start before",
+            "they finish [@cakstins2020]. In the two-bar model that can be sharpened. The",
             "time the redistribution takes does not matter to the creep strain; what matters",
             "is the redistribution allowance $a^*$, an elastic quantity fixed by the stresses",
-            "at the start of the dwell and in the steady state. The thesis proposed to add a",
-            "steady creep strain after a redistribution time to a transient strain before",
-            f"it. {n.name('strain-bound')} replaces both terms and the redistribution time by",
-            "$dot(epsilon)^* t <= c <= dot(epsilon)^* t + a^*$ for the bar that sheds stress.",
+            "at the start of the dwell and in the steady state. A steady creep strain after a",
+            "redistribution time, added to a transient strain before it, is replaced by",
+            "$dot(epsilon)^* t <= c <= dot(epsilon)^* t + a^*$ for the bar that sheds stress",
+            f"({n.name('strain-bound')}).",
         ),
         text(
             "**For an assessment of a two-material section.** The model suggests an order of",
@@ -44,19 +44,17 @@ def section(paper: Context) -> list:
             "spread needs only the two sets of stresses of the first two steps.",
         ),
         text(
-            "For carburised Type 316H with the properties of @tbl:data, the second step is",
-            "where the effect lies: elastic loading leaves almost nothing to redistribute,",
-            "and plastic loading leaves the layer over-stressed by tens to hundreds of MPa.",
-            "That holds for those properties, in which the layer is far stronger in tension",
-            "than in creep relative to the bulk; @tbl:sensitivity and @sec:graded show the",
-            "over-stress shrinking to nothing as the two strengths approach each other.",
-            "In the steady state the layer and the bulk creep at the same rate, so under a",
-            "sustained load the layer, with the lower ductility, is the first to exhaust it;",
-            "the over-stress from loading brings that forward by $a^*$. In this model the",
-            "layer never accumulates less creep strain than the bulk by more than $a^*$. The",
-            "lower creep strain in the layer that the newsletter reports from the modelling",
-            "of creep-fatigue tests [@r5r6news56] must therefore come from something this",
-            "monotonic model does not contain, the cyclic loading being the obvious candidate.",
+            "For carburised Type 316H the published tests put numbers on the first two steps",
+            "and leave their difference open. In the steady state the heavier-treated layer",
+            "carries about twice the stress of the bulk (@sec:tests). After plastic loading",
+            "it also carries about twice the stress of the bulk (@tbl:data). The transient is",
+            "the difference of the two, by @eq:thin, and the published values allow either",
+            "sign (@sec:numbers). In this model the layer never accumulates less creep",
+            "strain than the steady state says by more than $a^*$. The lower creep strain in",
+            "the layer that the newsletter reports from the modelling of creep-fatigue tests",
+            "[@r5r6news56] is in the direction of a layer that is stronger in creep than in",
+            "tension, relative to the bulk; whether that or the cyclic loading, which this",
+            "monotonic model does not contain, is the cause cannot be said from here.",
         ),
         "## Limits {#sec:limits}",
         bullets(
@@ -79,12 +77,16 @@ def section(paper: Context) -> list:
             "show that the steady state is approached. The slices are a finite number of "
             "bars; no statement is made for a continuous profile. Parts marked in Appendix A "
             "are not in Lean.",
-            "*The data.* The layer properties are averages taken from the thesis, which "
-            "attributes them to a report that is not public. The comparison of @sec:tests "
-            f"rests on {count(len(paper.results['published_tests']['rows']))} tests from one "
-            "paper, each condition and stress tested once, and that of @sec:graded adds two "
-            "tests on a second cast and two hardness values per condition, with the profile "
-            "between them assumed.",
+            "*The data.* Everything measured comes from one published paper: "
+            f"{count(len(paper.results['published_tests']['rows']))} creep tests on carburised "
+            "specimens of one cast, each condition and stress tested once, two more on a "
+            "second cast, and two hardness values per condition with the profile between them "
+            "assumed. The creep strength, the tensile curve and the modulus of the layer are "
+            "not published in what was read and are varied as ratios. The paper with the "
+            "measured hardness profiles, and the conference paper understood to hold the "
+            "layer properties used by the plant operator, were not available. The earlier "
+            "creep-rate ratio is known only through the thesis, from a report that is not "
+            "public.",
             "*The literature.* R5, R6 and R66 are proprietary and were not consulted; "
             "everything said about assessment practice comes from public papers and the "
             "public newsletter. The search for earlier statements of these results covered "
@@ -110,7 +112,8 @@ def section(paper: Context) -> list:
             "each dwell, shakedown and ratchetting, which is where weldments and the",
             "creep-fatigue tests on carburised specimens belong. Second, thin- and",
             "thick-walled cylinders with a layer, for which the thesis has steady-state",
-            "solutions and the question is again the time before the steady state. Third,",
+            "solutions [@cakstins2020] and the question is again the time before the steady",
+            "state. Third,",
             "measured hardness profiles in place of the assumed ones of @sec:graded, and",
             "finite-element analysis where closed forms run out.",
         ),
@@ -125,23 +128,21 @@ def section(paper: Context) -> list:
             f"For the bar that sheds stress the single-point equation with primary load, "
             f"aimed at the bar's steady-state stress, is an upper bound on stress, creep "
             f"strain and damage ({n.name('upper-bound')}).",
-            "With the published average properties of carburised Type 316H, elastic loading "
-            "leaves almost nothing to redistribute, and the data do not settle its "
-            "direction. Plastic loading over-stresses the layer, and the layer then reaches "
-            "its ductility sooner than the steady state predicts, by an amount the allowance "
-            "bounds closely.",
-            "That early failure needs a layer that is stronger in tension than in creep, "
-            "relative to the bulk. It disappears when the two strengths are equal, as they "
-            "are if both follow hardness.",
+            "Read through the steady state, the published creep rates of the more heavily "
+            "carburised specimens need a layer about twice as strong in creep as the bulk. "
+            "Its published hardness and proof stress say the same. An earlier creep-rate "
+            "ratio from a hollow specimen is far lower and does not account for those tests.",
+            "After plastic loading the layer sheds stress if it is stronger in tension than "
+            "in creep, relative to the bulk, and gains stress otherwise; for a thin layer the "
+            "allowance is the elastic strain of the mean stress times the difference of the "
+            "two ratios. The published values allow either sign.",
             f"For any number of bars, every creep strain, the total strain and every stress "
             f"stay within the spread of the elastic over-strains at the start "
             f"({n.name('many-bars')}); for two bars the spread is $a^*$.",
-            "Published minimum creep rates of pre-carburised specimens are lower than load "
-            "shedding to a uniform layer of the measured depth and the average properties "
-            "explains. A graded layer whose creep strength is proportional to its measured "
-            "hardness explains most of the reduction in the more heavily carburised specimens "
-            "of one cast with nothing fitted, and not the reduction in the thinnest layer or "
-            "in the second cast. No single relation between hardness and creep strength fits "
-            "all the data.",
+            "A graded layer whose creep strength is proportional to its measured hardness "
+            "explains most of the reduction in the more heavily carburised specimens of one "
+            "cast with nothing fitted, and not the reduction in the thinnest layer or in the "
+            "second cast. No single relation between hardness and creep strength fits all "
+            "the data.",
         ),
     ]

@@ -34,11 +34,14 @@ a mismatch strain).
   coefficient ratio to the power 1/n. For any number of bars, such as the slices of a
   graded layer, every creep strain, the total strain and every stress stay within the spread
   of the elastic over-strains at the start.
-- **Numbers for carburised Type 316H steel at 550 °C**, with average layer properties taken
-  from a published thesis. Elastic loading leaves almost nothing to redistribute; plastic
-  loading over-stresses the layer.
-- **A comparison with six published creep tests on pre-carburised specimens.** The measured
-  creep rates are lower than load shedding to a layer of the measured depth explains.
+- **Published creep tests on pre-carburised Type 316H steel at 550 °C.** Read through the
+  steady state, the more heavily carburised specimens need a layer about twice as strong in
+  creep as the bulk, which is what its published hardness and proof stress suggest, and far
+  more than an earlier creep-rate ratio of 22. A layer graded as its measured hardness, with
+  nothing fitted, explains those specimens and not a thinner layer or a second cast.
+- **The transient.** After plastic loading the layer sheds stress if it is stronger in tension
+  than in creep, relative to the bulk, and gains stress otherwise. The published values allow
+  either sign and bound the size.
 
 The reduction to one equation, the follow-up factor and the steady state are classical. The
 bounds, the matching condition and the comparison with the tests were not found in the

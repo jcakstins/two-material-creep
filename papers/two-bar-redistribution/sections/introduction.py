@@ -31,13 +31,12 @@ def section(paper: Context) -> list:
             "The simplest model of two materials that strain together is two bars in parallel.",
             "Its steady state under a constant load is classical: both bars creep at one rate,",
             "and the bar that creeps more slowly at a given stress carries the higher stress.",
-            "The author's thesis used it for the carburised layer and extended it to graded",
-            "layers and concentric cylinders [@cakstins2020], attributing the two-bar solution",
-            "to [@hyde1996]. The thesis also recorded its limit. The steady state says nothing",
-            "about the time before it, finite-element models of carburised specimens took",
-            "$10^4$ to $10^5$ hours to redistribute, and the thesis concluded that the",
-            "steady-state solutions were of limited direct use because creep damage can start",
-            "before the redistribution is complete.",
+            "It has been used for the carburised layer and extended to graded layers and",
+            "concentric cylinders [@cakstins2020], where the two-bar solution is attributed to",
+            "[@hyde1996]. The steady state says nothing about the time before it, and",
+            "finite-element models of carburised specimens take $10^4$ to $10^5$ hours to",
+            "redistribute, so that creep damage can start before the redistribution is",
+            "complete.",
         ),
         text(
             "This paper treats that time before the steady state exactly, in the two-bar",
@@ -71,12 +70,14 @@ def section(paper: Context) -> list:
             f"*Many bars.* For any number of bars the creep strains, the total strain and the "
             f"stresses stay within the spread of the elastic over-strains at the start "
             f"({n.name('many-bars')}); a graded layer is the application.",
-            "*Numbers and tests.* For carburised Type 316H the transient comes from plastic "
-            "loading, and only if the layer is stronger in tension than in creep relative to "
-            "the bulk (@sec:numbers). Published creep rates of pre-carburised specimens fall "
-            "by more than load shedding to a uniform layer explains (@sec:tests); a layer "
-            "graded as its measured hardness explains one set of them and not the others "
-            "(@sec:graded).",
+            "*Published tests.* Published creep rates of pre-carburised specimens need a "
+            "layer about twice as strong in creep as the bulk, which is what its published "
+            "hardness and proof stress suggest, and far more than an earlier value "
+            "(@sec:tests). A layer graded as its measured hardness, with nothing fitted, "
+            "explains one set of tests and not the others (@sec:graded).",
+            "*The transient.* After plastic loading the layer sheds stress if it is stronger "
+            "in tension than in creep, relative to the bulk, and gains stress otherwise; the "
+            "published values allow either (@sec:numbers).",
         ),
         text(
             "**What is claimed as new, and what is not.** The reduction, the follow-up factor",
