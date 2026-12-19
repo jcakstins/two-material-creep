@@ -42,6 +42,7 @@ WALL = 3.0  # mm, illustrative
 RADIUS_RATIOS = (1.1, 1.25, 1.5)  # outer over inner
 POISSON = 0.3  # assumed
 LAYER_RINGS, BULK_RINGS = 400, 200
+WALL_SHOWN = 3.0  # carburised depths below the surface drawn in the figure
 SPINDLER = {
     "ductility depends on rate": type_316h.MULTIAXIAL_DUCTILITY_RATE_DEPENDENT,
     "ductility does not depend on rate": type_316h.MULTIAXIAL_DUCTILITY_RATE_INDEPENDENT,
@@ -160,33 +161,39 @@ def steady_state() -> dict:
 
 
 def through_the_wall() -> dict:
-    """Stress, triaxiality and ductility factor against radius, with and without the heavier
-    High Mn layer, for the figure: the middle tube and the error-function profile."""
+    """The von Mises stress through the wall as a ratio to the tube without a layer at the
+    same depth, for the figure: the middle tube with the heavier High Mn layer, as the graded
+    layer (error-function profile) and as its equivalent uniform layer. Triaxiality and
+    Spindler's factor are stored as their largest departure from the tube without a layer."""
     condition = tests.SECTIONED[-1]
     inner, outer = _radii(RADIUS_RATIOS[1])
-    edges, ratios, _ = outer_layer_rings(
+    edges, ratios, layer = outer_layer_rings(
         inner, outer, _profile(condition, "erfc"), LAYER_RINGS, BULK_RINGS
     )
+    weights = ring_weights(edges, N)
+    mean = float(weights[layer] @ ratios[layer] / weights[layer].sum())
     plain = steady_cylinder(edges, np.ones_like(ratios), N, 1.0)
-    graded = steady_cylinder(edges, ratios, N, 1.0)
-    reach = outer - edges[BULK_RINGS]
-    radius = np.unique(
+    cases = {
+        "graded": steady_cylinder(edges, ratios, N, 1.0),
+        "uniform": steady_cylinder(edges, np.where(layer, mean, ratios), N, 1.0),
+    }
+    depth = np.unique(
         np.concatenate(
-            (np.linspace(inner, outer - reach, 60), np.linspace(outer - reach, outer, 120))
+            (
+                np.linspace(0.0, WALL_SHOWN * condition.carburised_depth, 241),
+                np.linspace(WALL_SHOWN * condition.carburised_depth, WALL, 60),
+            )
         )
     )
-    radius[-1] = outer
+    # each ring has one strength, so a depth on an edge is read just inside its ring
+    radius = np.clip(outer - depth, inner, np.nextafter(outer, inner))
     p, q = SPINDLER["ductility does not depend on rate"]
-    scale = float(plain.equivalent(outer))  # the surface of the plain tube is the unit
 
-    def curves(steady) -> dict:
-        return {
-            "equivalent": (steady.equivalent(radius) / scale).tolist(),
-            "triaxiality": steady.triaxiality(radius).tolist(),
-            "factor": spindler_factor(
-                steady.principal_ratio(radius), steady.triaxiality(radius), p, q
-            ).tolist(),
-        }
+    def factor(steady) -> np.ndarray:
+        return spindler_factor(steady.principal_ratio(radius), steady.triaxiality(radius), p, q)
+
+    def departure(ratio: np.ndarray) -> float:
+        return float(np.abs(ratio - 1.0).max())
 
     return {
         "condition": condition.name,
@@ -194,9 +201,20 @@ def through_the_wall() -> dict:
         "inner_radius": inner,
         "outer_radius": outer,
         "carburised_depth": condition.carburised_depth,
-        "depth_below_surface": (outer - radius).tolist(),
-        "plain": curves(plain),
-        "layer": curves(graded),
+        "depths_shown": WALL_SHOWN,
+        "depth_over_carburised": (depth / condition.carburised_depth).tolist(),
+        "stress_over_plain": {
+            name: (steady.equivalent(radius) / plain.equivalent(radius)).tolist()
+            for name, steady in cases.items()
+        },
+        # these two stay so close to the tube without a layer that they are not drawn
+        "largest_departure": {
+            "triaxiality": max(
+                departure(steady.triaxiality(radius) / plain.triaxiality(radius))
+                for steady in cases.values()
+            ),
+            "factor": max(departure(factor(steady) / factor(plain)) for steady in cases.values()),
+        },
     }
 
 

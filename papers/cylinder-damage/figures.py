@@ -11,6 +11,7 @@ import tabard as tb
 from sources import KIT
 
 ACCENT = "#1F5FB8"
+SECOND = "#0F2C59"
 CONTEXT = "#8E97A6"
 MUTED = "#3F4650"
 REFERENCE = dict(color=MUTED, linewidth=0.9, linestyle=(0, (5, 3)))
@@ -26,44 +27,34 @@ def _figure(height: float, rows: int = 1, columns: int = 1, **subplots):
 
 
 def through_the_wall(results: dict):
-    """von Mises stress and Spindler's factor against depth below the outer surface, with and
-    without the layer: the whole wall on the left, the outer part on the right."""
+    """von Mises stress in the outer part of the wall as a ratio to the tube without a layer
+    at the same depth: the graded layer and its equivalent uniform layer."""
     wall = results["through_the_wall"]
-    depth = np.array(wall["depth_below_surface"])
-    carburised = wall["carburised_depth"]
-    zoom = 4.0 * carburised
-    fig, axes = _figure(0.62, 2, 2, sharey="row")
-    panels = (
-        ("equivalent", "von Mises stress over\nsurface, no layer"),
-        ("factor", "Ductility factor"),
+    depth = np.array(wall["depth_over_carburised"])
+    shown = depth <= wall["depths_shown"]
+    fig, axis = _figure(0.42)
+    axis.axhline(1.0, color=CONTEXT, linewidth=1.6, label="no layer")
+    axis.axvline(1.0, **REFERENCE, label="carburised depth")
+    for case, colour, label in (
+        ("uniform", SECOND, "uniform layer"),
+        ("graded", ACCENT, "graded layer"),
+    ):
+        axis.plot(
+            depth[shown],
+            np.array(wall["stress_over_plain"][case])[shown],
+            color=colour,
+            linewidth=1.7,
+            label=label,
+        )
+    axis.set_xlim(0.0, wall["depths_shown"])
+    axis.set_ylim(0.0, 2.4)
+    axis.set_xlabel("Depth below the outer surface / carburised depth")
+    axis.set_ylabel("von Mises stress /\nthat without a layer")
+    handles, labels = axis.get_legend_handles_labels()
+    order = [labels.index(name) for name in ("graded layer", "uniform layer", "no layer")]
+    order.append(labels.index("carburised depth"))
+    axis.legend(
+        [handles[i] for i in order], [labels[i] for i in order], frameon=False, loc="upper right"
     )
-    for row, (key, label) in enumerate(panels):
-        for column, limit in enumerate((depth.max(), zoom)):
-            axis = axes[row, column]
-            shown = depth <= limit
-            axis.axvline(carburised, **REFERENCE, label="carburised depth")
-            axis.plot(
-                depth[shown],
-                np.array(wall["plain"][key])[shown],
-                color=CONTEXT,
-                linewidth=1.6,
-                label="no layer",
-            )
-            axis.plot(
-                depth[shown],
-                np.array(wall["layer"][key])[shown],
-                color=ACCENT,
-                linewidth=1.6,
-                label="with layer",
-            )
-            axis.set_xlim(0.0, limit)
-            if column == 0:
-                axis.set_ylabel(label)
-            if row == 1:
-                axis.set_xlabel("Depth below the outer surface (mm)")
-    axes[0, 0].set_title("Whole wall", fontsize="medium", loc="left")
-    axes[0, 1].set_title("Outer part", fontsize="medium", loc="left")
-    axes[0, 0].legend(frameon=False, loc="upper right", fontsize="small")
     fig.tight_layout()
-    fig.subplots_adjust(wspace=0.14)
     return fig

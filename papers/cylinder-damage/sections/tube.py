@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import tabard as tb
 
 import figures
@@ -9,6 +11,18 @@ import tables
 from context import Context
 from facts import RATE_FREE, facts, span
 from wording import sig, text
+
+
+def _change_to_the_bore(wall: dict) -> float:
+    """Largest change of the plotted ratio between the edge of the figure and the bore,
+    rounded up to the second decimal place."""
+    depth = wall["depth_over_carburised"]
+    edge = next(i for i, d in enumerate(depth) if d >= wall["depths_shown"])
+    change = max(
+        max(abs(value - curve[edge]) for value in curve[edge:])
+        for curve in wall["stress_over_plain"].values()
+    )
+    return math.ceil(100.0 * change) / 100.0
 
 
 def section(paper: Context) -> list:
@@ -56,17 +70,25 @@ def section(paper: Context) -> list:
         tb.figure(
             figures.through_the_wall(results),
             caption=(
-                "The steady state through the wall of the tube with a radius ratio of "
-                f"{sig(wall['radius_ratio'], 3)}, with and without the heavier High Mn layer "
-                "(error-function profile). Bottom: Spindler's factor with the constants for a "
-                "ductility that does not depend on rate."
+                "von Mises stress in the outer part of the wall of the tube with a radius "
+                f"ratio of {sig(wall['radius_ratio'], 3)}, as a ratio to the same tube "
+                "without a layer at the same depth. The heavier High Mn layer is shown graded "
+                "(error-function profile) and as its equivalent uniform layer. From the "
+                "right-hand edge to the bore the ratio changes by less than "
+                f"{sig(_change_to_the_bore(wall), 1)}."
             ),
             label="fig:wall",
         ),
         tables.ductility(results),
         text(
-            "@tbl:ductility and @fig:wall show what the layer does to the stress state: almost",
-            "nothing. At the surface the triaxiality is $1 \\/ sqrt(3)$ in every case",
+            "@fig:wall shows the stress as a ratio to the tube without a layer: about doubled",
+            "at the surface, and understated there by the uniform layer. The stress state is",
+            "almost unchanged, so it is given in @tbl:ductility and not drawn. For the tube of",
+            "@fig:wall the triaxiality stays within",
+            f"{sig(100 * wall['largest_departure']['triaxiality'], 2)} % and Spindler's factor",
+            f"within {sig(100 * wall['largest_departure']['factor'], 2)} % of the values",
+            "without a layer at every depth. At the surface the triaxiality is",
+            "$1 \\/ sqrt(3)$ in every case",
             f"({n.name('stress-state')}). At the carburised depth the layer lowers it in the",
             f"third decimal place ({n.name('layer-triaxiality')}), and at the bore likewise.",
             "The multiaxial factor in the layer is therefore that of the surface of a plain",
