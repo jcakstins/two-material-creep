@@ -352,7 +352,9 @@ def _differences(stored, fresh, path: str = "") -> list[str]:
         pairs = zip(stored, fresh, strict=True)
         return [d for i, (a, b) in enumerate(pairs) for d in _differences(a, b, f"{path}[{i}]")]
     if isinstance(stored, float) or isinstance(fresh, float):
-        close = math.isclose(stored, fresh, rel_tol=1e-6, abs_tol=1e-9)
+        # The absolute tolerance is for the solver's own residuals, which are about 1e-6 and
+        # differ in their third figure from one machine to another.
+        close = math.isclose(stored, fresh, rel_tol=1e-6, abs_tol=1e-8)
         return [] if close else [f"{path}: {stored} stored, {fresh} now"]
     return [] if stored == fresh else [f"{path}: {stored!r} stored, {fresh!r} now"]
 
