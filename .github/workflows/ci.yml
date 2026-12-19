@@ -44,6 +44,6 @@ jobs:
       - run: uv run ruff format --check . ../papers ../lean/scripts
       - run: uv run pytest
       - name: Computer-algebra derivations
-        run: uv run python symbolic/two_bar.py
+        run: uv run python symbolic/two_bar.py && uv run python symbolic/bars.py
       - name: Study results match the stored results.json
         run: uv run python ../papers/two-bar-redistribution/study.py --check

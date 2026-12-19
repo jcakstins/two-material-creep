@@ -51,6 +51,13 @@ SPECIMEN_LAYER_SHARE = 0.57
 SPECIMEN_STRESS = 260.0
 SPECIMEN_RATE_REDUCTION = 6.4
 
+# Vickers hardness reported for carburised layers about 0.25 mm deep: bulk and near the oxide
+# (thesis Section 2.2.3, from the same report). The depth of such a layer is defined
+# (Section 2.2.4) as where the hardness is 10 % above the bulk. These are not measurements on
+# the specimen above.
+LAYER_HARDNESS_HV = (180.0, 450.0)
+LAYER_DEPTH_HARDNESS_THRESHOLD = 1.1
+
 
 def bulk(creep_factor: float = 1.0) -> Material:
     """The uncarburised steel. `creep_factor` multiplies every creep rate."""

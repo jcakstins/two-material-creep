@@ -40,23 +40,63 @@ class Condition(NamedTuple):
     """One pre-conditioning treatment in simulated reactor gas, and the tests after it."""
 
     name: str
-    carburised_depth: float  # mm, the paper's "carburized depth"
+    carburised_depth: float  # mm: where the hardness is 1.2 times that of the bulk
     oxide_thickness: float  # mm
+    bulk_hardness: float  # GPa, nano-indentation, away from the surface
+    peak_hardness: float  # GPa, within the carburised layer
     tests: tuple[tuple[float, float], ...]  # (stress in MPa, minimum creep rate per second)
+    # (stress in MPa, 0.2 % proof stress in MPa, plastic strain in % on loading at 550 °C)
+    loading: tuple[tuple[float, float, float], ...] = ()
 
+    @property
+    def hardness_ratio(self) -> float:
+        return self.peak_hardness / self.bulk_hardness
+
+
+# The hardness multiple that defines the carburised depth (the paper's Section 2).
+DEPTH_THRESHOLD = 1.2
 
 CONDITIONS = (
     Condition(
         "3000 h at 600 °C",
         0.138,
         0.110,
+        3.4,
+        7.9,
         ((200.0, 1.7e-11), (220.0, 4.2e-11), (240.0, 8.2e-11), (275.0, 2.7e-10), (296.0, 6.9e-10)),
+        (
+            (220.0, 193.0, 0.20),
+            (220.0, 203.0, 0.09),
+            (240.0, 203.0, 0.26),
+            (240.0, 214.0, 0.28),
+            (260.0, 216.0, 0.49),
+            (260.0, 220.0, 0.43),
+        ),
     ),
-    Condition("8000 h at 550 °C", 0.034, 0.053, ((240.0, 6.3e-11),)),
+    Condition(
+        "8000 h at 550 °C",
+        0.034,
+        0.053,
+        2.9,
+        5.6,
+        ((240.0, 6.3e-11),),
+        ((240.0, 147.0, 0.55), (240.0, 201.0, 0.69), (240.0, 178.0, 1.76)),
+    ),
 )
 
-# 0.2 % proof stress in MPa at 550 °C: the cast as received (the paper's Table 2), and the
-# carburised layer alone, which the paper quotes from tests on hollowed specimens.
+# The paper's second cast, "Low Mn", pre-conditioned for 3000 h at 600 °C. It has one
+# published minimum creep rate as received, at 280 MPa, so the rate as received at the stress
+# of the carburised tests has to be extrapolated with the exponent of the other cast. Weak
+# evidence, kept apart from the High Mn conditions for that reason.
+LOW_MN_AS_RECEIVED = (280.0, 1.9e-8)
+LOW_MN_CONDITION = Condition(
+    "Low Mn, 3000 h at 600 °C", 0.144, 0.105, 3.6, 8.2, ((220.0, 2.3e-10), (220.0, 2.2e-10))
+)
+
+# At 550 °C, as received (the paper's Table 2): Young's modulus and 0.2 % proof stress in MPa
+# of the High Mn cast. The carburised layer alone: proof stress, which the paper quotes from
+# tests on hollowed specimens.
+MODULUS_AS_RECEIVED = 146e3
 PROOF_STRESS_AS_RECEIVED = 189.0
 PROOF_STRESS_LAYER = 516.0
 

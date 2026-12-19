@@ -55,7 +55,7 @@ run = "uv run python ../lean/scripts/status.py --statements --expect-open ''"
 [tasks.symbolic]
 description = "Redo the computer-algebra derivations exactly (SymPy)"
 dir = "numerics"
-run = "uv run python symbolic/two_bar.py"
+run = ["uv run python symbolic/two_bar.py", "uv run python symbolic/bars.py"]
 
 [tasks.test]
 description = "Unit tests of the numerics package"
