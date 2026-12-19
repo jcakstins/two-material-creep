@@ -153,7 +153,7 @@ def published_tests(results: dict):
     return fig
 
 
-def strength_needed(results: dict):
+def strength_needed(results: dict, height: float = 0.36):
     """The creep strength each published test needs of a uniform layer, beside the peak
     hardness of that layer and the earlier creep-rate ratio. One row for each condition."""
     study = results["published_tests"]
@@ -176,43 +176,40 @@ def strength_needed(results: dict):
             second["hardness_ratio"],
         ),
     )
-    fig, ax = _figure(0.36)
-    for height, (_, needed, hardness) in enumerate(rows):
+    fig, ax = _figure(height)
+    for row, (_, needed, hardness) in enumerate(rows):
         ax.plot(
             needed,
-            [height] * len(needed),
+            [row] * len(needed),
             "o",
             color=ACCENT,
             markersize=7,
             markeredgecolor="white",
             markeredgewidth=1.0,
-            label="strength the test needs" if height == 0 else None,
+            label="strength the test needs" if row == 0 else None,
             zorder=3,
         )
         ax.plot(
             [hardness],
-            [height],
+            [row],
             "|",
             color=SECOND,
-            markersize=20,
+            markersize=20 * min(1.0, height / 0.36) ** 2,
             markeredgewidth=2.0,
-            label="peak hardness of the layer" if height == 0 else None,
+            label="peak hardness of the layer" if row == 0 else None,
             zorder=2,
         )
     earlier = study["earlier_value"]
-    ax.axvline(earlier["strength_ratio"], **REFERENCE)
-    ax.text(
-        earlier["strength_ratio"] + 0.08,
-        -0.78,
-        f"creep-rate ratio of {earlier['creep_rate_ratio']:.0f}",
-        color=MUTED,
-        va="center",
+    ax.axvline(
+        earlier["strength_ratio"],
+        label=f"creep-rate ratio of {earlier['creep_rate_ratio']:.0f}",
+        **REFERENCE,
     )
     ax.set_yticks(range(len(rows)), [name for name, _, _ in rows])
-    ax.set_ylim(len(rows) - 0.4, -1.1)
+    ax.set_ylim(len(rows) - 0.4, -0.6)
     ax.set_xlim(1.0, 7.2)
     ax.set_xlabel("Creep strength of the layer, as a multiple of the bulk's")
     ax.tick_params(axis="y", length=0)
-    ax.legend(frameon=False, loc="lower right", bbox_to_anchor=(1.0, 1.0), ncols=2)
+    ax.legend(frameon=False, loc="lower right", bbox_to_anchor=(1.0, 1.0), ncols=3)
     fig.tight_layout()
     return fig
