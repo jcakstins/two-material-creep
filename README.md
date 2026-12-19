@@ -60,6 +60,7 @@ not public and were not consulted.
 | `numerics/src/two_material_creep/` | The Python package: the two-bar and many-bar models integrated directly, the closed forms, a layer graded by a hardness profile, and the data for carburised Type 316H and for the published tests, each value with its source. |
 | `papers/two-bar-redistribution/study.py` | The numerical study. It writes `results.json`, the source of the numbers in the paper. |
 | `papers/two-bar-redistribution/paper.py` | Typesets the paper from `results.json`, the Lean statement list and `refs.bib`. The text is in `sections/`, one module per section. |
+| `papers/two-bar-redistribution/note.py` | Typesets `note.pdf`, a two-page note on what the published tests say about the creep strength of the layer, from the same `results.json`. |
 | `papers/kit/` | The look of the papers: page layouts and the STIX Two fonts. |
 | `mise.toml`, `.github/workflows/ci.yml` | Pinned tools and the tasks that rerun everything. |
 
@@ -95,6 +96,7 @@ provides and takes several minutes.
 | `test` | The unit tests of the package. |
 | `study:check` | Reruns the numerical study (a few seconds) and compares it with the stored `results.json` to one part in a million. |
 | `paper` | Typesets the paper. The build stops if a statement that the paper cites is missing or unproved, or if a derivation step or a test fails. |
+| `note` | Typesets the two-page note. |
 
 Each task also runs on its own, for example `mise run proofs`.
 
