@@ -82,10 +82,12 @@ not public and were not consulted.
 | `lean/TwoMaterialCreep/TwoBar.lean` | The two-bar model as a Lean definition, and the numbered statements with their proofs. |
 | `lean/TwoMaterialCreep/Bars.lean` | The same for any number of bars: the definition and statements M1 to M4. |
 | `lean/TwoMaterialCreep/Graded.lean` | A graded layer against the uniform layer with average properties: statements G1 to G4. |
+| `lean/TwoMaterialCreep/Damage.lean` | Creep damage in each bar: statements D1 to D5. Work towards the next part of the series; not yet in a paper. |
 | `lean/scripts/status.py` | Asks Lean which axioms each theorem depends on, and writes `docs/statements.md`. |
 | `docs/statements.md` | Every numbered statement with its exact Lean text and status. Generated; do not edit. |
-| `numerics/symbolic/two_bar.py`, `bars.py` | Computer algebra (SymPy): the derivations behind the statements, done exactly. |
+| `numerics/symbolic/two_bar.py`, `bars.py`, `graded.py`, `damage.py` | Computer algebra (SymPy): the derivations behind the statements, done exactly. |
 | `numerics/src/two_material_creep/` | The Python package: the two-bar and many-bar models integrated directly, the closed forms, a layer graded by a hardness profile, and the data for carburised Type 316H and for the published tests, each value with its source. |
+| `papers/layer-damage/study.py` | Work towards the next part: published crack depths against creep strain, the stress-modified ductility at the local stress of the layer, and a layer that hardens under load. It writes its own `results.json`. No paper yet. |
 | `papers/two-bar-redistribution/study.py` | The numerical study. It writes `results.json`, the source of the numbers in the paper. |
 | `papers/two-bar-redistribution/paper.py` | Typesets the paper from `results.json`, the Lean statement list and `refs.bib`. The text is in `sections/`, one module per section. |
 | `papers/two-bar-redistribution/note.py` | Typesets `part-2-note.pdf`, a two-page note on what the published tests say about the creep strength of the layer, from the same `results.json`. |

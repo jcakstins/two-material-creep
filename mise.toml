@@ -59,6 +59,7 @@ run = [
   "uv run python symbolic/two_bar.py",
   "uv run python symbolic/bars.py",
   "uv run python symbolic/graded.py",
+  "uv run python symbolic/damage.py",
 ]
 
 [tasks.test]
@@ -77,14 +78,20 @@ run = [
 # ---------------------------------------------------------------------------------------- paper
 
 [tasks.study]
-description = "Rerun the two-bar study and rewrite its results.json"
+description = "Rerun the studies and rewrite their results.json"
 dir = "numerics"
-run = "uv run python ../papers/two-bar-redistribution/study.py"
+run = [
+  "uv run python ../papers/two-bar-redistribution/study.py",
+  "uv run python ../papers/layer-damage/study.py",
+]
 
 [tasks."study:check"]
-description = "Rerun the two-bar study and compare with the stored results.json"
+description = "Rerun the studies and compare with the stored results.json"
 dir = "numerics"
-run = "uv run python ../papers/two-bar-redistribution/study.py --check"
+run = [
+  "uv run python ../papers/two-bar-redistribution/study.py --check",
+  "uv run python ../papers/layer-damage/study.py --check",
+]
 
 [tasks.paper]
 description = "Typeset the two-bar paper from results.json"
