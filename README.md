@@ -28,8 +28,9 @@ published tests. Each part has a long paper and a short note that says what was 
 | Note on Part I | [The most damaging creep rate in a relaxation dwell](https://github.com/jcakstins/creep-lean/blob/main/papers/topic1-elastic-follow-up/part-1-note.pdf) | 5 | The short version of Part I. |
 | Part II | [Stress redistribution in two-material creep](https://github.com/jcakstins/two-material-creep/blob/main/papers/two-bar-redistribution/part-2-two-material-creep.pdf) | 19 | Before the steady state, the creep strain of each bar stays within a fixed distance of the steady-state line. A uniform layer with the mean creep strength gives the creep rate of a graded layer exactly, but not the stress within it. |
 | Note on Part II | [How strong in creep is a carburised layer?](https://github.com/jcakstins/two-material-creep/blob/main/papers/two-bar-redistribution/part-2-note.pdf) | 2 | Published tests need a carburised layer about twice as strong in creep as the bulk, and one thin-layer test falls outside the model. |
-| Part III (planned) | Cyclic loading with plasticity in two bars | | |
-| Part IV (planned) | Thin- and thick-walled cylinders | | |
+| Part III | [Creep damage through a carburised layer](https://github.com/jcakstins/two-material-creep/blob/main/papers/layer-damage/part-3-layer-damage.pdf) | 10 | A creep test records the creep strain of every slice of the layer, so the damage at the surface is set by the ductility there. In published sectioned tests the depth of cracking follows the creep strain and hardly the creep rate. |
+| Part IV (planned) | Damage in carburised cylinders under pressure: multiaxial stress and triaxiality | | |
+| Part V (planned) | Cyclic loading with plasticity in two bars | | |
 
 Part I is in [creep-lean](https://github.com/jcakstins/creep-lean); Parts II onwards are in
 [two-material-creep](https://github.com/jcakstins/two-material-creep), which imports the Lean
@@ -75,6 +76,41 @@ bounds, the matching condition and the comparison with the tests were not found 
 literature that was searched; the paper lists what was and was not read. R5, R6 and R66 are
 not public and were not consulted.
 
+## Part III: creep damage through a carburised layer
+
+The paper is [`papers/layer-damage/part-3-layer-damage.pdf`](papers/layer-damage/part-3-layer-damage.pdf).
+It asks what the mechanics of slices that strain together fixes about the creep damage in
+each slice, under uniaxial load, and sets that against published tests.
+
+- **5 numbered statements, all proved in Lean 4** (D1 to D5), on the many-bar model of
+  Part II.
+- **What is proved.** The creep strain of every slice is the creep strain the specimen
+  records, less the elastic strain the slice has shed, and so within the redistribution
+  allowance of Part II. With a ductility that is a constant of the slice, slices reach unit
+  damage in the order of their ductilities, whatever their creep strengths. With a
+  stress-modified ductility and Norton creep, the steady damage rate of a slice rises with
+  its creep strength, and a uniform layer with the mean strength understates it in the
+  strongest slice.
+- **Published interrupted and sectioned tests on pre-carburised Type 316H steel at 550 °C.**
+  In 23 tests the depth of cracking follows the creep strain. Tests interrupted at the same
+  strain, with creep rates that differed by factors of 2.8 to 49, had mean crack depths
+  within a factor of 0.83 to 1.5 of each other. Read through the first statement, the
+  cracking gives an effective ductility that rises from near zero at the surface to about
+  1.4 % at the carburised depth.
+- **A published stress-modified ductility of another cast**, evaluated at the local stress of
+  the layer with nothing fitted, gives the strain at the depth of cracking to within a
+  median factor of 1.2 to 2.0 and a scatter of about 3. Its stress exponent agrees with the
+  cracking and its rate exponent does not. This rests on an assumed proportion between creep
+  strength and hardness.
+- **Carburised under load.** A layer that hardens under a held load ends with less creep
+  strain than the section, by 0.11 to 0.18 % strain at 240 MPa. A specimen carburised before
+  loading can have up to 0.2 % more. The identity is proved; that the layer's stress rises
+  one way is proved for a uniform layer hardened at once and observed in the solver
+  otherwise.
+
+The model is uniaxial and has no cracks in it. Pressurised cylinders are left to the next
+part.
+
 ## Layout
 
 | Path | What it is |
@@ -82,12 +118,13 @@ not public and were not consulted.
 | `lean/TwoMaterialCreep/TwoBar.lean` | The two-bar model as a Lean definition, and the numbered statements with their proofs. |
 | `lean/TwoMaterialCreep/Bars.lean` | The same for any number of bars: the definition and statements M1 to M4. |
 | `lean/TwoMaterialCreep/Graded.lean` | A graded layer against the uniform layer with average properties: statements G1 to G4. |
-| `lean/TwoMaterialCreep/Damage.lean` | Creep damage in each bar: statements D1 to D5. Work towards the next part of the series; not yet in a paper. |
+| `lean/TwoMaterialCreep/Damage.lean` | Creep damage in each bar: statements D1 to D5, the statements of Part III. |
 | `lean/scripts/status.py` | Asks Lean which axioms each theorem depends on, and writes `docs/statements.md`. |
 | `docs/statements.md` | Every numbered statement with its exact Lean text and status. Generated; do not edit. |
 | `numerics/symbolic/two_bar.py`, `bars.py`, `graded.py`, `damage.py` | Computer algebra (SymPy): the derivations behind the statements, done exactly. |
 | `numerics/src/two_material_creep/` | The Python package: the two-bar and many-bar models integrated directly, the closed forms, a layer graded by a hardness profile, and the data for carburised Type 316H and for the published tests, each value with its source. |
-| `papers/layer-damage/study.py` | Work towards the next part: published crack depths against creep strain, the stress-modified ductility at the local stress of the layer, and a layer that hardens under load. It writes its own `results.json`. No paper yet. |
+| `papers/layer-damage/study.py` | The numerical study of Part III: published crack depths against creep strain, the stress-modified ductility at the local stress of the layer, and a layer that hardens under load. It writes its own `results.json`. |
+| `papers/layer-damage/paper.py` | Typesets the Part III paper from that `results.json`, the Lean statement list and `refs.bib`. The text is in `sections/`. |
 | `papers/two-bar-redistribution/study.py` | The numerical study. It writes `results.json`, the source of the numbers in the paper. |
 | `papers/two-bar-redistribution/paper.py` | Typesets the paper from `results.json`, the Lean statement list and `refs.bib`. The text is in `sections/`, one module per section. |
 | `papers/two-bar-redistribution/note.py` | Typesets `part-2-note.pdf`, a two-page note on what the published tests say about the creep strength of the layer, from the same `results.json`. |
@@ -125,7 +162,7 @@ provides and takes several minutes.
 | `lint` | Lint and format check of all Python. |
 | `test` | The unit tests of the package. |
 | `study:check` | Reruns the numerical study (a few seconds) and compares it with the stored `results.json` to one part in a million. |
-| `paper` | Typesets the paper. The build stops if a statement that the paper cites is missing or unproved, or if a derivation step or a test fails. |
+| `paper` | Typesets the papers of Parts II and III. Each build stops if a statement that the paper cites is missing or unproved, or if a derivation step or a test fails. |
 | `note` | Typesets the two-page note. |
 
 Each task also runs on its own, for example `mise run proofs`.
