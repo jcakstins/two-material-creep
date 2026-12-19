@@ -18,7 +18,9 @@ from two_material_creep import (
     power_needed,
     proof_stress,
     rate_reduction,
+    round_bar_parts,
     round_bar_slices,
+    uniform_layer,
 )
 from two_material_creep import carburised_316h as steel
 from two_material_creep.graded import SHAPES
@@ -158,3 +160,52 @@ def test_a_sliced_section_creeps_at_the_closed_form_rate() -> None:
         history.hours[-1] - history.hours[-2]
     )
     assert alone / rate == pytest.approx(rate_reduction(shares, ratios, exponent), rel=1e-3)
+
+
+@pytest.mark.parametrize("shape", SHAPES)
+def test_parts_and_slices_describe_the_same_section(shape: str) -> None:
+    profile = HardnessProfile(2.3, 0.14, shape)
+    (layer_shares, layer_ratios), (rest_shares, rest_ratios) = round_bar_parts(7.0, profile, 400)
+    assert layer_shares.sum() + rest_shares.sum() == pytest.approx(1.0)
+    assert layer_ratios[-1] == pytest.approx(profile.threshold, rel=2e-3)
+    shares = np.concatenate([layer_shares, rest_shares])
+    ratios = np.concatenate([layer_ratios, rest_ratios])
+    whole = rate_reduction(*round_bar_slices(7.0, profile, 800), 9.8)
+    assert rate_reduction(shares, ratios, 9.8) == pytest.approx(whole, rel=1e-3)
+
+
+@pytest.mark.parametrize("shape", SHAPES)
+def test_the_layer_with_the_mean_strength_is_equivalent(shape: str) -> None:
+    """Statements G1 to G4 on a sliced round bar: the uniform layer with the area mean of the
+    strength leaves the rest of the section at the same stress and carries the same load, the
+    surface is above it by peak over mean, and the two other averages lie either side."""
+    exponent, load = 9.8, 240.0
+    (shares, ratios), (rest_shares, rest_ratios) = round_bar_parts(
+        7.0, HardnessProfile(2.3, 0.14, shape), 50
+    )
+    layer = uniform_layer(shares, ratios, exponent)
+    graded = norton_steady(
+        load,
+        np.concatenate([shares, rest_shares]),
+        np.concatenate([ratios, rest_ratios]) ** -exponent,
+        exponent,
+    )
+    uniform = norton_steady(
+        load,
+        np.append(layer.share, rest_shares),
+        np.append(layer.mean_strength, rest_ratios) ** -exponent,
+        exponent,
+    )
+    assert uniform[1:] == pytest.approx(graded[len(shares) :])
+    assert layer.share * uniform[0] == pytest.approx(shares @ graded[: len(shares)])
+    assert graded[0] / uniform[0] == pytest.approx(layer.peak_over_mean)
+    assert layer.from_mean_coefficient < layer.mean_strength < layer.from_mean_reduction
+
+
+def test_a_uniform_layer_is_its_own_equivalent() -> None:
+    layer = uniform_layer(np.array([0.02, 0.03, 0.01]), np.full(3, 1.8), 9.8)
+    assert layer.share == pytest.approx(0.06)
+    assert layer.mean_strength == pytest.approx(1.8)
+    assert layer.from_mean_coefficient == pytest.approx(1.8)
+    assert layer.from_mean_reduction == pytest.approx(1.8)
+    assert layer.peak_over_mean == pytest.approx(1.0)

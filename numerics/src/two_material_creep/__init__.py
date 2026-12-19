@@ -12,7 +12,15 @@ Units: stress in MPa, time in hours, strain as a fraction, temperature in °C, l
 """
 
 from .bars import Bars, BarsHistory, load_together, norton_steady, over_strains, proof_stress
-from .graded import HardnessProfile, power_needed, rate_reduction, round_bar_slices
+from .graded import (
+    HardnessProfile,
+    UniformLayer,
+    power_needed,
+    rate_reduction,
+    round_bar_parts,
+    round_bar_slices,
+    uniform_layer,
+)
 from .two_bar import (
     Bar,
     RambergOsgood,
@@ -33,6 +41,7 @@ __all__ = [
     "RambergOsgood",
     "TwoBar",
     "TwoBarHistory",
+    "UniformLayer",
     "load_together",
     "loading_mismatch",
     "matching_modulus_ratio",
@@ -42,7 +51,9 @@ __all__ = [
     "power_needed",
     "proof_stress",
     "rate_reduction",
+    "round_bar_parts",
     "round_bar_slices",
     "strain_per_time_constant",
     "thin_layer_clock",
+    "uniform_layer",
 ]

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from typing import NamedTuple
 
 import numpy as np
 from scipy.optimize import brentq
@@ -93,4 +94,52 @@ def power_needed(
         0.0,
         50.0,
         xtol=1e-12,
+    )
+
+
+def round_bar_parts(
+    diameter: float, profile: HardnessProfile, count: int
+) -> tuple[tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]]:
+    """The same solid round bar in two parts, each as (shares, hardness ratios): the layer,
+    cut into `count` rings down to the published depth `profile.depth`, and the rest of the
+    section, which is the hardened tail below that depth in `count` rings and the core."""
+    radius = 0.5 * diameter
+    reach = min(max(profile.reach(), profile.depth), radius)
+    parts = []
+    for edges in (
+        np.linspace(0.0, profile.depth, count + 1),
+        np.linspace(profile.depth, reach, count + 1),
+    ):
+        outer, inner = radius - edges[:-1], radius - edges[1:]
+        parts.append(
+            ((outer**2 - inner**2) / radius**2, profile.ratio(0.5 * (edges[:-1] + edges[1:])))
+        )
+    (layer_shares, layer_ratios), (tail_shares, tail_ratios) = parts
+    core = 1.0 - layer_shares.sum() - tail_shares.sum()
+    return (layer_shares, layer_ratios), (np.append(tail_shares, core), np.append(tail_ratios, 1.0))
+
+
+class UniformLayer(NamedTuple):
+    """One graded layer, replaced by a uniform layer in three ways. Every strength is a
+    multiple of the bulk's: the stress needed for a given creep rate."""
+
+    share: float  # of the section
+    mean_strength: float  # area mean of the strength: the equivalent layer (statement G1)
+    from_mean_coefficient: float  # strength of the layer with the mean creep coefficient (G3)
+    from_mean_reduction: float  # strength of the layer with the mean rate reduction (G4)
+    peak_over_mean: float  # surface stress over the stress of the equivalent layer (G2)
+
+
+def uniform_layer(shares: np.ndarray, strengths: np.ndarray, exponent: float) -> UniformLayer:
+    """Replace the slices of a layer by one uniform layer, for Norton creep with a common
+    exponent. A slice of strength k has the creep coefficient k^(-n) times the bulk's."""
+    share = float(shares.sum())
+    weights = shares / share
+    mean = float(weights @ strengths)
+    return UniformLayer(
+        share,
+        mean,
+        float((weights @ strengths ** (-exponent)) ** (-1.0 / exponent)),
+        float((weights @ strengths**exponent) ** (1.0 / exponent)),
+        float(strengths.max() / mean),
     )
