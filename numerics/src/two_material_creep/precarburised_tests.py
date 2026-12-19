@@ -108,3 +108,82 @@ def layer_share(depth: float, diameter: float = SPECIMEN_DIAMETER) -> float:
 
 def per_hour(rate_per_second: float) -> float:
     return rate_per_second * _PER_SECOND
+
+
+class Interrupted(NamedTuple):
+    """One creep test at 550 °C interrupted at a target creep strain and sectioned (the
+    paper's table of cracking). Strains in %, time in hours, crack depths in mm."""
+
+    stress: float  # MPa
+    loading_plastic_strain: float
+    creep_strain: float
+    hours: float
+    deepest_crack: float
+    mean_crack: float
+    crack_scatter: float  # standard deviation of the crack depths
+
+
+class Sectioned(NamedTuple):
+    """A cast and pre-conditioning treatment, with its interrupted and sectioned tests."""
+
+    name: str
+    carburised_depth: float  # mm
+    hardness_ratio: float  # peak over bulk, nano-indentation
+    tests: tuple[Interrupted, ...]
+
+
+# Every interrupted test the paper tabulates with crack depths. Left out: one test still
+# running at publication and one specimen loaded and unloaded without creep (no cracks).
+SECTIONED = (
+    Sectioned(
+        "Low Mn, 8000 h at 550 °C",
+        0.073,
+        6.2 / 3.2,
+        (
+            Interrupted(220.0, 0.94, 0.50, 695.0, 0.059, 0.020, 0.008),
+            Interrupted(220.0, 1.31, 0.75, 1345.0, 0.117, 0.035, 0.022),
+            Interrupted(220.0, 1.20, 0.99, 3523.0, 0.136, 0.048, 0.034),
+            Interrupted(220.0, 2.66, 0.50, 192.0, 0.054, 0.015, 0.012),
+            Interrupted(240.0, 2.05, 0.75, 480.0, 0.055, 0.024, 0.013),
+            Interrupted(240.0, 1.69, 0.99, 555.0, 0.159, 0.037, 0.021),
+        ),
+    ),
+    Sectioned(
+        "Low Mn, 3000 h at 600 °C",
+        0.144,
+        8.2 / 3.6,
+        (
+            Interrupted(220.0, 0.07, 0.50, 1388.0, 0.163, 0.079, 0.039),
+            Interrupted(220.0, 0.12, 0.75, 2344.0, 0.199, 0.101, 0.047),
+            Interrupted(220.0, 0.00, 1.00, 7990.0, 0.271, 0.136, 0.057),
+            Interrupted(220.0, 0.02, 1.50, 13651.0, 0.268, 0.140, 0.063),
+            Interrupted(240.0, 0.30, 0.75, 472.0, 0.201, 0.095, 0.036),
+            Interrupted(240.0, 0.57, 1.01, 595.0, 0.226, 0.109, 0.045),
+            Interrupted(240.0, 0.37, 1.50, 1674.0, 0.259, 0.121, 0.050),
+            Interrupted(260.0, 0.75, 0.51, 39.0, 0.128, 0.070, 0.032),
+        ),
+    ),
+    Sectioned(
+        "High Mn, 8000 h at 550 °C",
+        0.034,
+        5.6 / 2.9,
+        (
+            Interrupted(240.0, 0.55, 0.50, 2826.0, 0.058, 0.020, 0.014),
+            Interrupted(240.0, 0.69, 0.75, 10534.0, 0.061, 0.012, 0.010),
+            Interrupted(240.0, 1.76, 1.00, 15721.0, 0.134, 0.043, 0.022),
+        ),
+    ),
+    Sectioned(
+        "High Mn, 3000 h at 600 °C",
+        0.138,
+        7.9 / 3.4,
+        (
+            Interrupted(200.0, 0.00, 0.19, 6077.0, 0.113, 0.045, 0.012),
+            Interrupted(220.0, 0.20, 0.50, 2160.0, 0.179, 0.069, 0.044),
+            Interrupted(220.0, 0.09, 0.76, 15643.0, 0.222, 0.082, 0.047),
+            Interrupted(240.0, 0.26, 0.76, 1433.0, 0.200, 0.099, 0.048),
+            Interrupted(240.0, 0.28, 1.50, 19118.0, 0.401, 0.146, 0.076),
+            Interrupted(260.0, 0.49, 0.50, 44.0, 0.154, 0.053, 0.030),
+        ),
+    ),
+)
