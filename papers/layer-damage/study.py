@@ -25,7 +25,15 @@ import numpy as np
 from creep_numerics import type_316h
 from scipy.stats import spearmanr
 
-from two_material_creep import HardnessProfile, harden_under_load, norton_steady, round_bar_slices
+from two_material_creep import (
+    HardnessProfile,
+    harden_under_load,
+    norton_steady,
+    round_bar_parts,
+    round_bar_slices,
+    uniform_layer,
+)
+from two_material_creep import carburised_316h as earlier
 from two_material_creep import precarburised_tests as tests
 from two_material_creep.graded import SHAPES
 
@@ -161,6 +169,27 @@ def stress_modified_ductility() -> dict:
     }
 
 
+def uniform_layer_damage() -> dict:
+    """What a uniform layer with the mean strength understates at the surface, if the creep
+    strength follows the hardness and the ductility falls with stress (statement D5)."""
+    rows = []
+    for condition in tests.SECTIONED:
+        peak_over_mean = []
+        for shape in SHAPES:
+            (shares, strengths), _ = round_bar_parts(
+                tests.SPECIMEN_DIAMETER, _profile(condition, shape), SLICES
+            )
+            peak_over_mean.append(uniform_layer(shares, strengths, N).peak_over_mean)
+        rows.append(
+            {
+                "condition": condition.name,
+                "surface_over_mean_strength": peak_over_mean,
+                "damage_rate_factor": [r**SMDE.stress_exponent for r in peak_over_mean],
+            }
+        )
+    return {"stress_exponent": SMDE.stress_exponent, "rows": rows}
+
+
 def carburised_in_service() -> dict:
     """A layer that hardens while the section is under load, against a specimen carburised
     first and loaded after. Loaded while alike, the layer starts at the mean stress and gains
@@ -204,7 +233,15 @@ def run() -> dict:
     return {
         "cracking_against_strain": cracking_against_strain(),
         "stress_modified_ductility": stress_modified_ductility(),
+        "uniform_layer_damage": uniform_layer_damage(),
         "carburised_in_service": carburised_in_service(),
+        "earlier_values": {
+            "layer_ductility": earlier.LAYER_DUCTILITY,
+            "ductility_reduction": earlier.DUCTILITY_REDUCTION,
+        },
+        "creep_exponent": N,
+        "modulus": tests.MODULUS_AS_RECEIVED,
+        "tests": sum(len(condition.tests) for condition in tests.SECTIONED),
     }
 
 

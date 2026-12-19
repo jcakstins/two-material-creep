@@ -469,6 +469,63 @@
    }
   }
  },
+ "uniform_layer_damage": {
+  "stress_exponent": 4.334,
+  "rows": [
+   {
+    "condition": "Low Mn, 8000 h at 550 \u00b0C",
+    "surface_over_mean_strength": [
+     1.2334536261259381,
+     1.3091169746521714,
+     1.2694864919381799
+    ],
+    "damage_rate_factor": [
+     2.48271191301309,
+     3.213546735679806,
+     2.8127045547428744
+    ]
+   },
+   {
+    "condition": "Low Mn, 3000 h at 600 \u00b0C",
+    "surface_over_mean_strength": [
+     1.306295154252608,
+     1.4354685298398846,
+     1.3713342602794654
+    ],
+    "damage_rate_factor": [
+     3.1836334767176724,
+     4.790828129262963,
+     3.929878972682538
+    ]
+   },
+   {
+    "condition": "High Mn, 8000 h at 550 \u00b0C",
+    "surface_over_mean_strength": [
+     1.2324283277816244,
+     1.3071715903391723,
+     1.267986661416556
+    ],
+    "damage_rate_factor": [
+     2.4737800748770193,
+     3.192901276036739,
+     2.7983307500313406
+    ]
+   },
+   {
+    "condition": "High Mn, 3000 h at 600 \u00b0C",
+    "surface_over_mean_strength": [
+     1.3152562212800605,
+     1.4519779982916425,
+     1.3844476601079496
+    ],
+    "damage_rate_factor": [
+     3.279373785641258,
+     5.034250179466472,
+     4.095364217446196
+    ]
+   }
+  ]
+ },
  "carburised_in_service": {
   "layer_share": 0.07730253061224501,
   "rows": [
@@ -593,5 +650,12 @@
     }
    }
   ]
- }
+ },
+ "earlier_values": {
+  "layer_ductility": 0.0075,
+  "ductility_reduction": 3.5
+ },
+ "creep_exponent": 9.817311437138335,
+ "modulus": 146000.0,
+ "tests": 23
 }
