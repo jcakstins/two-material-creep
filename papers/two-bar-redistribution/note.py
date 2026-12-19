@@ -24,7 +24,6 @@ PAPER_PAGES = 17
 EARLIER_URL = "https://github.com/jcakstins/creep-lean"
 EARLIER_NOTE_PAGES = 5
 EARLIER_PAPER_PAGES = 41
-EARLIER_STATEMENTS = 66
 STATUS = (
     "A hobby project, not peer reviewed. The calculations, the machine-checked proofs behind "
     "them and this text were produced with Claude, an AI model made by Anthropic, under my "
@@ -58,16 +57,15 @@ def _table(results: dict):
         rows,
         caption=(
             "Reduction of the minimum creep rate at 550 °C by pre-carburisation "
-            "[@eatonmckay2022]. Creep strength needed: of a uniform layer, as a multiple of "
-            "the bulk's. Graded as hardness: three assumed profile shapes. The Low Mn row "
-            "rests on one as-received test and a borrowed exponent."
+            "[@eatonmckay2022]. Creep strength needed: as a multiple of the bulk's. The Low "
+            "Mn row rests on one as-received test and a borrowed exponent."
         ),
         label="tbl:note",
         markdown=True,
     )
 
 
-def _shorter(fig, height: float = 0.36):
+def _shorter(fig, height: float = 0.38):
     """The same figure at `height` times its width, to save space in the note."""
     width = fig.get_size_inches()[0]
     fig.set_size_inches(width, width * height)
@@ -81,6 +79,7 @@ def _body(loaded: sources.Sources) -> list:
     thick = [row for row in study["rows"] if row["layer_share"] > 0.05]
     (thin,) = (row for row in study["rows"] if row["layer_share"] <= 0.05)
     needed = [row["strength_ratio_needed"] for row in thick]
+    rates = [row["creep_rate_ratio_needed"] for row in thick]
     earlier = study["earlier_value"]
     deep, shallow, low_mn = results["graded_layer"]["rows"]
     graded = [shape["reduction"] for shape in deep["by_shape"].values()]
@@ -162,39 +161,44 @@ def _body(loaded: sources.Sources) -> list:
         _table(results),
         tb.figure(
             _shorter(figures.published_tests(results)),
-            caption=(
-                "Measured reduction of the minimum creep rate against a uniform layer with "
-                f"the creep-rate ratio of {earlier['creep_rate_ratio']:.0f}, a layer held at "
-                "its proof stress, and a layer graded as its hardness."
-            ),
+            caption=("Measured reduction of the minimum creep rate against three predictions."),
             label="fig:note",
         ),
-        "**What I do not know, and would value a view on.**",
+        "**Three questions that decide what this is worth.**",
         steps(
-            f"Is the gap between a creep-rate ratio of {earlier['creep_rate_ratio']:.0f} and "
-            "what these tests need a known one? Which is nearer to what is used?",
-            "Are there more creep tests with thin carburised layers? One test carries the "
-            "most surprising number here.",
-            "Is finding 3 a special case of the classical deformation bounds? I could not "
-            "read Calladine's or Ainsworth's papers, nor those of Leckie, Martin and Ponter.",
-            "Two sources would firm this up and I do not have them: the paper with the "
-            "measured hardness profiles (the profile shape is assumed here), and Chevalier "
-            "and Dean's paper at SMiRT-23 on carburised layer properties.",
+            "**Is load carried by the layer the reason these specimens creep more slowly?** "
+            "Finding 1 assumes it is. But the thin layer and the second cast show "
+            "reductions well beyond what load sharing predicts from their hardness "
+            "(@tbl:note), and the paper reports "
+            "cracks in the layer of every crept specimen and points to residual stress as "
+            "well [@eatonmckay2022]. If something else slows the bulk, "
+            "a creep law for the layer that is backed out of a specimen's creep rate, the "
+            f"ratio of {earlier['creep_rate_ratio']:.0f} included, is not a property of the "
+            "layer. Is there a test that separates the two, such as one with the layer "
+            "machined off after pre-conditioning?",
+            "**If it is the reason, which creep strength of the layer should an assessment "
+            "use?** These tests need a creep-rate ratio of "
+            f"{float(sig(min(rates), 2)):.0f} to {float(sig(max(rates), 2)):.0f}, not "
+            f"{earlier['creep_rate_ratio']:.0f}. The choice sets the sign of $tau - rho$: "
+            "whether a layer of low creep ductility sheds load during a dwell or picks it "
+            "up.",
+            "**Is finding 3 already known?** It looks like a special case of the classical "
+            "deformation bounds for creep. If it is, I would rather cite the result than "
+            "claim it.",
         ),
         "**More, if it is of interest:**",
         bullets(
             (
-                f"At [{url.removeprefix('https://')}]({url}): the proofs, the code and the "
-                f"[{PAPER_PAGES}-page paper]"
-                f"({url}/blob/main/papers/two-bar-redistribution/paper.pdf) behind this note."
+                f"The proofs, the code and the [{PAPER_PAGES}-page paper]"
+                f"({url}/blob/main/papers/two-bar-redistribution/paper.pdf): "
+                f"[{url.removeprefix('https://')}]({url})."
                 if url
                 else f"The paper behind this note ({PAPER_PAGES} pages), with proofs and "
                 "code: on request."
             ),
-            f"Earlier work in the same project, at [{EARLIER_URL.removeprefix('https://')}]"
-            f"({EARLIER_URL}): elastic follow-up and creep damage in a dwell, as a "
-            f"{EARLIER_NOTE_PAGES}-page note and a {EARLIER_PAPER_PAGES}-page paper with "
-            f"{EARLIER_STATEMENTS} machine-checked statements.",
+            f"Earlier work, at [{EARLIER_URL.removeprefix('https://')}]({EARLIER_URL}): "
+            f"elastic follow-up and creep damage in a dwell, as a {EARLIER_NOTE_PAGES}-page "
+            f"note and a {EARLIER_PAPER_PAGES}-page paper.",
         ),
     ]
 
