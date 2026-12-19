@@ -25,11 +25,10 @@ EARLIER_URL = "https://github.com/jcakstins/creep-lean"
 EARLIER_NOTE_PAGES = 5
 EARLIER_PAPER_PAGES = 41
 STATUS = (
-    f"A note on {sources.PART} of the series *{sources.SERIES}*. "
-    "A hobby project, not peer reviewed. The calculations, the machine-checked proofs behind "
-    "them and this text were produced with Claude, an AI model made by Anthropic, under my "
-    "direction. R5, R6 and internal reports were not available to it; everything here "
-    "rests on public papers."
+    f"A note on {sources.PART} of the series *{sources.SERIES}*. A hobby project, not peer "
+    "reviewed. The calculations, the proofs and this text were produced with Claude, an AI "
+    "model made by Anthropic, under my direction, from public papers only: R5, R6 and "
+    "internal reports were not available."
 )
 
 
@@ -66,7 +65,7 @@ def _table(results: dict):
     )
 
 
-def _shorter(fig, height: float = 0.38):
+def _shorter(fig, height: float = 0.36):
     """The same figure at `height` times its width, to save space in the note."""
     width = fig.get_size_inches()[0]
     fig.set_size_inches(width, width * height)
@@ -190,15 +189,16 @@ def _body(loaded: sources.Sources) -> list:
         "**More, if it is of interest:**",
         bullets(
             (
-                f"{sources.PART}, the [{PAPER_PAGES}-page paper]"
-                f"({url}/blob/main/papers/two-bar-redistribution/{sources.PAPER_PDF}) behind "
-                f"this note, with proofs and code: [{url.removeprefix('https://')}]({url})."
+                f"[{sources.PART}]"
+                f"({url}/blob/main/papers/two-bar-redistribution/{sources.PAPER_PDF}) "
+                f"({PAPER_PAGES} pages), with proofs and code: "
+                f"[{url.removeprefix('https://')}]({url})."
                 if url
                 else f"The paper behind this note ({PAPER_PAGES} pages), with proofs and "
                 "code: on request."
             ),
-            f"Part I, on elastic follow-up and creep damage in a dwell, as a "
-            f"{EARLIER_NOTE_PAGES}-page note and a {EARLIER_PAPER_PAGES}-page paper: "
+            f"Part I, elastic follow-up in a dwell ({EARLIER_PAPER_PAGES} pages, "
+            f"{EARLIER_NOTE_PAGES}-page note): "
             f"[{EARLIER_URL.removeprefix('https://')}]({EARLIER_URL}).",
         ),
     ]
