@@ -27,10 +27,13 @@ from scipy.stats import spearmanr
 
 from two_material_creep import (
     HardnessProfile,
+    creep_round_bar,
     harden_under_load,
     norton_steady,
     round_bar_parts,
+    round_bar_rings,
     round_bar_slices,
+    spindler_factor,
     uniform_layer,
 )
 from two_material_creep import carburised_316h as earlier
@@ -40,6 +43,14 @@ from two_material_creep.graded import SHAPES
 HERE = Path(__file__).resolve().parent
 SLICES = 400
 SAME_STRAIN = 0.03  # % creep strain: tests this close were interrupted at the same target
+POISSON = 0.3  # assumed
+LAYER_RINGS, CORE_RINGS = 40, 20
+PROOF_RATIO = tests.PROOF_STRESS_LAYER / tests.PROOF_STRESS_AS_RECEIVED
+SPINDLER = {
+    "ductility depends on rate": type_316h.MULTIAXIAL_DUCTILITY_RATE_DEPENDENT,
+    "ductility does not depend on rate": type_316h.MULTIAXIAL_DUCTILITY_RATE_INDEPENDENT,
+    "Rice and Tracey": type_316h.MULTIAXIAL_DUCTILITY_RICE_TRACEY,
+}
 
 
 def as_received_fit() -> tuple[float, float]:
@@ -229,12 +240,116 @@ def carburised_in_service() -> dict:
     return {"layer_share": share, "rows": rows}
 
 
+def _sideways(history, load: float, steady: np.ndarray) -> dict:
+    """What the radial and hoop stresses of one dwell amount to, at the surface and on the
+    axis. Triaxialities and damage are ratios to uniaxial tension."""
+    stress = np.stack((history.radial, history.hoop, history.axial))
+    triaxiality = 3.0 * stress.mean(axis=0) / history.equivalent
+    principal = stress.max(axis=0) / history.equivalent
+    worst = int(np.argmin(history.hoop[-1]))
+    carried = history.axial[-1, worst] - history.axial[0, worst]
+    factors, damage = {}, {}
+    for name, (p, q) in SPINDLER.items():
+        factor = spindler_factor(principal, stress.mean(axis=0) / history.equivalent, p, q)
+        factors[name] = {
+            "surface_highest": float(factor[-1].max()),
+            "axis_lowest": float(factor[0].min()),
+        }
+        # ductility exhaustion with the factor, over the same without it, at the end
+        spent = np.trapezoid(1.0 / factor, history.equivalent_creep_strain, axis=1)
+        damage[name] = {
+            "surface": float(spent[-1] / history.axial_creep_strain[-1, -1]),
+            "axis": float(spent[0] / history.axial_creep_strain[0, -1]),
+        }
+    return {
+        "surface_hoop_lowest": float(history.hoop[-1, worst]),
+        "hoop_over_axial_carried": float(history.hoop[-1, worst] / carried),
+        "axis_radial_highest": float(history.radial[0].max()),
+        "surface_triaxiality_lowest": float(triaxiality[-1].min()),
+        "axis_triaxiality_highest": float(triaxiality[0].max()),
+        "surface_mises_over_axial_highest": float(
+            (history.equivalent[-1] / history.axial[-1]).max()
+        ),
+        # the sideways term in the elastic axial strain of the surface slice, as a strain
+        "sideways_strain": float(
+            POISSON
+            * np.abs(history.radial[-1] + history.hoop[-1]).max()
+            / tests.MODULUS_AS_RECEIVED
+        ),
+        "factor": factors,
+        "damage_over_uniaxial": damage,
+        "surface_hoop_at_end": float(history.hoop[-1, -1]),
+        "surface_axial_at_end_over_steady": float(history.axial[-1, -1] / steady[-1]),
+    }
+
+
+def sideways_stress() -> dict:
+    """Radial and hoop stress in the round test bar, which bars in parallel leave out. The
+    published layers on the 7 mm bar, graded by hardness, held at one load until the specimen
+    has crept `dwell_strain`. Four ways to the start of the dwell: loaded elastically; loaded
+    plastically with a tensile strength that follows hardness, or that reaches the published
+    ratio of proof stresses at the surface; and loaded while alike, the layer hardening
+    after. Plastic strain from loading is taken as axial, from bars in parallel."""
+    load, dwell_strain, hardening_strain = 240.0, 0.015, 1e-3
+    radius = 0.5 * tests.SPECIMEN_DIAMETER
+    modulus = tests.MODULUS_AS_RECEIVED
+    rows = []
+    for condition, shape in itertools.product(tests.SECTIONED, SHAPES):
+        edges, ratios = round_bar_rings(radius, _profile(condition, shape), LAYER_RINGS, CORE_RINGS)
+        shares = np.diff(edges**2) / radius**2
+        final = BULK_COEFFICIENT * ratios**-N
+        steady = norton_steady(load, shares, final, N)
+        steady_rate = float(final[0] * steady[0] ** N)
+        hours = dwell_strain / steady_rate
+        cases = {}
+
+        def solve(coefficients, plastic=None, hours=hours, edges=edges, steady=steady) -> dict:
+            history = creep_round_bar(
+                edges, modulus, POISSON, N, coefficients, load, hours, plastic
+            )
+            return _sideways(history, load, steady)
+
+        cases["loaded elastically"] = solve(final)
+        for name, surface in (
+            ("loaded plastically, tensile strength as hardness", condition.hardness_ratio),
+            ("loaded plastically, published proof stresses", PROOF_RATIO),
+        ):
+            tensile = 1.0 + (surface - 1.0) / (condition.hardness_ratio - 1.0) * (ratios - 1.0)
+            start = load * tensile / (shares @ tensile)
+            cases[name] = solve(final, (start.max() - start) / modulus)
+        span = hardening_strain / steady_rate
+
+        def hardening(time: float, span=span, ratios=ratios) -> np.ndarray:
+            done = min(time / span, 1.0)
+            return BULK_COEFFICIENT * (1.0 + (ratios - 1.0) * done) ** -N
+
+        cases["hardened under load"] = solve(hardening)
+        rows.append(
+            {
+                "condition": condition.name,
+                "shape": shape,
+                "surface_steady_stress": float(steady[-1]),
+                "axis_steady_stress": float(steady[0]),
+                "cases": cases,
+            }
+        )
+    return {
+        "load": load,
+        "poisson": POISSON,
+        "dwell_strain": dwell_strain,
+        "hardening_strain": hardening_strain,
+        "thin_layer_ratio": -(1.0 - 2.0 * POISSON) / (2.0 - POISSON),
+        "rows": rows,
+    }
+
+
 def run() -> dict:
     return {
         "cracking_against_strain": cracking_against_strain(),
         "stress_modified_ductility": stress_modified_ductility(),
         "uniform_layer_damage": uniform_layer_damage(),
         "carburised_in_service": carburised_in_service(),
+        "sideways_stress": sideways_stress(),
         "earlier_values": {
             "layer_ductility": earlier.LAYER_DUCTILITY,
             "ductility_reduction": earlier.DUCTILITY_REDUCTION,
