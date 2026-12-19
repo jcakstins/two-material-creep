@@ -62,9 +62,6 @@ def section(paper: Context) -> list:
             "hardens under load lags the section in creep strain, by at most an elastic "
             f"strain ({n.name('service')}, @sec:service). The difference between a "
             "pre-carburised specimen and plant is therefore bounded, and small.",
-            "*Solver, with the steady state proved.* The radial and hoop stresses of a round "
-            "bar, which bars in parallel leave out, change the damage counted at the surface "
-            "by a few per cent, in the safe direction (@sec:sideways).",
         ),
         text(
             "**What is known and used here.** The slices of a section that strain together",
@@ -72,10 +69,12 @@ def section(paper: Context) -> list:
             "the redistribution allowance. That a stronger layer carries more stress and",
             "that a ductility which falls with stress is then lower in it are immediate.",
             "That plastic or creep strain in the core puts a layer into hoop compression is",
-            "well known, and in the analyses of [@cakstins2020] it had gone by the end of the",
-            "dwell. These are stated in",
-            "@sec:setting as six short propositions, machine-checked, with proofs in",
-            "Appendix A. They are the scene, not the findings.",
+            "well known, as is that the effect on a uniaxial specimen is small; in the",
+            "analyses of [@cakstins2020] it had gone by the end of the dwell. These are",
+            "stated in @sec:setting as six short propositions, machine-checked, with proofs",
+            "in Appendix A. They are the scene, not the findings. @sec:sideways checks the",
+            "last of them for the published layers with a solver: the damage counted at the",
+            "surface changes by a few per cent, in the safe direction.",
         ),
         text(
             "Everything here is uniaxial loading. A pressurised cylinder adds a multiaxial",

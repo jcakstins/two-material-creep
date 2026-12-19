@@ -24,10 +24,11 @@ def section(paper: Context) -> list:
     assert max(abs(case["surface_hoop_at_end"]) for case in cases) < 0.02 * study["load"]
     assert all(abs(case["surface_axial_at_end_over_steady"] - 1.0) < 5e-3 for case in cases)
     return [
-        "## Radial and hoop stress in the test bars {#sec:sideways}",
+        "## A check: radial and hoop stress in the test bars {#sec:sideways}",
         text(
-            "Everything above treats the test bar as bars in parallel. To see what the",
-            "radial and hoop stresses of @sec:bar change, the 7 mm bar was solved as rings",
+            "Everything above treats the test bar as bars in parallel. That the radial and",
+            "hoop stresses of @sec:bar matter little in a uniaxial specimen is known. To",
+            "confirm it for these layers and give the sizes, the 7 mm bar was solved as rings",
             "with all three stresses, for the four published layers, graded by hardness, at",
             f"{study['load']:.0f} MPa (@tbl:sideways). Poisson's ratio is taken as",
             f"{sig(study['poisson'], 1)} in layer and bulk. The dwell starts in four ways:",
