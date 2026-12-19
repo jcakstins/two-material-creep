@@ -94,9 +94,12 @@ run = [
 ]
 
 [tasks.paper]
-description = "Typeset the two-bar paper from results.json"
+description = "Typeset the papers of Parts II and III, each from its results.json"
 dir = "numerics"
-run = "uv run --group paper python ../papers/two-bar-redistribution/paper.py"
+run = [
+  "uv run --group paper python ../papers/two-bar-redistribution/paper.py",
+  "uv run --group paper python ../papers/layer-damage/paper.py",
+]
 
 [tasks.note]
 description = "Typeset the two-page note from results.json"
@@ -106,7 +109,7 @@ run = "uv run --group paper python ../papers/two-bar-redistribution/note.py"
 # ------------------------------------------------------------------------------------ all of it
 
 [tasks.reproduce]
-description = "Proofs, statement list, derivations, lint, tests, study comparison, paper and note"
+description = "Proofs, statement list, derivations, lint, tests, study comparison, papers and note"
 run = [
   { task = "proofs" },
   { task = "status" },

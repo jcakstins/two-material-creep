@@ -42,7 +42,7 @@ addopts = "--strict-markers -q"
 line-length = 100
 # Where first-party modules live, so that imports sort the same way wherever ruff is run from:
 # the package, and the scripts of each paper (which import each other by bare name).
-src = ["src", "../papers/two-bar-redistribution"]
+src = ["src", "../papers/two-bar-redistribution", "../papers/layer-damage"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
