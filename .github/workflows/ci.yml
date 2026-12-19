@@ -50,6 +50,7 @@ jobs:
           uv run python symbolic/graded.py
           uv run python symbolic/damage.py
           uv run python symbolic/cylinder.py
+          uv run python symbolic/round_bar.py
       - name: Study results match the stored results.json
         run: |
           uv run python ../papers/two-bar-redistribution/study.py --check

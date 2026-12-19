@@ -141,6 +141,24 @@ def outer_layer_rings(
     return edges, np.asarray(profile.ratio(outer_radius - middle), dtype=float), in_layer
 
 
+def round_bar_rings(
+    radius: float, profile: HardnessProfile, layer_rings: int, core_rings: int
+) -> tuple[np.ndarray, np.ndarray]:
+    """A solid round bar whose surface carries `profile`, as rings from the axis outwards.
+    Returns the ring edges, starting at zero, and the hardness ratio of each ring: one in the
+    core, the profile at mid-thickness in the `layer_rings` that cover its reach."""
+    reach = min(max(profile.reach(), profile.depth), radius)
+    edges = np.concatenate(
+        (
+            np.linspace(0.0, radius - reach, core_rings + 1)[:-1],
+            radius - np.linspace(reach, 0.0, layer_rings + 1),
+        )
+    )
+    middle = 0.5 * (edges[:-1] + edges[1:])
+    ratios = np.where(np.arange(len(middle)) < core_rings, 1.0, profile.ratio(radius - middle))
+    return edges, ratios
+
+
 def spindler_factor(
     principal_ratio: float | np.ndarray,
     triaxiality: float | np.ndarray,
@@ -171,6 +189,7 @@ class CylinderHistory:
     axial: np.ndarray
     equivalent: np.ndarray
     equivalent_creep_strain: np.ndarray
+    radial_creep_strain: np.ndarray  # with what loading left, if any
     hoop_creep_strain: np.ndarray
     displacement: np.ndarray  # radial displacement of each ring edge
     axial_strain: np.ndarray
@@ -181,24 +200,34 @@ class CylinderHistory:
 
     @property
     def principal_ratio(self) -> np.ndarray:
-        return self.hoop / self.equivalent
+        """Largest principal stress over von Mises stress."""
+        return np.maximum(np.maximum(self.radial, self.hoop), self.axial) / self.equivalent
+
+    @property
+    def axial_creep_strain(self) -> np.ndarray:
+        """Axial creep strain gained in the dwell: there is no change of volume."""
+        sideways = self.radial_creep_strain + self.hoop_creep_strain
+        return -(sideways - sideways[:, :1])
 
 
-def creep_cylinder(
-    edges: Sequence[float],
+def _creep_rings(
+    edges: np.ndarray,
     modulus: float,
     poisson: float,
     exponent: float,
     coefficients: Callable[[float], Sequence[float]] | Sequence[float],
-    inner_pressure: float,
-    outer_pressure: float,
+    edge_loads: tuple[float, float],
+    axial_load: float,
     hours: float,
+    axial_inelastic: Sequence[float] | None = None,
 ) -> CylinderHistory:
-    """Load a cylinder of uniform rings elastically at time zero, with closed ends, and hold
-    the pressures while the rings creep by Norton's law. `coefficients` are the Norton
-    coefficients of the rings, or a function of time in hours that returns them (a layer that
-    hardens under load)."""
-    edges = np.asarray(edges, dtype=float)
+    """The solver behind `creep_cylinder` and `creep_round_bar`: uniform rings in generalised
+    plane strain, loaded elastically at time zero and then creeping by Norton's law with the
+    Levy-Mises flow rule. `edge_loads` are the radial loads on the inner and outer edge, each
+    pressure times radius, and `axial_load` is the axial force over 2π. An inner edge at
+    radius zero is the axis of a solid bar and does not move. `axial_inelastic` is an axial
+    inelastic strain of each ring already there at time zero, with no change of volume: what
+    plastic loading has left."""
     rings = len(edges) - 1
     length, middle = np.diff(edges), 0.5 * (edges[:-1] + edges[1:])
     varying = callable(coefficients)
@@ -218,10 +247,11 @@ def creep_cylinder(
     volume = middle * length
     stiffness = np.einsum("jau,ab,jbv,j->uv", strain_from, elastic, strain_from, volume)
     load = np.zeros(unknowns)
-    load[0] = inner_pressure * edges[0]
-    load[rings] = -outer_pressure * edges[-1]
-    load[rings + 1] = 0.5 * (inner_pressure * edges[0] ** 2 - outer_pressure * edges[-1] ** 2)
-    flexibility = np.linalg.inv(stiffness)
+    load[0], load[rings] = edge_loads
+    load[rings + 1] = axial_load
+    free = np.arange(1 if edges[0] == 0.0 else 0, unknowns)
+    flexibility = np.zeros((unknowns, unknowns))
+    flexibility[np.ix_(free, free)] = np.linalg.inv(stiffness[np.ix_(free, free)])
 
     # Creep strain is deviatoric: its radial and hoop parts are kept, the axial part follows.
     full = np.array([[1.0, 0.0], [0.0, 1.0], [-1.0, -1.0]])
@@ -247,7 +277,10 @@ def creep_cylinder(
         rate, components = flow(stress, state[-1])
         return np.concatenate((components.ravel(), rate, [1.0]))
 
-    times, states = integrate(rates, np.zeros(3 * rings + 1), hours)
+    initial = np.zeros(3 * rings + 1)
+    if axial_inelastic is not None:
+        initial[: 2 * rings] = np.repeat(-0.5 * np.asarray(axial_inelastic, dtype=float), 2)
+    times, states = integrate(rates, initial, hours)
     stress = np.empty((len(times), rings, 3))
     moved = np.empty((len(times), unknowns))
     for k, state in enumerate(states):
@@ -261,7 +294,66 @@ def creep_cylinder(
         axial=stress[:, :, 2].T,
         equivalent=np.sqrt(1.5 * np.sum(deviator**2, axis=2)).T,
         equivalent_creep_strain=states[:, 2 * rings : 3 * rings].T,
+        radial_creep_strain=states[:, 0 : 2 * rings : 2].T,
         hoop_creep_strain=states[:, 1 : 2 * rings : 2].T,
         displacement=moved[:, : rings + 1].T,
         axial_strain=moved[:, rings + 1],
+    )
+
+
+def creep_cylinder(
+    edges: Sequence[float],
+    modulus: float,
+    poisson: float,
+    exponent: float,
+    coefficients: Callable[[float], Sequence[float]] | Sequence[float],
+    inner_pressure: float,
+    outer_pressure: float,
+    hours: float,
+) -> CylinderHistory:
+    """Load a cylinder of uniform rings elastically at time zero, with closed ends, and hold
+    the pressures while the rings creep by Norton's law. `coefficients` are the Norton
+    coefficients of the rings, or a function of time in hours that returns them (a layer that
+    hardens under load)."""
+    edges = np.asarray(edges, dtype=float)
+    return _creep_rings(
+        edges,
+        modulus,
+        poisson,
+        exponent,
+        coefficients,
+        (inner_pressure * edges[0], -outer_pressure * edges[-1]),
+        0.5 * (inner_pressure * edges[0] ** 2 - outer_pressure * edges[-1] ** 2),
+        hours,
+    )
+
+
+def creep_round_bar(
+    edges: Sequence[float],
+    modulus: float,
+    poisson: float,
+    exponent: float,
+    coefficients: Callable[[float], Sequence[float]] | Sequence[float],
+    axial_stress: float,
+    hours: float,
+    axial_inelastic: Sequence[float] | None = None,
+) -> CylinderHistory:
+    """Load a solid round bar of uniform rings in tension at time zero, to the mean stress
+    `axial_stress`, and hold it while the rings creep by Norton's law. `edges` start at zero,
+    the axis. Unlike bars in parallel, the rings also hold each other in the radial and hoop
+    directions, so a ring that contracts more than its neighbour sets up radial and hoop
+    stress. `axial_inelastic` is the plastic strain each ring has from loading."""
+    edges = np.asarray(edges, dtype=float)
+    if edges[0] != 0.0:
+        raise ValueError("the first edge of a solid bar is its axis, at radius zero")
+    return _creep_rings(
+        edges,
+        modulus,
+        poisson,
+        exponent,
+        coefficients,
+        (0.0, 0.0),
+        0.5 * axial_stress * edges[-1] ** 2,
+        hours,
+        axial_inelastic,
     )
