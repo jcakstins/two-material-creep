@@ -26,7 +26,7 @@ published tests. Each part has a long paper and a short note that says what was 
 |---|---|---|---|
 | Part I | [Elastic follow-up and creep damage in a dwell](https://github.com/jcakstins/creep-lean/blob/main/papers/topic1-elastic-follow-up/part-1-elastic-follow-up.pdf) | 41 | Under stated conditions, a larger follow-up factor never gives less creep damage. For Norton creep the damage of a dwell follows one curve with a single peak. |
 | Note on Part I | [The most damaging creep rate in a relaxation dwell](https://github.com/jcakstins/creep-lean/blob/main/papers/topic1-elastic-follow-up/part-1-note.pdf) | 5 | The short version of Part I. |
-| Part II | [Stress redistribution in two-material creep](https://github.com/jcakstins/two-material-creep/blob/main/papers/two-bar-redistribution/part-2-two-material-creep.pdf) | 17 | Before the steady state, the creep strain of each bar stays within a fixed distance of the steady-state line. |
+| Part II | [Stress redistribution in two-material creep](https://github.com/jcakstins/two-material-creep/blob/main/papers/two-bar-redistribution/part-2-two-material-creep.pdf) | 19 | Before the steady state, the creep strain of each bar stays within a fixed distance of the steady-state line. A uniform layer with the mean creep strength gives the creep rate of a graded layer exactly, but not the stress within it. |
 | Note on Part II | [How strong in creep is a carburised layer?](https://github.com/jcakstins/two-material-creep/blob/main/papers/two-bar-redistribution/part-2-note.pdf) | 2 | Published tests need a carburised layer about twice as strong in creep as the bulk, and one thin-layer test falls outside the model. |
 | Part III (planned) | Cyclic loading with plasticity in two bars | | |
 | Part IV (planned) | Thin- and thick-walled cylinders | | |
@@ -43,7 +43,7 @@ It treats two bars in parallel, each with its own stiffness, creep law and ducti
 time before the steady state, for any start of the dwell (elastic loading, plastic loading,
 a mismatch strain).
 
-- **18 numbered statements, all proved in Lean 4**, each depending only on Lean's three
+- **22 numbered statements, all proved in Lean 4**, each depending only on Lean's three
   standard axioms. The paper gives a short proof of each in ordinary mathematics.
 - **What is proved.** The stress of either bar obeys the single-point relaxation equation
   with the elastic follow-up factor. Each stress moves one way, to its steady-state value.
@@ -59,6 +59,13 @@ a mismatch strain).
   creep as the bulk, which is what its published hardness and proof stress suggest, and far
   more than an earlier creep-rate ratio of 22. A layer graded as its measured hardness, with
   nothing fitted, explains those specimens and not a thinner layer or a second cast.
+- **Uniform against graded layers.** For Norton creep with one exponent, a uniform layer with
+  the area mean of the creep strength reproduces the steady creep rate and the load carried by
+  a graded layer exactly. It loses the stress within the layer, which at the surface is higher
+  by the ratio of the peak strength to the mean. A uniform layer with the mean creep
+  coefficient is always weaker than that, and one with the mean rate reduction always
+  stronger: for the published hardness values the three "average" creep-rate ratios of one
+  layer differ by a factor of about 15.
 - **The transient.** After plastic loading the layer sheds stress if it is stronger in tension
   than in creep, relative to the bulk, and gains stress otherwise. The published values allow
   either sign and bound the size.
@@ -74,6 +81,7 @@ not public and were not consulted.
 |---|---|
 | `lean/TwoMaterialCreep/TwoBar.lean` | The two-bar model as a Lean definition, and the numbered statements with their proofs. |
 | `lean/TwoMaterialCreep/Bars.lean` | The same for any number of bars: the definition and statements M1 to M4. |
+| `lean/TwoMaterialCreep/Graded.lean` | A graded layer against the uniform layer with average properties: statements G1 to G4. |
 | `lean/scripts/status.py` | Asks Lean which axioms each theorem depends on, and writes `docs/statements.md`. |
 | `docs/statements.md` | Every numbered statement with its exact Lean text and status. Generated; do not edit. |
 | `numerics/symbolic/two_bar.py`, `bars.py` | Computer algebra (SymPy): the derivations behind the statements, done exactly. |
@@ -123,7 +131,7 @@ Each task also runs on its own, for example `mise run proofs`.
 ## What a proof here does and does not show
 
 Lean guarantees that each numbered statement follows from the definitions of the two-bar model
-in `TwoBar.lean` and the many-bar model in `Bars.lean`, and the single-point definitions they
+in `TwoBar.lean` and the many-bar model in `Bars.lean` and `Graded.lean`, and the single-point definitions they
 import. A statement counts as proved only
 when Lean reports that it depends on nothing but the axioms `propext`, `Classical.choice` and
 `Quot.sound`.
