@@ -19,7 +19,7 @@ TITLE = "How strong in creep is a carburised layer?"
 SUBTITLE = "A two-page note on published creep tests of pre-carburised Type 316H steel"
 DATE = "19 December 2026"
 AUTHORS = "**Janis Cakstins**"
-PAPER_PAGES = 17
+PAPER_PAGES = 19
 # Part I of the series, in its own repository: page counts as published there.
 EARLIER_URL = "https://github.com/jcakstins/creep-lean"
 EARLIER_NOTE_PAGES = 5
@@ -73,7 +73,7 @@ def _body(loaded: sources.Sources) -> list:
     needed = [row["strength_ratio_needed"] for row in thick]
     rates = [row["creep_rate_ratio_needed"] for row in thick]
     earlier = study["earlier_value"]
-    deep, shallow, low_mn = results["graded_layer"]["rows"]
+    deep, shallow, _ = results["graded_layer"]["rows"]
     graded = [shape["reduction"] for shape in deep["by_shape"].values()]
     graded_thin = [shape["reduction"] for shape in shallow["by_shape"].values()]
     published = [
@@ -82,6 +82,12 @@ def _body(loaded: sources.Sources) -> list:
         if row["strength_ratio"] > earlier["strength_ratio"] + 1e-9
     ]
     over = [100 * row["layer_over_strain"] for row in published]
+    averaged = list(results["uniform_or_graded"]["rows"][0]["by_shape"].values())
+
+    def ratios(kind: str) -> str:
+        values = [float(sig(shape["creep_rate_ratio"][kind], 2)) for shape in averaged]
+        return f"{min(values):.0f} to {max(values):.0f}"
+
     statements = loaded.statements
     assert all(statement.proved for statement in statements.values())
     url = loaded.repository.url
@@ -111,66 +117,73 @@ def _body(loaded: sources.Sources) -> list:
             f"{sig(thin['measured_reduction'], 2)}. In the model that needs a layer "
             f"{sig(thin['strength_ratio_needed'], 2)} times stronger than the bulk, carrying "
             f"about {float(sig(thin['layer_stress_needed'], 2)):.0f} MPa, where its proof "
-            f"stress is {study['layer_proof_stress']:.0f} MPa. It is one test, and I found no "
-            "aged but uncarburised control for that pre-conditioning, so I read no more "
-            "into it than that.",
+            f"stress is {study['layer_proof_stress']:.0f} MPa. It is one test, with no aged "
+            "but uncarburised control that I could find, so I read no more into it.",
+            "**A uniform layer with average properties gives the creep rate of the "
+            "specimen exactly, but only with one average, and never the stress in the "
+            "layer.** Proved for Norton creep with one exponent: a uniform layer with the "
+            "area mean of the creep strength has the steady creep rate and load share of "
+            "the graded layer. The mean creep coefficient always gives a weaker layer, the "
+            "mean rate reduction a stronger one. For the deeper layer graded as its "
+            "hardness, the three averages give creep-rate ratios of "
+            f"{ratios('mean_coefficient')}, {ratios('mean_strength')} and "
+            f"{ratios('mean_reduction')}, and the stress at the surface is "
+            f"{_span([shape['surface_stress_over_uniform'] for shape in averaged], 3)} "
+            "times the uniform layer's.",
             "**Before the steady state, the creep strain of each bar stays within a fixed "
             "distance of the steady-state line, at every instant.** For a thin layer that "
             "distance is $a^* approx P (tau - rho) \\/ E$, with $P$ the applied stress, "
             "$tau$ the layer's stress over the bulk's when loading ends and $rho$ the same "
-            "ratio in steady creep. The layer starts over-stressed only if $tau > rho$. "
+            "ratio in steady creep. "
             "The published values put both near two and allow either sign: "
             f"−{sig(-min(over), 1)} to +{sig(max(over), 1)} % strain.",
         ),
         text(
             "**A check with nothing fitted.** With creep strength proportional to local",
-            "hardness, the",
-            f"reduction comes out at {_span(graded)} for the deeper layer, most of what was",
-            f"measured, at {sig(max(graded_thin), 2)} for the thin layer, and at",
-            f"{_span([s['reduction'] for s in low_mn['by_shape'].values()])} for a second cast",
-            f"where about {sig(min(low_mn['measured_reduction']), 1)} was measured",
+            f"hardness, the reduction comes out at {_span(graded)} for the deeper layer, most",
+            f"of what was measured, and at {sig(max(graded_thin), 2)} for the thin layer",
             "(@tbl:note, @fig:note).",
         ),
         text(
             "**How it was done.** In four steps, each resting on the one before. First,",
             f"formal proof: {len(statements)} statements about two and many bars in parallel,",
-            "among them the steady state and finding 3, were proved in the Lean proof",
+            "among them the steady state and findings 3 and 4, were proved in the Lean proof",
             "assistant. Second, closed-form solutions, derived by computer algebra and",
-            "matching the proofs. Third, numerical integration of the same equations where no",
-            "closed form exists: plastic loading and a layer graded in depth. Fourth,",
-            "comparison with the published tests, which gives findings 1 and 2. Those two",
-            "are calculations with the proved formulas, not theorems.",
+            "matching the proofs. Third, numerical integration where no closed form exists:",
+            "plastic loading and a layer graded in depth. Fourth, comparison with the",
+            "published tests, which gives findings 1 and 2: those are calculations with the",
+            "proved formulas, not theorems.",
         ),
         text(
             "**I have high confidence that the mathematics is correct: Lean accepts no step",
             "of a proof on trust. I do not have that confidence in the assumptions the",
             "mathematics starts from. Those need the engineering judgement of someone who",
-            "knows the subject.** The assumptions are that the layer and the bulk strain",
-            "together under uniaxial load, that both follow Norton creep with one exponent,",
-            "that the layer is uniform or graded as its hardness, that the minimum creep rate",
-            "of a test is the steady state, and that oxide and cracking can be left out. With",
-            "only public papers to hand, I also cannot judge how much of this is already",
-            "known, or how useful it is.",
+            "knows the subject.** The assumptions: the layer and the bulk strain together",
+            "under uniaxial load; both follow Norton creep with one exponent; the layer is",
+            "uniform or graded as its hardness; the minimum creep rate of a test is the steady",
+            "state; oxide and cracking are left out. With only public papers to hand, I also",
+            "cannot judge how much of this is already known, or how useful it is.",
         ),
         _table(results),
         tb.figure(
             figures.strength_needed(results),
             caption=(
-                "The creep strength each test needs of a uniform layer, beside the peak "
-                "hardness of that layer, both as multiples of the bulk's."
+                "Creep strength each test needs of a uniform layer, and the layer's peak hardness."
             ),
             label="fig:note",
         ),
         "**Two questions.**",
         steps(
             "**Which creep strength of the layer is nearer to what assessments use?** "
-            "The same model gives two very different layers from two sets of data: a "
+            "Two sets of data give very different layers: a "
             f"creep-rate ratio of {earlier['creep_rate_ratio']:.0f} from the hollow specimen "
             "behind my thesis value, and "
             f"{float(sig(min(rates), 2)):.0f} to {float(sig(max(rates), 2)):.0f} from these "
-            "tests. Is the difference understood? It sets the sign of $tau - rho$: whether "
+            "tests. Averaging does not account for it: both were backed out with a uniform "
+            "layer, so by finding 3 both are mean strengths. Is the difference understood? "
+            "It sets the sign of $tau - rho$: whether "
             "a layer of low creep ductility sheds load during a dwell or picks it up.",
-            "**Is finding 3 already known?** It looks like a special case of the classical "
+            "**Is finding 4 already known?** It looks like a special case of the classical "
             "deformation bounds for creep. If it is, I would rather cite the result than "
             "claim it.",
         ),
