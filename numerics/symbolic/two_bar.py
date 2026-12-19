@@ -147,4 +147,17 @@ step(
     sp.simplify(sp.gammasimp(coefficient.rewrite(sp.gamma)) - 1 / (j * N + 1)) == 0,
 )
 
+# 9. Start of the dwell given by a tensile ratio: the layer at tau times the stress of the
+#    bulk when loading ends, against rho times in the steady state (Norton creep). The
+#    redistribution allowance Z (s2(0) - s2*) / E2 tends to P (tau - rho) / E2 as the layer
+#    becomes thin.
+tau, rho = sp.symbols("tau rho", positive=True)
+start_2 = tau * P / (1 - phi2 + phi2 * tau)
+steady_2 = rho * P / (1 - phi2 + phi2 * rho)
+allowance = (1 + phi2 * E2 / ((1 - phi2) * E1)) * (start_2 - steady_2) / E2
+step(
+    "thin layer: allowance -> P (tau - rho) / E2",
+    is_zero(sp.limit(allowance, phi2, 0) - P * (tau - rho) / E2),
+)
+
 print("\nall symbolic steps hold")

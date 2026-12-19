@@ -6,7 +6,7 @@ Materials, creep laws, ductility and the single-point dwell come from `creep_num
     bars             any number of bars sharing one strain: solver and closed forms
     graded           a layer whose hardness falls with depth, cut into slices
     precarburised_tests  published creep tests on pre-carburised steel
-    carburised_316h  values for 316H with a carburised layer, each with its source
+    carburised_316h  an earlier set of values for 316H with a carburised layer, with sources
 
 Units: stress in MPa, time in hours, strain as a fraction, temperature in °C, length in mm.
 """

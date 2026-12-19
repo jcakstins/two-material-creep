@@ -1,5 +1,7 @@
-"""Values for Type 316H steel with a carburised surface layer at 550 °C, and where each one
-comes from.
+"""An earlier set of values for Type 316H steel with a carburised surface layer at 550 °C,
+and where each one comes from. The paper's study does not rest on them: it uses the published
+tests of `precarburised_tests`, and takes from here only the earlier creep-rate ratio of the
+layer, for comparison. The solver's tests use them as a convenient pair of materials.
 
 Every value is taken from J. Cakstins, "Effect of a pressurised CO2 environment on deformation
 and failure behaviour of Type 316H steel under creep conditions", PhD thesis, University of
