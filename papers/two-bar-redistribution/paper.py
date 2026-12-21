@@ -10,11 +10,18 @@ source and rebuild.
 
 from __future__ import annotations
 
+import sys
+
 import tabard as tb
 
 import sources
 from context import Context
 from numbered import Numbered
+
+# The opening on method is the same in every paper of the series.
+sys.path.insert(0, str(sources.HERE.parent / "method"))
+import opening
+
 from sections import (
     appendix_lean,
     appendix_proofs,
@@ -32,7 +39,18 @@ from sections import (
 # In reading order: the setting (the model and what is known), the new results, then the
 # published tests and the numbers. The statement on AI use closes the body, just before the
 # references. Appendix A proves the supporting results; Appendix B lists the Lean statements.
-BODY = (front, introduction, setting, findings, tests, numbers, graded, assessment, statement)
+BODY = (
+    front,
+    opening,
+    introduction,
+    setting,
+    findings,
+    tests,
+    numbers,
+    graded,
+    assessment,
+    statement,
+)
 APPENDICES = (appendix_proofs, appendix_lean)
 
 

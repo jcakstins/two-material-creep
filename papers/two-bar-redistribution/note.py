@@ -25,9 +25,9 @@ AUTHORS = "**Janis Cakstins**"
 PARTS = "Parts II to IV"
 # The papers behind the note: directory, file and page count of each.
 PAPERS = (
-    ("Part II", "two-bar-redistribution", sources.PAPER_PDF, 19),
-    ("Part III", "layer-damage", "part-3-layer-damage.pdf", 12),
-    ("Part IV", "cylinder-damage", "part-4-cylinder-damage.pdf", 12),
+    ("Part II", "two-bar-redistribution", sources.PAPER_PDF, 20),
+    ("Part III", "layer-damage", "part-3-layer-damage.pdf", 13),
+    ("Part IV", "cylinder-damage", "part-4-cylinder-damage.pdf", 13),
 )
 # Part I of the series, in its own repository: page counts as published there.
 EARLIER_URL = "https://github.com/jcakstins/creep-lean"

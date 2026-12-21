@@ -11,11 +11,18 @@ and rebuild.
 
 from __future__ import annotations
 
+import sys
+
 import tabard as tb
 
 import sources
 from context import Context
 from numbered import Numbered
+
+# The opening on method is the same in every paper of the series.
+sys.path.insert(0, str(sources.HERE.parent / "method"))
+import opening
+
 from sections import (
     appendix_lean,
     appendix_proofs,
@@ -34,6 +41,7 @@ from sections import (
 # findings. The statement on AI use closes the body, just before the references.
 BODY = (
     front,
+    opening,
     introduction,
     setting,
     cracking,
