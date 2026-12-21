@@ -51,8 +51,10 @@ jobs:
           uv run python symbolic/damage.py
           uv run python symbolic/cylinder.py
           uv run python symbolic/round_bar.py
+          uv run python symbolic/cyclic.py
       - name: Study results match the stored results.json
         run: |
           uv run python ../papers/two-bar-redistribution/study.py --check
           uv run python ../papers/layer-damage/study.py --check
           uv run python ../papers/cylinder-damage/study.py --check
+          uv run python ../papers/cyclic-dwell/study.py --check

@@ -62,6 +62,7 @@ run = [
   "uv run python symbolic/damage.py",
   "uv run python symbolic/cylinder.py",
   "uv run python symbolic/round_bar.py",
+  "uv run python symbolic/cyclic.py",
 ]
 
 [tasks.test]
@@ -86,6 +87,7 @@ run = [
   "uv run python ../papers/two-bar-redistribution/study.py",
   "uv run python ../papers/layer-damage/study.py",
   "uv run python ../papers/cylinder-damage/study.py",
+  "uv run python ../papers/cyclic-dwell/study.py",
 ]
 
 [tasks."study:check"]
@@ -95,15 +97,17 @@ run = [
   "uv run python ../papers/two-bar-redistribution/study.py --check",
   "uv run python ../papers/layer-damage/study.py --check",
   "uv run python ../papers/cylinder-damage/study.py --check",
+  "uv run python ../papers/cyclic-dwell/study.py --check",
 ]
 
 [tasks.paper]
-description = "Typeset the papers of Parts II to IV, each from its results.json"
+description = "Typeset the papers of Parts II to V, each from its results.json"
 dir = "numerics"
 run = [
   "uv run --group paper python ../papers/two-bar-redistribution/paper.py",
   "uv run --group paper python ../papers/layer-damage/paper.py",
   "uv run --group paper python ../papers/cylinder-damage/paper.py",
+  "uv run --group paper python ../papers/cyclic-dwell/paper.py",
 ]
 
 [tasks.note]
