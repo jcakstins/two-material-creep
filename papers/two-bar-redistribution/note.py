@@ -26,7 +26,7 @@ import opening
 
 TITLE = "Machine-checked creep mechanics"
 SUBTITLE = (
-    "A research note on four short papers about elastic follow-up and carburised Type 316H steel"
+    "A research note on five short papers about elastic follow-up and carburised Type 316H steel"
 )
 DATE = "21 December 2026"
 AUTHORS = "**Janis Cakstins**"
@@ -53,6 +53,13 @@ PAPERS = (
         "part-4-cylinder-damage.pdf",
         10,
     ),
+    (
+        "V",
+        "A carburised layer under cyclic loading with dwells",
+        "cyclic-dwell",
+        "part-5-cyclic-dwell.pdf",
+        12,
+    ),
 )
 # Part I of the series, in its own repository: counts as published there.
 EARLIER_URL = "https://github.com/jcakstins/creep-lean"
@@ -65,7 +72,7 @@ EARLIER_STATEMENTS = 66
 LOWEST_FACTOR = "ductility depends on rate"
 STATUS = (
     f"This note covers the series *{sources.SERIES}*. It is a hobby project and has not been "
-    "peer reviewed. It draws on public sources and two internal EDF Energy reports from my "
+    "peer reviewed. It draws on public sources and three internal EDF Energy reports from my "
     "PhD. I did not have R5 or R6."
 )
 
@@ -75,13 +82,17 @@ def _span(values, digits: int = 2) -> str:
     return low if low == high else f"{low} to {high}"
 
 
+def _percent(fraction: float) -> str:
+    return f"{100 * fraction:.2f}"
+
+
 def _results_of(directory: str) -> dict:
     path = sources.HERE.parent / directory / "results.json"
     return json.loads(path.read_text(encoding="utf-8"))
 
 
 def _statements_proved() -> int:
-    """How many numbered statements the Lean development of Parts II to IV has. The build
+    """How many numbered statements the Lean development of Parts II to V has. The build
     stops unless every one is proved."""
     listed = (sources.ROOT / "docs" / "statements.md").read_text(encoding="utf-8")
     status = re.findall(r"^### \S+: `\S+` \((proved|\*\*not proved\*\*)\)$", listed, re.MULTILINE)
@@ -115,6 +126,9 @@ def _body(loaded: sources.Sources) -> list:
         row["strain_over_ductility"] * highest * row["uniaxial_strain"] for row in cracking
     ]
 
+    # Part V: the strain ranges that the proof stresses of one cast give.
+    cyclic = _results_of("cyclic-dwell")["steel"]
+
     url = loaded.repository.url
     part_one = (
         f"**Part I.** [{EARLIER_TITLE}]({EARLIER_URL}/blob/main/{EARLIER_PDF}) "
@@ -124,19 +138,19 @@ def _body(loaded: sources.Sources) -> list:
         f"**Part {part}.** [{title}]({url}/blob/main/papers/{directory}/{pdf}) "
         f"({pages} pages; {findings})."
         for (part, title, directory, pdf, pages), findings in zip(
-            PAPERS, ("result 2", "results 3 and 5", "result 6"), strict=True
+            PAPERS, ("result 2", "results 3 and 5", "result 6", "results 7 and 8"), strict=True
         )
     ]
     listed = [part_one, *others]
     return [
-        opening.notice(what="note and of the four papers"),
+        opening.notice(what="note and of the five papers"),
         text(
-            "**What this is.** This note summarises four short papers.",
-            "All four study one process: creep moves stress from one part of a component to",
+            "**What this is.** This note summarises five short papers.",
+            "All five study one process: creep moves stress from one part of a component to",
             "another, and creep damage follows. R5 describes how far this can go with the",
             "elastic follow-up factor $Z$. Part I takes the simplest case. One region",
             "relaxes with follow-up factor $Z$, and the question is how much creep damage a",
-            "dwell does. Parts II to IV apply the same idea to carburised Type 316H steel. A",
+            "dwell does. Parts II to V apply the same idea to carburised Type 316H steel. A",
             "carburised surface layer is harder than the metal beneath it and creeps more",
             "slowly. The layer and the bulk must strain together, so creep moves stress into",
             "the layer. The stress in the layer then follows the relaxation equation of Part",
@@ -144,7 +158,7 @@ def _body(loaded: sources.Sources) -> list:
             "bulk. Part II bounds how far this redistribution takes the creep strain from its",
             "steady state. Part III asks what it does to creep damage in a graded layer on a",
             "test bar. Part IV asks the same for a pressurised tube, where the stress is",
-            "multiaxial.",
+            "multiaxial. Part V cycles the load, with a dwell in each cycle.",
         ),
         text(
             "**Why.** R5 assessments simplify this process. One follow-up factor represents",
@@ -164,11 +178,12 @@ def _body(loaded: sources.Sources) -> list:
             "The last section describes the method.",
         ),
         text(
-            "**What I believe is new.** The six results below are the ones I could not find",
-            "in the literature available to me. That was about thirty public sources and two",
-            "internal EDF Energy reports [@chevalier2014; @chevalier2018]. I did not have R5",
-            "or R6. Any of the six may already be known, and I would be glad to be told so.",
-            "Results 1 and 2 are proved for the model as stated. Result 3 is proved in one",
+            "**What I believe is new.** The eight results below are the ones I could not find",
+            "in the literature available to me. That was about thirty public sources and",
+            "three internal EDF Energy reports",
+            "[@chevalier2014; @chevalier2014b; @chevalier2018]. I did not have R5",
+            "or R6. Any of the eight may already be known, and I would be glad to be told so.",
+            "Results 1, 2, 7 and 8 are proved for the model as stated. Result 3 is proved in one",
             "case and seen in numerical solutions in the others. Results 4, 5 and 6 each",
             "depend on a further assumption, which is named. None has been confirmed by",
             "experiment.",
@@ -335,14 +350,60 @@ def _body(loaded: sources.Sources) -> list:
             "test on a pressurised carburised tube.",
         ),
         text(
-            "**Limits.** Every result is for a single dwell or a constant load. The concern",
-            "with carburisation in assessment is cyclic loading [@hughes2019], which none of",
-            "the results covers. Results 1, 4 and 5 assume Norton's law with one exponent.",
+            "**7. In a dwell, elastic follow-up acts on the whole section and not on the",
+            "layer** (Part V; proved in Lean). A section is cut into slices that share one",
+            "strain. Slice $i$ has modulus $E_i$ and stress $sigma_i$. The mean stress is",
+            "$S$, the mean modulus $overline(E)$, and the section relaxes with follow-up",
+            "factor $Z$. For any creep laws, the creep strain of slice $i$ in the dwell is",
+        ),
+        tb.equation(
+            "epsilon^c_i (t) = (Z - 1) (S(0) - S(t)) / overline(E) + "
+            "(sigma_i (0) - sigma_i (t)) / E_i",
+            label="eq:slice",
+        ),
+        text(
+            "The first term is the same for every slice. A layer that is loaded to a higher",
+            "stress than the bulk therefore does not receive the follow-up strain of its own",
+            "stress. It exceeds the mean creep strain of the section by at most its own",
+            "elastic strain at the start of the dwell, $sigma_i (0) \\/ E_i$, whatever $Z$ is.",
+        ),
+        text(
+            "**8. Under strain cycling a hard layer starts each dwell lower than the last,",
+            "and the hardest material is not the worst placed** (Part V; proved in Lean for",
+            "strain control and perfect plasticity; not tested). Each slice is elastic and",
+            "perfectly plastic with a yield stress $sigma_y$. The strain is cycled through an",
+            "elastic stress range $R$, with a tensile dwell. The cycle returns a slice to its",
+            "yield stress only if $2 sigma_y <= R$. A harder slice keeps the stress drop of",
+            "each dwell, and its start-of-dwell stress falls from cycle to cycle to",
+        ),
+        tb.equation("sigma_0^oo = max(0, min(sigma_y, R - sigma_y))", label="eq:start"),
+        text(
+            "For one material this is the simple estimate that R5 is reported to use",
+            "[@bradfordnotes]. I did not find it applied slice by slice to a hard layer. A",
+            "second proved result says what a start stress leads to. In a strain-controlled",
+            "dwell, a slice that creeps $k$ times more slowly than the bulk has more creep",
+            "strain than the bulk for every dwell length if its start stress is at least",
+            "$k^(1 \\/ n)$ times the bulk's, and less if it is no higher. An internal report",
+            "states this balance in words [@chevalier2014b]. Together the two results give",
+            "the following for the proof stresses of one published cast [@eatonmckay2022].",
+            "The surface of the layer has less creep strain per cycle than the bulk up to a",
+            f"total strain range of {_percent(cyclic['surface_no_higher_than_bulk'])} %, and",
+            f"more above {_percent(cyclic['surface_ahead_for_any_dwell'])} %. The slice with",
+            "the highest start-of-dwell stress has $sigma_y = R \\/ 2$. Below a strain range of",
+            f"{_percent(cyclic['surface_yields_both_ways'])} % that slice lies under the",
+            "surface. The yield stresses are those of first loading, and cyclic hardening",
+            "would change these numbers.",
+        ),
+        text(
+            "**Limits.** Results 1 to 7 are for a single dwell or a constant load. The",
+            "concern with carburisation in assessment is cyclic loading [@hughes2019].",
+            "Result 8 treats it only for strain control and perfect plasticity. Results 1, 4",
+            "and 5 assume Norton's law with one exponent.",
             "The layers are those of laboratory specimens that were carburised before",
             "loading. Part III finds that cracking is insensitive to creep rate. That",
             "conflicts with the rate-dependent ductility assumed in results 1 and 4. A",
             f"computer checked the proofs ({EARLIER_STATEMENTS} statements in Part I and",
-            f"{_statements_proved()} in Parts II to IV). It did not check the assumptions,",
+            f"{_statements_proved()} in Parts II to V). It did not check the assumptions,",
             "which need review by a specialist.",
         ),
         "**The papers.** Each paper gives its proofs in an appendix and in Lean.",

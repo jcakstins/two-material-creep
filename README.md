@@ -31,7 +31,7 @@ appendices. *New* means not found in the sources read; any of it may already be 
 | Part II | [Stress redistribution in two-material creep](https://github.com/jcakstins/two-material-creep/blob/main/papers/two-bar-redistribution/part-2-two-material-creep.pdf) | 16 | During redistribution the creep strain of every bar stays within one elastic follow-up strain of the steady-state line, at every instant, for any creep law that does not decrease with stress and any start. |
 | Part III | [Creep damage through a carburised layer](https://github.com/jcakstins/two-material-creep/blob/main/papers/layer-damage/part-3-layer-damage.pdf) | 11 | A layer that hardens under load lags the section in creep strain, by at most an elastic strain. If creep strength follows hardness, a uniform layer understates the damage rate at the surface. |
 | Part IV | [Creep damage in a carburised cylinder](https://github.com/jcakstins/two-material-creep/blob/main/papers/cylinder-damage/part-4-cylinder-damage.pdf) | 10 | A short note. At a free surface the stress ratios are fixed whatever the grading of the wall. A prediction, untested, of the hoop strain at which a carburised tube reaches a creep damage of one through its layer. |
-| Part V (planned) | Cyclic loading with plasticity in two bars | | |
+| Part V | [A carburised layer under cyclic loading with dwells](https://github.com/jcakstins/two-material-creep/blob/main/papers/cyclic-dwell/part-5-cyclic-dwell.pdf) | 12 | A short note. Elastic follow-up acts on the mean stress of a layered section, not on the layer. A criterion for when a hard layer has more creep strain than the bulk in a strain-controlled dwell. Under cycling a hard slice starts its dwells lower from cycle to cycle. Untested. |
 
 Part I is in [creep-lean](https://github.com/jcakstins/creep-lean); Parts II onwards are in
 [two-material-creep](https://github.com/jcakstins/two-material-creep), which imports the Lean
@@ -94,6 +94,28 @@ steady creep. Nearly all of its mechanics is in the literature and is cited, not
   conservative.
 - **7 numbered statements, all proved in Lean 4** (C1 to C7).
 
+## Part V: a carburised layer under cyclic loading with dwells
+
+The paper is [`papers/cyclic-dwell/part-5-cyclic-dwell.pdf`](papers/cyclic-dwell/part-5-cyclic-dwell.pdf),
+a short note. The section is a set of slices that share one strain, each elastic and perfectly
+plastic with its own yield stress and creep law, cycled with a tensile dwell.
+
+- **Follow-up acts on the section** (proved in Lean; not found in the sources read). The creep
+  strain of a slice in a dwell is the follow-up strain of the whole section plus its own
+  elastic stress drop, so a slice exceeds the mean creep strain by at most its own elastic
+  strain, whatever the follow-up factor. Each slice relaxes with a follow-up factor of its own.
+- **A criterion for one strain-controlled dwell** (proved in Lean). A slice that creeps `k`
+  times more slowly has more creep strain than the bulk for every dwell length if it starts at
+  least `k^(1/n)` times higher, and less if it starts no higher. It is the exact form of a
+  conclusion that an internal report of 2014 states in words.
+- **The cycle** (proved in Lean for strain control and perfect plasticity). A slice whose yield
+  stress exceeds half the elastic stress range is not returned to yield. Its dwells start lower
+  from cycle to cycle, down to the range less its yield stress. The rule for one material is
+  known; applying it slice by slice to a hard layer was not found.
+- **Untested.** No cyclic test data were available. The numbers for Type 316H come from the
+  model and from the proof stresses of one published cast.
+- **19 numbered statements, all proved in Lean 4** (F1 to F9, H1 to H3a, K1 to K5).
+
 ## Layout
 
 | Path | What it is |
@@ -103,13 +125,15 @@ steady creep. Nearly all of its mechanics is in the literature and is cited, not
 | `lean/TwoMaterialCreep/Graded.lean` | A graded layer against the uniform layer with average properties: statements G1 to G4. |
 | `lean/TwoMaterialCreep/Damage.lean` | Creep damage in each bar: statements D1 to D5, the statements of Part III. |
 | `lean/TwoMaterialCreep/Cylinder.lean` | A pressurised cylinder with a graded wall: statements C1 to C7, the statements of Part IV. |
+| `lean/TwoMaterialCreep/CyclicDwell.lean` | A layered section in a dwell with follow-up, a hard slice against the bulk, and the cycle: statements F1 to F9, H1 to H3a and K1 to K5, the statements of Part V. |
 | `lean/TwoMaterialCreep/RoundBar.lean` | A solid round bar under axial load: statements T1 to T4, on the radial and hoop stress a layer sets up in a test bar (Part III). |
 | `lean/scripts/status.py` | Asks Lean which axioms each theorem depends on, and writes `docs/statements.md`. |
 | `docs/statements.md` | Every numbered statement with its exact Lean text and status. Generated; do not edit. |
-| `numerics/symbolic/two_bar.py`, `bars.py`, `graded.py`, `damage.py`, `cylinder.py`, `round_bar.py` | Computer algebra (SymPy): the derivations behind the statements, done exactly. |
-| `numerics/src/two_material_creep/` | The Python package: the two-bar and many-bar models integrated directly, the closed forms, a layer graded by a hardness profile, a cylinder and a solid round bar solved as rings, and the data for carburised Type 316H and for the published tests, each value with its source. |
+| `numerics/symbolic/two_bar.py`, `bars.py`, `graded.py`, `damage.py`, `cylinder.py`, `round_bar.py`, `cyclic.py` | Computer algebra (SymPy): the derivations behind the statements, done exactly. |
+| `numerics/src/two_material_creep/` | The Python package: the two-bar and many-bar models integrated directly, the closed forms, a layer graded by a hardness profile, a cylinder and a solid round bar solved as rings, slices cycled with dwells, and the data for carburised Type 316H and for the published tests, each value with its source. |
 | `papers/layer-damage/study.py` | The numerical study of Part III: published crack depths against creep strain, the stress-modified ductility at the local stress of the layer, a layer that hardens under load, and the radial and hoop stress in the round test bars. It writes its own `results.json`. |
 | `papers/cylinder-damage/study.py`, `paper.py` | The numerical study and the paper of Part IV: the published layers on illustrative tubes, the time before the steady state, and what the uniaxial cracking would mean in a tube. |
+| `papers/cyclic-dwell/study.py`, `paper.py` | The numerical study and the paper of Part V: one dwell, the steady cycle of slices of every hardness, a graded layer cycled with and without follow-up, and a check with a hardening law. |
 | `papers/layer-damage/paper.py` | Typesets the Part III paper from that `results.json`, the Lean statement list and `refs.bib`. The text is in `sections/`. |
 | `papers/two-bar-redistribution/study.py` | The numerical study. It writes `results.json`, the source of the numbers in the paper. |
 | `papers/two-bar-redistribution/paper.py` | Typesets the paper from `results.json`, the Lean statement list and `refs.bib`. The text is in `sections/`, one module per section. |
