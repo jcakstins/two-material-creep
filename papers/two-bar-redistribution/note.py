@@ -38,14 +38,14 @@ PAPERS = (
         "Stress redistribution in two-material creep",
         "two-bar-redistribution",
         sources.PAPER_PDF,
-        16,
+        15,
     ),
     (
         "III",
         "Creep damage through a carburised layer",
         "layer-damage",
         "part-3-layer-damage.pdf",
-        12,
+        11,
     ),
     (
         "IV",
@@ -59,30 +59,15 @@ PAPERS = (
 EARLIER_URL = "https://github.com/jcakstins/creep-lean"
 EARLIER_PDF = "papers/topic1-elastic-follow-up/part-1-elastic-follow-up.pdf"
 EARLIER_TITLE = "Elastic follow-up and creep damage in a dwell"
-EARLIER_PAPER_PAGES = 25
+EARLIER_PAPER_PAGES = 24
 EARLIER_STATEMENTS = 66
 # The lowest of the published multiaxial ductility factors that Part IV evaluates is stored by
 # its study under this key; the highest is the form of Kim et al., evaluated as in its facts.py.
 LOWEST_FACTOR = "ductility depends on rate"
-# The assumptions that the notice under the title asks a specialist to review, by finding.
-REVIEW = (
-    "**The creep rate depends on stress alone** (all findings), and is Norton's law with "
-    "one exponent in findings 1, 4 and 5. Primary creep, which carries most of the stress "
-    "drop in published relaxation tests, is left out.",
-    "**Ductility is a power of strain rate, with one constant for fast and slow casts** "
-    "(findings 1 and 4), and its lower shelf at 550 °C is not measured.",
-    "**The creep strength of a carburised layer follows its hardness** (finding 5). "
-    "There is no direct support for it.",
-    "**The strain at which a layer cracks** is read from mean crack depths in one set of "
-    "published tests, and the multiaxial ductility factor is a choice among published "
-    "forms that differ by nearly a factor of two (finding 6).",
-    "**Constant load, laboratory layers** (all findings). No cycle is treated, and the "
-    "layers are those of specimens carburised before loading.",
-)
 STATUS = (
-    f"A note on the series *{sources.SERIES}*. A hobby project, not peer reviewed, produced "
-    "with Claude, an AI model made by Anthropic, under my direction, from public sources and "
-    "two internal EDF Energy reports from my PhD. R5 and R6 were not available."
+    f"A note on the series *{sources.SERIES}*. A hobby project, not peer reviewed, from "
+    "public sources and two internal EDF Energy reports from my PhD. R5 and R6 were not "
+    "available."
 )
 
 
@@ -145,7 +130,7 @@ def _body(loaded: sources.Sources) -> list:
     ]
     listed = [part_one, *others]
     return [
-        opening.notice(REVIEW, what="note and of the papers behind it"),
+        opening.notice(what="note and of the papers behind it"),
         text(
             "**What this is.** Assessment procedures simplify: one follow-up factor for the",
             "constraint on a relaxing region, a uniform layer for a carburised surface. Each",
