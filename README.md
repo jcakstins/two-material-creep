@@ -18,18 +18,21 @@ says who did what, and how each part can be checked without trusting the AI mode
 
 ## Papers in this series
 
-*Machine-checked creep mechanics.* Each part states a model in Lean, proves its results,
-derives the closed forms by computer algebra, and sets them against numerical studies and
-published tests. Each part has a long paper and a short note that says what was found.
+*Machine-checked creep mechanics.* Each part takes one simplification used in assessment,
+states it in Lean, proves where it holds, and sets the result against numerical studies and
+published tests. After a review of the literature, each paper keeps to what was not found in
+the sources read, cites what is known without re-deriving it, and puts supporting material in
+appendices. *New* means not found in the sources read; any of it may already be known.
 
-| | Title | Pages | What it finds |
+| | Title | Pages | What it claims |
 |---|---|---|---|
-| Part I | [Elastic follow-up and creep damage in a dwell](https://github.com/jcakstins/creep-lean/blob/main/papers/topic1-elastic-follow-up/part-1-elastic-follow-up.pdf) | 40 | Under stated conditions, a larger follow-up factor never gives less creep damage. For Norton creep the damage of a dwell follows one curve with a single peak. |
+| Research note | [Machine-checked creep mechanics](https://github.com/jcakstins/two-material-creep/blob/main/papers/two-bar-redistribution/part-2-note.pdf) | 2 | The findings of all four parts, with the kind of evidence behind each and what turned out to be known. Start here. |
+| The method | [Finding where an assessment simplification holds](https://github.com/jcakstins/two-material-creep/blob/main/papers/method/method.pdf) | 2 | The procedure of the series, what Lean is, and how far each step can be trusted. |
+| Part I | [Elastic follow-up and creep damage in a dwell](https://github.com/jcakstins/creep-lean/blob/main/papers/topic1-elastic-follow-up/part-1-elastic-follow-up.pdf) | 24 | For Norton creep the damage of a dwell follows one curve with a single peak, which bounds the damage whatever the creep rate. Which creep law of a scatter band is conservative depends on the ductility model. |
 | Note on Part I | [The most damaging creep rate in a relaxation dwell](https://github.com/jcakstins/creep-lean/blob/main/papers/topic1-elastic-follow-up/part-1-note.pdf) | 5 | The short version of Part I. |
-| Part II | [Stress redistribution in two-material creep](https://github.com/jcakstins/two-material-creep/blob/main/papers/two-bar-redistribution/part-2-two-material-creep.pdf) | 20 | Before the steady state, the creep strain of each bar stays within a fixed distance of the steady-state line. A uniform layer with the mean creep strength gives the creep rate of a graded layer exactly, but not the stress within it. |
-| Note on Parts II to IV | [Creep and creep damage in a carburised layer](https://github.com/jcakstins/two-material-creep/blob/main/papers/two-bar-redistribution/part-2-note.pdf) | 2 | The findings of Parts II to IV in two pages, for a reader who knows the subject. |
-| Part III | [Creep damage through a carburised layer](https://github.com/jcakstins/two-material-creep/blob/main/papers/layer-damage/part-3-layer-damage.pdf) | 13 | In published sectioned tests the depth of cracking follows the creep strain and hardly the creep rate, which gives an effective ductility that rises from near zero at the surface. A uniform layer with the mean strength understates the damage rate at the surface. A check agrees with what is known for uniaxial specimens: radial and hoop stress change the damage at the surface by only a few per cent. |
-| Part IV | [Creep damage in a carburised cylinder](https://github.com/jcakstins/two-material-creep/blob/main/papers/cylinder-damage/part-4-cylinder-damage.pdf) | 13 | At a surface with no pressure on it the triaxiality and Spindler's ductility factor are the same with or without a layer, and a layer that hardens towards the surface does not raise the triaxiality within itself. If that factor holds in the layer, cracking would reach the carburised depth in a tube at about half the creep strain of the uniaxial tests: a prediction, untested. |
+| Part II | [Stress redistribution in two-material creep](https://github.com/jcakstins/two-material-creep/blob/main/papers/two-bar-redistribution/part-2-two-material-creep.pdf) | 15 | During redistribution the creep strain of every bar stays within one elastic follow-up strain of the steady-state line, at every instant, for any creep law that does not decrease with stress and any start. |
+| Part III | [Creep damage through a carburised layer](https://github.com/jcakstins/two-material-creep/blob/main/papers/layer-damage/part-3-layer-damage.pdf) | 10 | A layer that hardens under load lags the section in creep strain, by at most an elastic strain. If creep strength follows hardness, a uniform layer understates the damage rate at the surface. |
+| Part IV | [Creep damage in a carburised cylinder](https://github.com/jcakstins/two-material-creep/blob/main/papers/cylinder-damage/part-4-cylinder-damage.pdf) | 9 | A short note. At a free surface the stress ratios are fixed whatever the grading of the wall. A prediction, untested, of the hoop strain at which a carburised tube cracks through its layer. |
 | Part V (planned) | Cyclic loading with plasticity in two bars | | |
 
 Part I is in [creep-lean](https://github.com/jcakstins/creep-lean); Parts II onwards are in
@@ -38,133 +41,59 @@ development of Part I at a pinned commit.
 
 ## Part II: stress redistribution in two-material creep
 
-The paper is [`papers/two-bar-redistribution/part-2-two-material-creep.pdf`](papers/two-bar-redistribution/part-2-two-material-creep.pdf),
-and [`part-2-note.pdf`](papers/two-bar-redistribution/part-2-note.pdf) is a two-page note on the
-findings of Parts II to IV.
-It treats two bars in parallel, each with its own stiffness, creep law and ductility, in the
-time before the steady state, for any start of the dwell (elastic loading, plastic loading,
-a mismatch strain).
+The paper is [`papers/two-bar-redistribution/part-2-two-material-creep.pdf`](papers/two-bar-redistribution/part-2-two-material-creep.pdf).
+The research note on the whole series, [`part-2-note.pdf`](papers/two-bar-redistribution/part-2-note.pdf),
+is built in the same directory. The model is bars in parallel that share a load and one
+strain, each with its own modulus and creep law, in the time before their steady state.
 
-The paper puts what is new first. What is classical, or follows in a few lines, is stated
-as the setting and proved in an appendix.
-
-- **New: bounds before the steady state** (proved in Lean). The creep strain of each bar
-  stays within one elastic follow-up strain of the steady-state line at every instant,
-  whether or not the redistribution is complete. For any number of bars, such as the slices
-  of a graded layer, every creep strain, the total strain and every stress stay within the
-  spread of the elastic over-strains at the start. The single-point equation with a primary
-  load, aimed at the bar's own steady-state stress, is an upper bound for the bar that sheds
-  stress.
-- **New: uniform against graded layers** (proved in Lean). For Norton creep with one
-  exponent, a uniform layer with the area mean of the creep strength reproduces the steady
-  creep rate and the load carried by a graded layer exactly. It loses the stress within the
-  layer, which at the surface is higher by the ratio of the peak strength to the mean. A
-  uniform layer with the mean creep coefficient is always weaker than that, and one with the
-  mean rate reduction always stronger: for the published hardness values the three "average"
-  creep-rate ratios of one layer differ by a factor of about 15.
-- **New: published creep tests on pre-carburised Type 316H steel at 550 °C, read through the
-  model.** The more heavily carburised specimens need a layer about twice as strong in
-  creep as the bulk, which is what its published hardness and proof stress suggest, and far
-  more than an earlier creep-rate ratio of 22. A layer graded as its measured hardness, with
-  nothing fitted, explains those specimens and not a thinner layer or a second cast.
-- **New: the transient in those specimens.** After plastic loading the layer sheds stress if
-  it is stronger in tension than in creep, relative to the bulk, and gains stress otherwise.
-  The published values allow either sign and bound the size.
-- **The setting, known.** The stress of either bar obeys the single-point relaxation
-  equation with the elastic follow-up factor, each stress moves one way to its steady-state
-  value, and the steady state for Norton creep is classical. That elastic loading leaves
-  nothing to redistribute when the modulus ratio equals the creep coefficient ratio to the
-  power 1/n follows in two lines.
+- **Claimed** (proved in Lean; not found in the sources read). At every instant the creep
+  strain of each bar, the total strain and every stress stay within the spread of the elastic
+  over-strains at the start, for any creep law that does not decrease with stress, any start
+  and any number of bars. For the bar that sheds load, the single-point relaxation equation
+  with primary load is an upper bound on stress and damage.
+- **Compared.** The classical energy theorems bound the deflection of a whole body and are
+  tighter in some cases; the paper says where. The bounds here are for each bar, in the
+  maximum norm, by a comparison argument.
+- **Known, cited and not re-derived.** The steady state, the reduction of two bars to one
+  relaxation equation, the relaxation equation with primary load, and that a uniform layer
+  is a simplification.
+- **In appendices.** The published creep tests on pre-carburised Type 316H read through the
+  model, with the caveats on that reading.
 - **22 numbered statements, all proved in Lean 4**, each depending only on Lean's three
-  standard axioms. The paper gives a short proof of each in ordinary mathematics.
-
-"New" means not found in the literature that was searched, and no more; the paper lists what
-was and was not read. R5, R6 and R66 are not public and were not consulted.
+  standard axioms.
 
 ## Part III: creep damage through a carburised layer
 
 The paper is [`papers/layer-damage/part-3-layer-damage.pdf`](papers/layer-damage/part-3-layer-damage.pdf).
-It asks what the mechanics of slices that strain together fixes about the creep damage in
-each slice, under uniaxial load, and sets that against published tests.
+The model is a carburised test bar as slices that share one strain.
 
-The paper puts what is new first and keeps what follows in a few lines from the model as
-the setting, with those proofs in an appendix.
-
-- **Published interrupted and sectioned tests on pre-carburised Type 316H steel at 550 °C.**
-  In 23 tests the depth of cracking follows the creep strain. Tests interrupted at the same
-  strain, with creep rates that differed by factors of 2.8 to 49, had mean crack depths
-  within a factor of 0.83 to 1.5 of each other. Because a creep test records the creep
-  strain of every slice of the layer to within the redistribution allowance of Part II, the
-  cracking gives an effective ductility that rises from near zero at the surface to about
-  1.4 % at the carburised depth.
-- **A published stress-modified ductility of another cast**, evaluated at the local stress of
-  the layer with nothing fitted, gives the strain at the depth of cracking to within a
-  median factor of 1.2 to 2.0 and a scatter of about 3. Its stress exponent agrees with the
-  cracking and its rate exponent does not. This rests on an assumed proportion between creep
-  strength and hardness.
-- **What the averaged layer misses.** With a stress-modified ductility and Norton creep, the
-  steady damage rate of a slice rises with its creep strength, and a uniform layer with the
-  mean strength understates it in the strongest slice (proved). For the published layers
-  the understatement of the surface damage rate is a factor of 2.5 to 5, if creep strength
-  follows hardness.
-- **Carburised under load.** A layer that hardens under a held load ends with less creep
-  strain than the section, by 0.11 to 0.18 % strain at 240 MPa. A specimen carburised before
-  loading can have up to 0.2 % more. The identity is proved; that the layer's stress rises
-  one way is proved for a uniform layer hardened at once and observed in the solver
+- **Claimed** (not found in the sources read). A layer that hardens under a held load ends
+  with less creep strain than the section, by at most the elastic strain of the stress it
+  gains; a specimen carburised before loading can end with more. The algebra is a few lines;
+  its condition is proved in Lean for a layer hardened at once and observed in a solver
   otherwise.
-- **A check: radial and hoop stress in the round test bar.** These are known to matter
-  little in a uniaxial specimen, and the model agrees. In a 7 mm bar with the published
-  layers, solved as rings with a Poisson's ratio of 0.3, the surface hoop stress reaches 33
-  to 87 MPa in compression while the layer sheds axial stress, and the damage counted at the
-  surface with a published multiaxial ductility factor is 0.93 to 0.98 of the uniaxial
-  count. In steady creep the bar is uniaxial again (proved), so bars in parallel are exact
-  there. Plastic strain on loading is taken as axial, and residual stress from carburising
-  is not modelled.
-- **9 numbered statements, all proved in Lean 4**: D1 to D5 on the many-bar model of
-  Part II, and T1 to T4 on a solid round bar.
-
-The model has no cracks in it. Pressurised cylinders are the subject of
-Part IV.
+- **Claimed, on an assumption.** If creep strength follows hardness, a uniform layer with
+  the mean strength understates the stress and the damage rate at the surface. That a
+  uniform layer is a simplification is known; the paper gives its size.
+- **Known, cited and not re-derived.** Cracking that follows creep strain and hardly rate,
+  and that radial and hoop stresses matter little in a round test bar.
+- **Withdrawn.** A ductility profile that an earlier draft read from published crack depths.
+- **9 numbered statements, all proved in Lean 4.**
 
 ## Part IV: creep damage in a carburised cylinder
 
-The paper is [`papers/cylinder-damage/part-4-cylinder-damage.pdf`](papers/cylinder-damage/part-4-cylinder-damage.pdf).
-It takes Parts II and III to a long pressurised cylinder with closed ends whose creep
-strength varies with radius in any way: a carburised layer on a tube.
+The paper is [`papers/cylinder-damage/part-4-cylinder-damage.pdf`](papers/cylinder-damage/part-4-cylinder-damage.pdf),
+a short note. The model is a pressurised tube whose creep strength varies with radius, in
+steady creep. Nearly all of its mechanics is in the literature and is cited, not derived.
 
-- **New: a layer does not change the multiaxial ductility of the surface** (proved in
-  Lean). The stress state at a point, as a multiaxial ductility rule sees it, is the one
-  ratio of radial to von Mises stress: at a surface with no pressure on it the triaxiality
-  is 1/√3 and Spindler's factor is one number, with or without a layer, and with the
-  pressure inside it is nowhere lower. A layer that hardens towards a free surface does not
-  raise the triaxiality within itself.
-- **New: the averaged layer in a tube.** A uniform layer with the mean strength is exact for
-  the creep rate and for the stress outside the layer, and understates the von Mises stress
-  at the surface by 1.23 to 1.46 for the published layers, if creep strength follows
-  hardness.
-- **The setting, not claimed as new** (proved in Lean). With no axial creep the axial force
-  is that of closed ends, for any grading. In the steady state the creep strain rate at any
-  depth is that of the surface times the square of the ratio of the radii, whatever the wall
-  is made of. The steady state for any grading is that of bars in parallel in the reduced
-  stress σ̄·r^(2/n), which carries Parts II and III over.
+- **Two observations** (proved in Lean; not found stated in the sources read). At a free
+  surface with no axial creep the stress ratios are fixed by the flow rule, so no grading of
+  the wall changes a multiaxial ductility factor there, and a layer that hardens towards the
+  surface does not raise the triaxiality within itself.
+- **A prediction, untested.** The hoop creep strain at which a carburised tube cracks
+  through its layer, as a range over the published multiaxial ductility factors. It rests on
+  a uniaxial cracking strain read from mean crack depths, which is not conservative.
 - **7 numbered statements, all proved in Lean 4** (C1 to C7).
-- **Numbers for the published layers on illustrative tubes** (3 mm wall). The layer is 1 to
-  5 % of the wall, lowers the creep rate by a factor of 1.1 to 1.4, and carries about twice
-  the von Mises stress of a surface without it, if creep strength follows hardness.
-  Spindler's factor at the surface is 0.47 to 0.69 for three published sets of constants.
-- **Before the steady state**, by a solver written for this part and checked against Lamé's
-  solution and the closed form: the creep strain of the layer lags what the diameter records
-  by 0.07 to 0.13 % strain at a reference stress of 100 MPa, whether the layer is there at
-  loading or forms under pressure. These are observations, not theorems.
-- **A prediction, not checked against any test.** If Spindler's factor holds in the layer,
-  the cracking that reached the carburised depth at about 1.4 % creep strain in the uniaxial
-  tests would reach it in a tube at a hoop creep strain of the outer surface of 0.7 to 0.8 %,
-  for the constants that go with a ductility that does not depend on rate (0.5 to 0.9 % over
-  the three sets).
-
-Steady creep of graded cylinders has its own literature, which was not reviewed: no claim is
-made that the steady-state formula is new. No test on a pressurised carburised tube was
-available.
 
 ## Layout
 
@@ -185,7 +114,7 @@ available.
 | `papers/layer-damage/paper.py` | Typesets the Part III paper from that `results.json`, the Lean statement list and `refs.bib`. The text is in `sections/`. |
 | `papers/two-bar-redistribution/study.py` | The numerical study. It writes `results.json`, the source of the numbers in the paper. |
 | `papers/two-bar-redistribution/paper.py` | Typesets the paper from `results.json`, the Lean statement list and `refs.bib`. The text is in `sections/`, one module per section. |
-| `papers/two-bar-redistribution/note.py` | Typesets `part-2-note.pdf`, a two-page note on the findings of Parts II to IV, from the `results.json` of each part. |
+| `papers/two-bar-redistribution/note.py` | Typesets `part-2-note.pdf`, the two-page research note on the whole series, from the `results.json` of each part. |
 | `papers/kit/` | The look of the papers: page layouts and the STIX Two fonts. |
 | `papers/method/` | The opening on method that every paper carries: why assessment simplifications are tested this way, what Lean is, the procedure as a figure, and how far each step can be trusted. `page.py` typesets it alone as `method.pdf`. |
 | `guides/` | Reader's guides to Parts I to IV, written for a reader who knows creep but has not worked with proofs, and a background refresher with a nomenclature and derivations from first principles. They add no results. Start with `start-here-guide.pdf`. `build.py` typesets a guide from its Markdown source; `plain/` holds text copies. |
@@ -223,7 +152,7 @@ provides and takes several minutes.
 | `test` | The unit tests of the package. |
 | `study:check` | Reruns the numerical study (a few seconds) and compares it with the stored `results.json` to one part in a million. |
 | `paper` | Typesets the papers of Parts II to IV. Each build stops if a statement that the paper cites is missing or unproved, or if a derivation step or a test fails. |
-| `note` | Typesets the two-page note. |
+| `note` | Typesets the two-page research note. |
 
 Each task also runs on its own, for example `mise run proofs`.
 
