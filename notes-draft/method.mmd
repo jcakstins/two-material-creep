@@ -1,0 +1,42 @@
+%%{init: {"flowchart": {"wrappingWidth": 340, "nodeSpacing": 28, "rankSpacing": 34}, "themeVariables": {"fontSize": "15px"}}}%%
+flowchart LR
+    subgraph A["Pose the problem"]
+        direction TB
+        Q["<b>1. Engineering question</b><br/>from assessment practice, the thesis<br/>and published tests"]
+        M["<b>2. Model and assumptions</b><br/>written out as equations"]
+        S["<b>3. Computer algebra</b><br/>derives a candidate result exactly"]
+        N1["<b>4. Quick numerical trials</b><br/>try to break the candidate"]
+        Q --> M --> S --> N1
+        N1 -. "counterexample" .-> M
+    end
+    subgraph B["Prove it"]
+        direction TB
+        L["<b>5. Statement in Lean</b><br/>every assumption and the conclusion,<br/>nothing left implied"]
+        P["<b>6. AI writes a proof</b>"]
+        K{"<b>7. Lean checks</b><br/>every step"}
+        T["<b>8. Theorem</b><br/>true for the model as stated"]
+        L --> P --> K
+        K -. "rejected,<br/>with the error" .-> P
+        K -- "accepted" --> T
+    end
+    subgraph C["Test it against the world"]
+        direction TB
+        N2["<b>9. Independent numerical solver</b><br/>full equations, also outside<br/>the theorem's assumptions"]
+        D["<b>10. Published test data</b>"]
+        W["<b>11. Paper</b><br/>each claim labelled: proved,<br/>computed, observed or inferred"]
+        J["<b>12. Engineering judgement</b><br/>Do the assumptions fit the plant?<br/>Does the statement say what we mean?<br/>Is it new?<br/><i>If not, back to step 2</i>"]
+        N2 --> D --> W --> J
+    end
+    A --> B --> C
+
+    classDef judge fill:#fde8d0,stroke:#b35c00,color:#222
+    classDef compute fill:#e6eef8,stroke:#35618f,color:#222
+    classDef proof fill:#dff0e0,stroke:#2e7d32,color:#222
+    classDef data fill:#eeeeee,stroke:#666,color:#222
+    class Q,M,L,J judge
+    class S,N1,N2,P compute
+    class K,T proof
+    class D,W data
+    style A fill:#ffffff,stroke:#bbb
+    style B fill:#ffffff,stroke:#bbb
+    style C fill:#ffffff,stroke:#bbb
