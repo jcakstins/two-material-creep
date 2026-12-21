@@ -56,16 +56,20 @@ def section(paper: Context) -> list:
             "Slices that strain together share one creep strain to within an elastic "
             "strain [@cakstins2026b], and in the steady state a stronger layer carries more "
             "stress while it creeps at the rate of the section [@hyde1996], so its strength "
-            "does not protect it.",
+            "does not protect it: a thick section creeps at the rate of its bulk while the "
+            "ductility at its surface is lower [@chevalier2014].",
             "Creep cavitation is controlled by strain: constrained cavity growth gives a "
             "constant strain to failure [@hales1994], and the number of cavities in "
             "austenitic steels is about proportional to the creep strain (Needham and "
             "co-workers, as quoted in [@hesandstrom2016]). The authors of the sectioned "
             "tests used here reported crack depth growing with creep strain "
-            "[@eatonmckay2022]. That the depth follows strain and hardly rate "
-            "(@sec:cracking) is consistent with this and is not a finding.",
+            "[@eatonmckay2022], and an internal report on interrupted tests concludes that "
+            "cracking of the layer is sensitive to creep strain and not to the plastic "
+            "strain of loading [@chevalier2018]. That the depth follows strain and hardly "
+            "rate (@sec:cracking) is consistent with this and is not a finding.",
             "The effective creep ductility of the layer, from interrupted tests inspected "
-            "for cracks, is well below that of the bulk [@hughes2019].",
+            "for cracks, is well below that of the bulk [@hughes2019]; the internal report "
+            "behind that advice gives 0.75 % at 550 °C as a bounding value [@chevalier2018].",
             "The radial and hoop stresses in a carburised uniaxial specimen are small and "
             "die away [@cakstins2020].",
             "A model that couples carburisation to multiaxial creep damage and predicts "

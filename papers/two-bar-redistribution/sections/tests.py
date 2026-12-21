@@ -26,6 +26,8 @@ def section(paper: Context) -> list:
     thick = [row for row in study["rows"] if row["layer_share"] > 0.05]
     (thin,) = (row for row in study["rows"] if row["layer_share"] <= 0.05)
     implied = [row["strength_ratio_needed"] for row in thick]
+    # the same reading with the 14 % share of [@chevalier2018]: rho - 1 goes as 1 / share
+    deeper = [1 + (ratio - 1) * thick[0]["layer_share"] / 0.14 for ratio in implied]
     reductions = [row["measured_reduction"] for row in thick]
     earlier = study["earlier_value"]["strength_ratio"]
     cases = results["cases"]["rows"]
@@ -146,16 +148,25 @@ def section(paper: Context) -> list:
             "proportional to the share taken as layer: "
             "$rho - 1 = (R^(1\\/n) - 1) \\/ phi_2$. The depth used is the published one, at "
             "120 % of the bulk hardness; for plant components a depth of 0.25 to 1 mm is "
-            "quoted at 10 % above the bulk hardness [@hughes2019]. The bounds of "
+            "quoted at 10 % above the bulk hardness [@hughes2019], and an internal analysis "
+            "of 7 mm pre-carburised specimens takes 250 µm on that measure, about 14 % of "
+            f"the section [@chevalier2018]. With that share the same rates imply $rho$ "
+            f"between {sig(min(deeper), 3)} and {sig(max(deeper), 3)}. The bounds of "
             "@sec:results do not depend on this choice; the implied ratio does.",
             "*Ageing.* The reference rates are from specimens as received, not from "
             "specimens given the same thermal history without the gas. The authors of the "
             "tests cite a study that found no change in creep properties from that "
-            "history alone [@eatonmckay2022]; no such control is among the tests read here, "
-            "so a part played by ageing cannot be excluded.",
+            "history alone [@eatonmckay2022], and an internal report finds no significant "
+            "effect of that ageing on the bulk creep properties, in two tests "
+            "[@chevalier2018]. No such control is among the published tests read here.",
             "*The minimum creep rate.* It is the steady state of an intact layer only. The "
             "layer may crack before the minimum is reached, and a cracked layer does not "
-            "carry its share.",
+            "carry its share. An internal report sets aside the minimum rates of its "
+            "carburised solid bars for this reason: they were reached well beyond 1 % creep "
+            "strain, by when the layer is expected to be extensively cracked. It relies on "
+            "one hollow specimen instead, which gives the lower strength ratio of "
+            f"{sig(earlier, 3)} [@chevalier2018]. The reading from solid bars made here is "
+            "open to the same objection.",
             "*Hardness.* The layer's peak hardness "
             f"({sig(thick[0]['hardness_ratio'], 2)} times the bulk) and proof stress "
             f"({sig(study['proof_stress_ratio'], 2)} times) are of the size of the implied "

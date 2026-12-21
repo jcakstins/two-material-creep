@@ -20,7 +20,9 @@ def section(paper: Context) -> list:
             "**Untested.** No creep test on a pressurised tube of carburised Type 316H was "
             "found in the public literature. The tubular specimens that [@hughes2019] "
             "mention are test bars bored along their axis; that paper does not describe them "
-            "as pressurised.",
+            "as pressurised. An internal report of 2018 records that there were no "
+            "multiaxial data on carburised material and lists tests on carburised notched "
+            "bars or pressurised tubes as work that could be considered [@chevalier2018].",
             "**Low triaxiality and compression.** Cavitation needs a tensile stress "
             "[@hales1994], and there are few data between a triaxiality of zero and one "
             "third [@wen2016]. The observations and the prediction use the factor at the "

@@ -59,14 +59,20 @@ def section(paper: Context) -> list:
             "*The uniaxial strain.* It is read from mean crack depths, and Part III does not "
             "offer it as a firm number. On the deepest crack of each section the carburised "
             f"depth was already passed in tests interrupted at {span(f.deepest_strain)} % "
-            "creep strain, and the prediction falls in proportion.",
+            "creep strain, and the prediction falls in proportion. The bounding creep "
+            "ductility advised for the layer at 550 °C is 0.75 % [@chevalier2018].",
             "*The factor in the layer.* A factor fitted to uncarburised steel is taken to "
             "hold in carburised material, and the cracking strain of a bar, which includes "
             "whatever a growing crack does to the stress ahead of it, to transfer to a tube.",
             "*Which factor.* [@wen2016] attribute $p = 0.15$, $q = 1.25$ to Type 316 and "
             "$p = 2.38$, $q = 1.04$ to Type 304; [@meng2019] give the second pair as the one "
-            "used for Type 316. The original [@spindler2004] was not read, so the attribution "
-            "is unresolved and both pairs are in the range. The form of [@kim2012] was "
+            "used for Type 316. The original [@spindler2004] was not read. An internal "
+            "report advises the second pair with the ductility of a carburised layer, as "
+            "the pair for failures of lower ductility and the more onerous of the two, "
+            "and says that there is no direct evidence for the choice [@chevalier2018]. "
+            "On that advice the prediction is the bottom of the range, "
+            f"{span(low.hoop_strain)} %. Both pairs are kept in the range. The form of "
+            "[@kim2012] was "
             "fitted to a fracture toughness test and is "
             f"{sig(highest.uniaxial, 3)} in uniaxial tension; relative to that it gives "
             f"{sig(normalised, 2)}, and the top of the range would be "

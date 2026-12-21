@@ -24,7 +24,9 @@ def section(paper: Context) -> list:
             f"{min(f.carburised_depths):.0f} to {max(f.carburised_depths):.0f} µm deep where "
             "the hardness is 120 % of the bulk [@eatonmckay2022]. Plant layers are quoted "
             "as 0.25 to 1 mm deep where the hardness is 10 % above the bulk "
-            "[@hughes2019]. Depth enters the claims through the share of the section that "
+            "[@hughes2019], typically 300 to 500 µm [@chevalier2014], and an internal "
+            "analysis of pre-carburised specimens takes 250 µm on that measure "
+            "[@chevalier2018]. Depth enters the claims through the share of the section that "
             "the layer takes, and the author regards the mechanism as mattering more than "
             "the depth.",
             "**Conditions of the two claims,** stated with them: creep strength "
@@ -48,6 +50,8 @@ def section(paper: Context) -> list:
         text(
             "**Sources not read.** The R5 and R6 procedures and the RCC-MR code, and the",
             "model of Biglari and Nikbin [@biglari2015]. What is said here of R5 comes from",
-            "[@ainsworth2006] and [@hughes2019], which are public.",
+            "[@ainsworth2006] and [@hughes2019], which are public, and from two internal",
+            "reports of EDF Energy from the author's doctoral work [@chevalier2014;",
+            "@chevalier2018], which are cited where they are used.",
         ),
     ]

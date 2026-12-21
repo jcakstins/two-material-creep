@@ -47,6 +47,8 @@ def section(paper: Context) -> list:
             "[@edelstein1980], all in the reading list of the chapter of "
             "[@boylespence1983] compared here; Penny and Marriott [@pennymarriott1971]; and "
             "a 1969 paper by Calladine on stress redistribution, for which no reference "
-            "could be verified. *Not found in the sources read* is the strongest claim made.",
+            "could be verified. *Not found in the sources read* is the strongest claim made. "
+            "Two internal reports of EDF Energy from the author's doctoral work were read "
+            "[@chevalier2014; @chevalier2018] and are cited where they are used.",
         ),
     ]

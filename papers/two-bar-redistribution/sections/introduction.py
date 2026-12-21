@@ -74,7 +74,10 @@ def section(paper: Context) -> list:
             "*Layer properties.* Reading the creep rate of the layer from the secondary "
             "creep rate of carburised specimens, with the layer taken as uniform, is the "
             "published practice, and the uniform layer is described there as a "
-            "simplification [@hughes2019].",
+            "simplification [@hughes2019]. An internal report takes that rate from a single "
+            "hollow specimen, about 22 times slower than the bulk at one stress, and "
+            "stresses how uncertain it is [@chevalier2018]; that is the value quoted in the "
+            "author's thesis [@cakstins2020].",
         ),
         text(
             "*New* in this paper means not found in the sources read for it. R5 and R6",

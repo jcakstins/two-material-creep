@@ -40,7 +40,7 @@ PAPERS = (
         "Creep damage through a carburised layer",
         "layer-damage",
         "part-3-layer-damage.pdf",
-        10,
+        11,
     ),
     (
         "IV",
@@ -60,10 +60,9 @@ EARLIER_STATEMENTS = 66
 # its study under this key; the highest is the form of Kim et al., evaluated as in its facts.py.
 LOWEST_FACTOR = "ductility depends on rate"
 STATUS = (
-    f"A note on the series *{sources.SERIES}*. A hobby project, not peer reviewed. The "
-    "calculations, the proofs and this text were produced with Claude, an AI model made by "
-    "Anthropic, under my direction, from public sources: R5 and R6 themselves were not "
-    "available."
+    f"A note on the series *{sources.SERIES}*. A hobby project, not peer reviewed, produced "
+    "with Claude, an AI model made by Anthropic, under my direction, from public sources and "
+    "two internal EDF Energy reports from my PhD. R5 and R6 were not available."
 )
 
 
@@ -133,7 +132,8 @@ def _body(loaded: sources.Sources) -> list:
             "proves in the Lean proof assistant where it holds, and tests the result against",
             "an independent solver and published tests",
             f"([the method in two pages]({url}/blob/main/papers/method/method.pdf)). A",
-            "review of about thirty sources then showed that much of what the first drafts",
+            "review of about thirty sources, two of them internal EDF Energy reports",
+            "[@chevalier2014; @chevalier2018], then showed that much of what the first drafts",
             "presented is already in the literature. The papers now cite that material and",
             "do not re-derive it. What is left is below. *New* means not found in the sources",
             "I could read, so any of it may already be known.",
@@ -180,16 +180,17 @@ def _body(loaded: sources.Sources) -> list:
             f"creep strain of about {_span(in_a_tube)} %** (Part IV; a prediction, "
             "untested). At a free surface the stress ratios are fixed whatever the grading "
             "of the wall, so the range is that of the published multiaxial ductility "
-            "factors. It rests on the uniaxial cracking strain of the layer read from mean "
-            "crack depths [@eatonmckay2022], which is not conservative.",
+            "factors; the factor advised for carburised material [@chevalier2018] gives "
+            "the bottom of it. It rests on the uniaxial cracking strain of the layer read "
+            "from mean crack depths [@eatonmckay2022], which is not conservative.",
         ),
         text(
             "**What turned out to be known,** and is now cited in a line: the steady state",
             "of two materials and of a graded cylinder [@hyde1996; @boylespence1983]; the",
             "relaxation equation with primary load and a follow-up factor [@hughes2019];",
             "energy bounds on redistribution [@boylespence1983]; cracking that follows creep",
-            "strain and not rate [@hales1994]. A ductility profile that an earlier draft",
-            "read from crack depths is withdrawn.",
+            "strain and not rate [@hales1994; @chevalier2018]. A ductility profile that an",
+            "earlier draft read from crack depths is withdrawn.",
         ),
         text(
             "**Limits.** Every result is for a constant load, while the concern with",

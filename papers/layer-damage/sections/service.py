@@ -32,8 +32,10 @@ def section(paper: Context) -> list:
             "less creep strain than the section, by at most the elastic strain of the stress",
             "that the layer gains. A specimen that is carburised first and loaded afterwards",
             "can end with more. Test specimens are of the second kind and plant is of the",
-            "first [@hughes2019], and no statement of the sign or the size of the difference was",
-            "found in the sources read.",
+            "first [@hughes2019]. An internal report of 2014 expects that an extra",
+            "increment of creep strain in the layer, of either sign, may have to be allowed",
+            "for in each cycle [@chevalier2014]. No statement of the sign or the size of the",
+            "difference between the two kinds was found in the sources read.",
         ),
         tb.equation(
             "0 <= epsilon (t) - epsilon (0) - c_L (t) = (sigma_L (t) - P) / E <= "

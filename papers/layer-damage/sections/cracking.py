@@ -37,9 +37,12 @@ def section(paper: Context) -> list:
         ),
         bullets(
             "It was read from mean crack depths. An assessment is concerned with the "
-            "deepest crack, and the deepest crack was already through the carburised depth "
-            f"by {span(f.deepest_through)} % creep strain in every treatment. The profile is "
-            "therefore not conservative.",
+            "deepest crack: the internal analysis behind the assessment advice works from "
+            "the maximum crack depth, finds cracks of about 200 µm by 0.75 % creep strain, "
+            "and advises 0.75 % as a bounding creep ductility of the layer "
+            "[@chevalier2018]. In the published tests the deepest crack was already "
+            f"through the carburised depth by {span(f.deepest_through)} % creep strain in "
+            "every treatment. The profile is therefore not conservative.",
             f"The mean depths, {min(f.crack_depths):.0f} to {max(f.crack_depths):.0f} µm, are "
             "about one grain or less "
             "(the casts have mean grain sizes of 142 and 81 µm [@eatonmckay2022]) and are "
