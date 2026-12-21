@@ -5,13 +5,17 @@ from __future__ import annotations
 
 import tables
 from context import Context
-from wording import count, text
+from wording import count, sig, text
 
 
 def section(paper: Context) -> list:
     sources = paper.sources
     statements = sources.statements
     assert all(statement.proved for statement in statements.values())
+    before = paper.results["before_the_steady_state"]
+    errors = [
+        case["steady_stress_error"] for row in before["rows"] for case in row["cases"].values()
+    ]
     return [
         "## AI Usage & Computational Verification Statement {#sec:ai}",
         text(
@@ -19,7 +23,8 @@ def section(paper: Context) -> list:
             "Anthropic, under the direction of the author. The same AI model wrote the Lean",
             "statements and proofs, the proofs in ordinary mathematics, the computer algebra",
             "and the Python code, ran the numerical study, read the literature, extracted the",
-            "published test data and wrote the text. The author chose the subject and the",
+            "published test data and wrote the text. The sources it could not read are named",
+            "where they are cited. The author chose the subject and the",
             "method, set the scope and the constraints, and directed the work. No AI system",
             "is an author of this paper.",
         ),
@@ -31,21 +36,25 @@ def section(paper: Context) -> list:
             "deterministic and does not involve the AI model. It establishes that each Lean",
             "statement follows from the Lean definitions. It does not establish that the model",
             "of @sec:model describes a carburised tube, which is a modelling judgement, and the",
-            "proofs printed in @sec:results and Appendix A are accounts for the reader.",
+            "proofs printed in @sec:results are accounts for the reader.",
             "Appendix B names what is not in Lean. The computer-algebra derivation has",
             f"{sources.checks} steps,",
             "each an exact identity in symbols, and all hold.",
         ),
         text(
             "**Numerical results and data.** No general-purpose finite-element program is",
-            "used; the solver of @sec:transient was written for this part and is checked",
-            "against Lamé's solution and the closed-form steady state. No number in the text,",
-            "the tables or the figure is typed by hand, except the published test data and",
-            "ductility constants, which are entered once in the code with their sources. The",
-            "layer depths and hardness values were read from the authors' accepted manuscript",
-            "of [@eatonmckay2022] by the AI model and have not been checked against the",
-            "journal version by a person. The tube sizes are illustrative. On every",
-            f"build the {sources.tests} unit tests of the numerical package are run. The Lean",
+            "used. The solver for the time before the steady state was written for this",
+            f"part (@tbl:versions), with Poisson's ratio {sig(before['poisson'], 1)}",
+            "(assumed). It reproduces Lamé's solution at the start and the steady state of",
+            f"@eq:steady at the end, to within {sig(100 * max(errors), 1)} % in stress. No",
+            "number in the text or the tables",
+            "is typed by hand, except the published test data and the constants of the",
+            "ductility factors, which are entered once in the code with their sources, and",
+            "the two exponents quoted from [@quintero2016]. The layer depths and hardness",
+            "values were read from the authors' accepted manuscript of [@eatonmckay2022] by",
+            "the AI model and have not been checked against the journal version by a person.",
+            "The tube sizes are illustrative. On every build the",
+            f"{sources.tests} unit tests of the numerical package are run. The Lean",
             "development [@demoura2021; @mathlib2020] and the solver",
             "[@virtanen2020; @petzold1983] are those of Part II.",
         ),

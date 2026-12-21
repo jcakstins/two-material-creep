@@ -4,15 +4,15 @@ from __future__ import annotations
 
 import sources
 from context import Context
-from facts import RATE_FREE, facts, span
-from wording import count, sig, text
+from facts import facts, span
+from wording import count, text
 
 TITLE = "Creep damage in a carburised cylinder"
 SUBTITLE = (
-    "Machine-checked statements for a pressurised wall whose creep strength varies with "
-    "depth, with the multiaxial ductility at the surface in closed form"
+    "A short note: two observations on the stress state of a pressurised wall with a "
+    "hardened surface layer, and a strain at cracking that a tube test could refute"
 )
-DATE = "19 December 2026"
+DATE = "21 December 2026"
 
 AUTHORS = "**Janis Cakstins**"
 STATUS = (
@@ -30,41 +30,19 @@ def section(paper: Context) -> list:
     return [
         "---",
         text(
-            "**Abstract.** A carburised layer on the outer surface of a pressurised tube does",
-            "not change the multiaxial ductility of that surface. The triaxiality at a surface",
-            "with no pressure on it is $1\\/sqrt(3)$ with or without a layer, and Spindler's",
-            "multiaxial ductility factor there is one number,",
-            f"{sig(f.surface_factor[RATE_FREE], 2)} for the constants of a ductility that does",
-            "not depend on rate; with the pressure inside, nowhere in the wall is the factor",
-            "lower. A layer that hardens towards the surface lowers the triaxiality within",
-            "itself and never raises it. The effect of a layer on its own damage is therefore",
-            "through its stress, its creep rate and its uniaxial ductility. A uniform layer",
-            "with the mean strength gives the creep rate and the stress outside the layer",
-            "exactly and understates the von Mises stress at the surface by a factor of",
-            f"{span(f.over('surface_over_uniform'), 3)} for published layers, if creep",
-            "strength follows hardness.",
-            f"{count(len(statements)).capitalize()} statements are proved in the Lean 4 proof",
-            "assistant for a long cylinder with closed ends whose creep strength varies with",
-            "radius in any way. For the published layers on a tube with a",
-            f"{sig(f.wall, 1)} mm wall the layer is",
-            f"{span([100 * s for s in f.over('layer_share')])}",
-            "% of the wall, lowers the creep rate by a factor of",
-            f"{span(f.over('rate_reduction'))}, and carries",
-            f"{span(f.over('surface_stress_over_plain'))} times the von Mises stress of a",
-            "surface without it, on the same assumption. Before the steady state,",
-            "by a solver written for this part, the creep strain of the layer lags what the",
-            f"diameter records by {span(f.lags())} % strain at a reference stress of",
-            f"{f.reference_stress:.0f} MPa, whether the layer is there at loading or forms",
-            "under load, and the triaxiality at the surface stays at or below its steady",
-            "value. If Spindler's factor holds in the layer, the cracking that reached the",
-            f"carburised depth at {span(f.uniaxial_strain, 3)} % creep strain in the uniaxial",
-            "tests of Part III would reach it in a tube at a hoop creep strain of",
-            f"{span(f.hoop_strain[RATE_FREE])} %: a prediction, which no test was available to",
-            "check. The setting is known and is stated without proof in the body: in the",
-            "steady state the creep strain rate at any depth is that of the outer surface",
-            "times the square of the ratio of the radii, and the wall is a set of bars in",
-            "parallel in a reduced stress, which carries the results of Parts II and III over.",
-            "The steady-state formula is not claimed as new.",
+            "**Abstract.** A pressurised tube with a carburised surface layer is treated as a",
+            "wall whose creep strength varies with radius, in steady creep. Nearly all of its",
+            "mechanics is in the literature and is cited, not derived. Two observations were",
+            "not found in the sources read. At a free surface the stress ratios",
+            "are fixed by the flow rule and the boundary condition, so no grading of the wall",
+            "changes a multiaxial ductility factor there, and a layer that hardens towards",
+            "the surface does not raise the triaxiality within itself (proved in Lean). The",
+            "layer therefore changes its own damage rate only through the creep rate of the",
+            "wall and its uniaxial ductility. One prediction could be refuted by a test: such",
+            "a tube cracks through its layer at a hoop creep strain of about",
+            f"{span(f.hoop_strains())} %, the range over {count(len(f.factors))} published",
+            "ductility factors. No tube test was found, and R5 was not available, so any of",
+            "this may already be known.",
         ),
         text(
             "**Keywords:** creep damage; multiaxial ductility; carburisation; Type 316H;",

@@ -1,11 +1,11 @@
-"""The paper's numbered results: lemmas, propositions, theorems and corollaries.
+"""The paper's numbered results.
 
-They are declared once, in the order they appear: first the supporting results, which are
-known or follow in a few lines and are stated in the setting with their proofs in Appendix A,
-then the findings, which are proved in the body. From that one list come the numbers
-("Theorem 4"), the statement blocks, and the list in Appendix B that ties each result to the
-Lean statements behind it. The build stops if a Lean statement is cited that does not exist
-or is not proved, or if a statement of the Lean development is cited nowhere.
+They are declared once, in the order they appear: first the results that are known, which the
+setting states in a line or two with their sources, then the three that carry the paper's two
+observations. From that one list come the numbers ("Proposition 5"), the statement blocks,
+and the list in Appendix B that ties each result to the Lean statements behind it. The build
+stops if a Lean statement is cited that does not exist or is not proved, or if a statement of
+the Lean development is cited nowhere.
 """
 
 from __future__ import annotations
@@ -18,78 +18,84 @@ from sources import Statement
 @dataclass(frozen=True)
 class Result:
     key: str
-    kind: str  # "Lemma", "Proposition", "Theorem" or "Corollary"
+    kind: str  # "Proposition" or "Corollary"
     title: str
     lean: tuple[str, ...]  # IDs of the Lean statements it rests on; empty if derived by hand
     by_hand: str = ""  # what, if anything, is derived in the paper and not in Lean
-    standing: str = "new"  # "setting": known or a few lines, proved in Appendix A; or "new"
+    standing: str = "new"  # "setting": known, stated with its sources; or "new"
 
     def __post_init__(self) -> None:
         if self.standing not in ("setting", "new"):
             raise ValueError(f"{self.key}: standing is 'setting' or 'new'")
 
 
-# In order of appearance. Section 2 states the supporting results and Appendix A proves them;
-# Section 3 states and proves the findings.
+# In order of appearance. Section 2 states the known results; Section 3 states and proves the
+# observations.
 DECLARED = (
     Result(
         "closed-ends",
         "Proposition",
-        "No axial creep is closed ends",
+        "Closed ends",
         ("C1",),
         standing="setting",
     ),
     Result(
         "surface-strain",
-        "Theorem",
-        "The diameter records the strain at every depth",
+        "Proposition",
+        "The strain rate at every depth",
         ("C2",),
-        "Lean proves @eq:kinematic for a displacement. Its use for rates in the steady "
-        "state, and the factor $2 \\/ sqrt(3)$ between the equivalent and the hoop creep "
-        "rate in @eq:record, are checked by computer algebra.",
+        "Lean proves $abs(b u(b) - r u(r)) <= M (b^2 - r^2) \\/ 2$ for a displacement $u$ "
+        "whose radial and hoop strains sum to within $M$ of zero. Its use for rates in the "
+        "steady state, where $M = 0$, and the factor $2 \\/ sqrt(3)$ in @eq:record are "
+        "checked by computer algebra.",
         standing="setting",
     ),
     Result(
         "steady",
-        "Theorem",
+        "Proposition",
         "The steady state of a graded wall",
         ("C5", "C6"),
         "Lean takes the form $c kappa (r) r^(-2 \\/ n)$ of the stress as a hypothesis and "
-        "proves @eq:steady and the share of a ring from it. That this stress gives the "
-        "creep rate $c^n \\/ r^2$ of @eq:rings is checked by computer algebra.",
+        "proves @eq:steady and the share $w_j$ of a ring from it. That this stress gives the "
+        "creep rate $c^n \\/ r^2$ is checked by computer algebra.",
         standing="setting",
-    ),
-    Result(
-        "stress-state",
-        "Proposition",
-        "The stress state and the multiaxial ductility factor",
-        ("C3", "C4"),
-    ),
-    Result(
-        "layer-triaxiality",
-        "Proposition",
-        "A graded layer does not raise the triaxiality",
-        ("C7",),
-        "Lean proves the inequality in the form $sigma_r (r) <= -n c kappa (r) "
-        "(r^(-2 \\/ n) - b^(-2 \\/ n)) \\/ sqrt(3)$. The division by the stress, and the "
-        "case of equality, are checked by computer algebra.",
     ),
     Result(
         "uniform",
         "Corollary",
         "The equivalent uniform layer in a tube",
         (),
-        "The sum over rings in @eq:rings is the integral of {steady} cut at the ring edges, "
-        "done by hand. With the shares $w_j$ the statements G1 and G2 of Part II and D5 of "
-        "Part III apply as they stand: they are proved in Lean for any positive shares.",
+        "The sum over rings is the integral of {steady} cut at the ring edges, done by hand. "
+        "With the shares $w_j$ the statements G1 and G2 of Part II [@cakstins2026b] and D5 "
+        "of Part III [@cakstins2026c] apply as they stand: they are proved in Lean for any "
+        "positive shares.",
+        standing="setting",
+    ),
+    Result(
+        "stress-state",
+        "Proposition",
+        "The stress state at a free surface",
+        ("C3", "C4"),
+        "Lean proves @eq:state, and @eq:factor for Spindler's form. That any other factor of "
+        "the two stress ratios is likewise one number at a free surface follows from "
+        "@eq:state without further proof.",
+    ),
+    Result(
+        "layer-triaxiality",
+        "Proposition",
+        "A layer does not raise the triaxiality within itself",
+        ("C7",),
+        "Lean proves the inequality in the form $sigma_r (r) <= -n c kappa (r) "
+        "(r^(-2 \\/ n) - b^(-2 \\/ n)) \\/ sqrt(3)$. The division by the stress, and the "
+        "case of equality, are checked by computer algebra.",
     ),
     Result(
         "surface-damage",
         "Corollary",
         "Damage at the surface",
         (),
-        "A division of the rates of {steady} by the ductility of {stress_state}, checked by "
-        "computer algebra and not in Lean.",
+        "A division of the creep rate of {steady} by the ductility of {stress_state}, "
+        "checked by computer algebra and not in Lean.",
     ),
 )
 
@@ -148,6 +154,13 @@ class Numbered:
         body[0] = f"{head} {body[0]}"
         body[-1] = f"{body[-1]} {tail}"
         return "\n>\n".join("> " + paragraph for paragraph in body)
+
+    def line(self, key: str, sentence: str) -> str:
+        """A known result as one paragraph: its number and title, the statement with its
+        sources, and the Lean statements that check it here."""
+        _, result = self._results[key]
+        tail = f"*[Lean: {self.lean(key)}]*" if result.lean else "*[See Appendix B]*"
+        return f"**{self.name(key)} ({result.title}).** {' '.join(sentence.split())} {tail}"
 
     def by_hand(self, key: str) -> str:
         """What the paper derives for a result without Lean, with the results it names."""

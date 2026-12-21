@@ -21,17 +21,14 @@ def section(paper: Context) -> list:
     return [
         "## Appendix B. The Lean statements behind each result {#app:lean}",
         text(
-            "The theorems of this part are in the file `lean/TwoMaterialCreep/Cylinder.lean`",
-            "of the repository. The equivalent uniform layer is in `Graded.lean` of Part II",
-            "[@cakstins2026b] and the damage rate against it in `Damage.lean` of Part III",
-            "[@cakstins2026c]; the definitions of creep law and damage are those of Part I",
+            "The theorems of this part are in `lean/TwoMaterialCreep/Cylinder.lean` of the",
+            "repository; the definitions of creep law and damage are those of Part I",
             "[@cakstins2026]. The Lean statements take the steady-state form of the stress and",
             "the equilibrium equation as hypotheses and do not derive them from a",
-            "three-dimensional continuum.",
-            "The exact Lean text of every statement, with its hypotheses, is in",
-            "`docs/statements.md`, which is generated from the Lean sources together with",
-            "Lean's own report of the axioms each theorem depends on. The hypotheses in the",
-            "Lean file are the authoritative ones.",
+            "three-dimensional continuum. The exact Lean text of every statement is in",
+            "`docs/statements.md`, generated from the Lean sources with Lean's own report of",
+            "the axioms each theorem depends on. The hypotheses in the Lean file are the",
+            "authoritative ones.",
         ),
         bullets(*(_entry(n, result.key) for result in n)),
     ]
