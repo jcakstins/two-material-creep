@@ -9,6 +9,7 @@ from wording import count, text
 
 
 def section(paper: Context) -> list:
+    n = paper.numbered
     sources = paper.sources
     statements = sources.statements
     assert all(statement.proved for statement in statements.values())
@@ -31,19 +32,22 @@ def section(paper: Context) -> list:
             "deterministic and does not involve the AI model. It establishes that each Lean",
             "statement follows from the Lean definitions. It does not establish that bars in",
             "parallel describe a carburised section, which is a modelling judgement, and the",
-            "proofs printed in Appendix A are accounts for the reader. Appendix B names",
+            "short proofs printed in the text are accounts for the reader. Appendix B names",
             f"what is not in Lean. The computer-algebra derivation has {sources.checks} steps,",
             "each an exact identity in symbols, and all hold.",
         ),
         text(
             "**Numerical results and data.** No finite-element package is used; the round bar",
-            "of @sec:sideways is solved as rings of constant strain by a solver written for",
-            "this work and tested against the two propositions of @sec:bar. No number in",
-            "the text, the tables or the figure is typed by hand, except the published test",
-            "data and ductility constants, which are entered once in the code with their",
-            "sources. The published crack depths, strains and durations were read from the",
-            "tables of the authors' accepted manuscript of [@eatonmckay2022] by the AI model",
-            "and have not been checked against the journal version by a person. On every",
+            "of @sec:setting is solved as rings of constant strain by a solver written for",
+            f"this work and tested against {n.name('bar-steady')} and {n.name('thin-layer')}.",
+            "No result of this work is typed into the text or the tables by hand. The",
+            "published test data and ductility constants are entered once in the",
+            "code with their sources, and a few values quoted from cited papers are written",
+            "in the text beside their citation. The published crack depths, strains and",
+            "durations were read from the tables of the authors' accepted manuscript of",
+            "[@eatonmckay2022] by the AI model and have not been checked against the journal",
+            "version by a person. The review of the literature that led to this revision was",
+            "also made by the AI model, from the text of the sources cited. On every",
             f"build the {sources.tests} unit tests of the numerical package are run. The Lean",
             "development [@demoura2021; @mathlib2020] and the solver",
             "[@virtanen2020; @petzold1983] are those of Part II.",

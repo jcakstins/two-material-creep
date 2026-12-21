@@ -21,11 +21,13 @@ class Result:
     title: str
     lean: tuple[str, ...]  # IDs of the Lean statements it rests on; empty if derived by hand
     by_hand: str = ""  # what, if anything, is derived in the paper and not in Lean
-    standing: str = "setting"  # "setting": known or a few lines, proved in Appendix A; "new"
+    standing: str = "setting"  # "setting": known, or a statement of the model; or "new"
 
 
-# In order of appearance. The supporting results are stated in Section 2 and proved in
-# Appendix A; the one result of this part's own is stated and proved where it is used.
+# In order of appearance. The first five are statements of the setting, given in Section 2 in
+# a line or two each. The last two, marked "new", carry the two claims of the paper (not found
+# in the sources read): each is a few lines of algebra, and what is claimed is the consequence
+# drawn from it, not the algebra.
 DECLARED = (
     Result("slice-strain", "Proposition", "The creep strain of a slice", ("D1",)),
     Result(
@@ -35,12 +37,6 @@ DECLARED = (
         ("D2",),
     ),
     Result("order", "Proposition", "Slices crack in the order of their ductilities", ("D3",)),
-    Result(
-        "stress-modified",
-        "Proposition",
-        "Stress-modified ductility in the steady state",
-        ("D4", "D5"),
-    ),
     Result(
         "bar-steady",
         "Proposition",
@@ -68,7 +64,18 @@ DECLARED = (
         "for a layer that hardens gradually.",
         "new",
     ),
+    Result(
+        "stress-modified",
+        "Proposition",
+        "Stress and damage rate in a graded layer against a uniform one",
+        ("D4", "D5"),
+        "Lean states the damage rates. The steady-state stresses and the uniform layer with "
+        "the same creep rate are those of Part II. The sizes for the published layers are "
+        "computed, not proved.",
+        "new",
+    ),
 )
+assert all(result.standing in ("setting", "new") for result in DECLARED)
 
 
 class Numbered:
@@ -121,6 +128,13 @@ class Numbered:
         body[0] = f"{head} {body[0]}"
         body[-1] = f"{body[-1]} {tail}"
         return "\n>\n".join("> " + paragraph for paragraph in body)
+
+    def line(self, key: str, *lines: str) -> str:
+        """A statement of the setting in running text: number, title, the statement in a line
+        or two, and the Lean statements that it rests on."""
+        _, result = self._results[key]
+        body = " ".join(" ".join(line.split()) for line in lines)
+        return f"**{self.name(key)}** ({result.title}; Lean {self.lean(key)}). {body}"
 
     def by_hand(self, key: str) -> str:
         """What the paper derives for a result without Lean, with the results it names."""

@@ -1,84 +1,80 @@
-"""Section 1: the question and what is found."""
+"""Section 1: the question, the two claims, and what is already known."""
 
 from __future__ import annotations
 
 from context import Context
 from facts import facts, span
-from wording import bullets, steps, text
+from wording import bullets, sig, steps, text
 
 
 def section(paper: Context) -> list:
     n = paper.numbered
-    results = paper.results
     f = facts(paper)
-    earlier = results["earlier_values"]
     return [
         "## Introduction {#sec:introduction}",
         text(
             "Type 316H steel carburises in the carbon dioxide coolant of the advanced",
             "gas-cooled reactors. The carburised layer is harder than the bulk, creeps more",
-            "slowly, and is less ductile, and creep and creep-fatigue cracks start in it. The",
-            "R5 procedure [@ainsworth2006] counts creep damage by ductility exhaustion: creep",
-            "strain over creep ductility. For a carburised component the quantity that matters",
-            "is therefore the damage at the surface, which needs the creep strain there and",
-            "the ductility there.",
+            "slowly and is less ductile, and cracks start in it [@hughes2019]. The R5",
+            "procedure counts creep damage by ductility exhaustion [@ainsworth2006], so an",
+            "assessment needs the creep strain and the ductility at the surface. Both are",
+            "taken from tests on specimens that were carburised without load and loaded",
+            "afterwards, and in the simplest treatment are assigned to a uniform layer.",
+            "Hughes, Chevalier and Dean name both steps as open: uniform properties over the",
+            "carburised depth are \u201cknown to be a simplification\u201d, and there is",
+            "\u201cconsiderable uncertainty\u201d in carrying properties from pre-conditioned",
+            "laboratory specimens to components in service [@hughes2019]. This part puts a",
+            "size on each, in the simplest model that has a layer: a test bar cut into slices",
+            "that share one strain, under constant load.",
         ),
         text(
-            "An earlier estimate [@cakstins2020] took the steady state of a uniform layer on",
-            "the bulk, with a creep ductility of the layer about",
-            f"{earlier['ductility_reduction']:g} times below that of the bulk",
-            f"({100 * earlier['layer_ductility']:g} % against",
-            f"{100 * earlier['layer_ductility'] * earlier['ductility_reduction']:.1f} %), and",
-            "noted that the analytical solutions left out the redistribution of stress before",
-            "the steady state. Part II of this series [@cakstins2026b] treated that",
-            "redistribution, and showed which uniform layer reproduces the creep rate of a",
-            "graded one. This part turns to damage, and asks three questions.",
+            "**What is claimed.** Two results that were not found in the sources read.",
         ),
         steps(
-            "What does the mechanics fix about the damage in each slice of the section, "
-            "before any ductility is chosen?",
-            "What do the published tests that were interrupted and sectioned say about the "
-            "ductility through the layer?",
-            "The test specimens were carburised first and loaded afterwards. In plant the "
-            "layer forms while the component is under load. Does that change the damage?",
+            "*A layer that forms under load* lags the section in creep strain, never leads "
+            "it, and by at most the elastic strain of the stress it gains "
+            f"({n.name('service')}, @sec:service). At "
+            "one creep strain of the section, the layer of a specimen carburised before "
+            f"loading can therefore carry up to about {sig(f.specimen_over_plant, 1)} % "
+            "more creep strain than a layer formed under the same load. *Evidence:* a few "
+            "lines of algebra by hand; the condition on the stress is proved in Lean for a "
+            "layer hardened at once and observed in a solver for gradual hardening.",
+            "*A uniform layer with the mean creep strength* gives the right steady creep "
+            "rate but understates the stress at the surface by a factor of "
+            f"{span(f.surface_stress_factors)} and, for a published ductility that falls "
+            f"with stress, the damage rate there by {span(f.surface_factors)} "
+            f"({n.name('stress-modified')}, @sec:uniform), if creep strength is "
+            "proportional to hardness. That is an assumption without direct support. "
+            "*Evidence:* the ratio is proved in Lean; the sizes are computed from assumed "
+            "profile shapes. That the uniform layer is a simplification is known; the "
+            "claim is the size.",
         ),
         text(
-            "**What is new here.** Novelty is claimed only in the sense that these were not",
-            "found in the literature searched; R5 itself, R6 and internal reports were not",
-            "available, and the work rests on public papers only.",
+            "**What is already known**, and is used here without being claimed:",
         ),
         bullets(
-            f"*From published tests.* In {f.tests} sectioned tests the depth of cracking "
-            "follows the creep strain and is insensitive to the creep rate (@sec:cracking).",
-            "*From published tests.* The cracking gives an effective ductility that rises "
-            "through the layer, from near zero at the surface to "
-            f"{span([row['strain_at_carburised_depth'] for row in f.full], 3)} % at the "
-            "carburised depth. A single ductility for the layer, as in the earlier estimate, "
-            "does not describe it (@sec:cracking, @sec:ductility).",
-            "*Model with a published ductility law.* The uniform layer that is exact for the "
-            "creep rate understates the damage rate at the surface by a factor of "
-            f"{span(f.surface_factors)} (@sec:ductility).",
-            "*Proved for a uniform layer hardened at once, solver otherwise.* A layer that "
-            "hardens under load lags the section in creep strain, by at most an elastic "
-            f"strain ({n.name('service')}, @sec:service). The difference between a "
-            "pre-carburised specimen and plant is therefore bounded, and small.",
+            "Slices that strain together share one creep strain to within an elastic "
+            "strain [@cakstins2026b], and in the steady state a stronger layer carries more "
+            "stress while it creeps at the rate of the section [@hyde1996], so its strength "
+            "does not protect it.",
+            "Creep cavitation is controlled by strain: constrained cavity growth gives a "
+            "constant strain to failure [@hales1994], and the number of cavities in "
+            "austenitic steels is about proportional to the creep strain (Needham and "
+            "co-workers, as quoted in [@hesandstrom2016]). The authors of the sectioned "
+            "tests used here reported crack depth growing with creep strain "
+            "[@eatonmckay2022]. That the depth follows strain and hardly rate "
+            "(@sec:cracking) is consistent with this and is not a finding.",
+            "The effective creep ductility of the layer, from interrupted tests inspected "
+            "for cracks, is well below that of the bulk [@hughes2019].",
+            "The radial and hoop stresses in a carburised uniaxial specimen are small and "
+            "die away [@cakstins2020].",
+            "A model that couples carburisation to multiaxial creep damage and predicts "
+            "multiple cracking exists [@biglari2015]. It is the closest prior work known to "
+            "the author and was not read.",
         ),
         text(
-            "**What is known and used here.** The slices of a section that strain together",
-            "share one creep strain to within an elastic strain, which Part II made exact as",
-            "the redistribution allowance. That a stronger layer carries more stress and",
-            "that a ductility which falls with stress is then lower in it are immediate.",
-            "That plastic or creep strain in the core puts a layer into hoop compression is",
-            "well known, as is that the effect on a uniaxial specimen is small; in the",
-            "analyses of [@cakstins2020] it had gone by the end of the dwell. These are",
-            "stated in @sec:setting as six short propositions, machine-checked, with proofs",
-            "in Appendix A. They are the scene, not the findings. @sec:sideways checks the",
-            "last of them for the published layers with a solver: the damage counted at the",
-            "surface changes by a few per cent, in the safe direction.",
-        ),
-        text(
-            "Everything here is uniaxial loading. A pressurised cylinder adds a multiaxial",
-            "stress state that does not die away and with it a ductility that depends on",
-            "triaxiality; that is the subject of Part IV.",
+            "New here means not found in the sources that could be read for this work. R5",
+            "and R6 themselves and the sources listed in @sec:limits were not available, so",
+            "either result may already be known.",
         ),
     ]

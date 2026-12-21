@@ -5,14 +5,14 @@ from __future__ import annotations
 import sources
 from context import Context
 from facts import facts, span
-from wording import count, sig, text
+from wording import sig, text
 
 TITLE = "Creep damage through a carburised layer"
 SUBTITLE = (
-    "Published crack depths in pre-carburised Type 316H steel, read through a machine-checked "
+    "A layer that forms under load, and what a uniform layer misstates at the surface, in a "
     "model of a layered test bar"
 )
-DATE = "19 December 2026"
+DATE = "21 December 2026"
 
 AUTHORS = "**Janis Cakstins**"
 STATUS = (
@@ -24,53 +24,27 @@ STATUS = (
 
 
 def section(paper: Context) -> list:
-    results = paper.results
     statements = paper.sources.statements
     assert all(statement.proved for statement in statements.values())
     f = facts(paper)
-    smde = results["stress_modified_ductility"]
-    medians = [row["observed_over_predicted_median"] for row in smde["by_shape"].values()]
-    scatter = [row["scatter_factor"] for row in smde["by_shape"].values()]
-    sideways = [
-        case for row in results["sideways_stress"]["rows"] for case in row["cases"].values()
-    ]
-    surface = [d["surface"] for case in sideways for d in case["damage_over_uniaxial"].values()]
     return [
         "---",
         text(
-            "**Abstract.** The carburised layer that forms on Type 316H steel in reactor gas",
-            "is harder than the metal beneath it, stronger in creep and less ductile, and",
-            "creep cracks start in it. An assessment needs the creep damage at the surface",
-            "and not only that of the section. This paper sets the mechanics of a layered",
-            f"test bar against {f.tests} published creep tests that were interrupted and",
-            "sectioned, and reports four findings. (1) The depth of cracking follows the",
-            "creep strain and hardly the creep rate: tests interrupted at the same strain,",
-            f"whose creep rates differed by factors of {span(f.rate_ratios)}, had mean crack",
-            f"depths within a factor of {span(f.depth_ratios)} of each other. (2) Read as the",
-            "depth at which the ductility equals the creep strain, the cracking gives an",
-            "effective ductility that rises from near zero at the surface to",
-            f"{span([row['strain_at_carburised_depth'] for row in f.full], 3)} % at the",
-            "carburised depth, so no single ductility of the layer describes it. A",
-            "stress-modified ductility published for another cast, evaluated at the local",
-            "stress of the layer with nothing fitted, gives the strain at the depth of",
-            f"cracking to within a median factor of {span(medians)} and a scatter of about",
-            f"{sig(max(scatter), 1)}; its stress exponent agrees with the cracking and its rate",
-            "exponent does not. (3) With that ductility a uniform layer of the mean strength,",
-            "which is exact for the creep rate, understates the damage rate at the surface by",
-            f"a factor of {span(f.surface_factors)}, if creep strength follows hardness. (4) A",
-            "layer that hardens under load, as in plant, ends with less creep strain than the",
-            f"section, by at most an elastic strain: {span(f.lag_at_test_stress)} % at",
-            "240 MPa, where a specimen carburised before loading can have up to",
-            f"{sig(max(f.precarburised), 1)} % more. A check of the radial and hoop stresses",
-            "that a round bar has and bars in parallel leave out agrees with what is known",
-            "for uniaxial specimens, that they matter little: they vanish in the steady",
-            "state for any grading, and before it they lower the damage counted at the",
-            "surface, to",
-            f"{span(surface)} of the uniaxial count. The supporting statements, each a few",
-            f"lines, are proved in the Lean 4 proof assistant ({count(len(statements))} of",
-            "them, on top of Parts I and II of this series) and are kept to a short section",
-            "and an appendix. Loading is uniaxial throughout; pressurised cylinders are the",
-            "subject of Part IV. No finite-element package is used.",
+            "**Abstract.** A carburised test bar of Type 316H steel is modelled as slices",
+            "that share one strain, the layer stronger in creep than the bulk. Two results",
+            "were not found in the sources read. (1) A layer that hardens under load lags",
+            "the section in creep strain, never leads it, by at",
+            "most the elastic strain of the stress it gains; at equal section strain a",
+            "specimen carburised before loading can so carry up to about",
+            f"{sig(f.specimen_over_plant, 1)}\u00a0% more creep strain in its layer (algebra of",
+            "a few lines; its condition proved in Lean for a layer hardened at once,",
+            "observed in a solver otherwise). (2) If creep strength follows hardness, an",
+            "assumption without direct support, a uniform layer understates the surface",
+            f"stress by a factor of {span(f.surface_stress_factors)} and, for a published",
+            "ductility that falls with stress, the surface damage rate by",
+            f"{span(f.surface_factors)} (computed). A ductility profile read earlier from",
+            "published crack depths is withdrawn. R5 itself was not available; either result",
+            "may already be known.",
         ),
         text(
             "**Keywords:** creep damage; ductility exhaustion; carburisation; Type 316H;",

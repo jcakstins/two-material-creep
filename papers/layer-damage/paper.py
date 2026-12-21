@@ -4,8 +4,8 @@
 
 Nothing is computed here. sources.py says where every fact comes from; numbered.py holds the
 list of results and ties each to its Lean statements; sections/ holds the text, one module per
-section (the supporting results in setting.py, their proofs in appendix_proofs.py);
-figures.py and tables.py draw from the stored results. To change a number, change its source
+section (the model and its supporting statements in setting.py, the two claims in service.py
+and uniform.py); tables.py draws from the stored results. To change a number, change its source
 and rebuild.
 """
 
@@ -25,33 +25,33 @@ import opening
 
 from sections import (
     appendix_lean,
-    appendix_proofs,
-    assessment,
+    appendix_tests,
     cracking,
-    ductility,
     front,
     introduction,
+    limits,
     service,
     setting,
-    sideways,
     statement,
+    uniform,
 )
 
-# In reading order: the setting (the model and what is known, without proofs), then the
-# findings. The statement on AI use closes the body, just before the references.
+# In reading order: the two claims and what is known, the model, the two claims in turn, what
+# the published crack depths support, and the limits. The statement on AI use closes the
+# body, just before the references. Appendix A holds the published test data that the body
+# refers to; Appendix B the Lean statements.
 BODY = (
     front,
     opening,
     introduction,
     setting,
-    cracking,
-    ductility,
     service,
-    sideways,
-    assessment,
+    uniform,
+    cracking,
+    limits,
     statement,
 )
-APPENDICES = (appendix_proofs, appendix_lean)
+APPENDICES = (appendix_tests, appendix_lean)
 
 
 def build() -> tb.Report:

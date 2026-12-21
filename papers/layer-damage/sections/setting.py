@@ -1,24 +1,32 @@
-"""Section 2: the model and the supporting results, stated without proof. They are known, or
-follow in a few lines; their proofs are in Appendix A."""
+"""Section 2: the model, and the statements of the setting that the two claims use. They are
+known or follow in a line or two, so each is given with its reason and without a proof."""
 
 from __future__ import annotations
 
 import tabard as tb
 
 from context import Context
-from wording import text
+from facts import span
+from wording import bullets, sig, text
 
 
 def section(paper: Context) -> list:
     n = paper.numbered
+    study = paper.results["sideways_stress"]
+    cases = [case for row in study["rows"] for case in row["cases"].values()]
+    hoop = [-case["surface_hoop_lowest"] for case in cases]
+    hoop_at_end = max(abs(case["surface_hoop_at_end"]) for case in cases)
+    damage = [d["surface"] for case in cases for d in case["damage_over_uniaxial"].values()]
+    assert all(study["thin_layer_ratio"] <= case["hoop_over_axial_carried"] <= 0 for case in cases)
+    assert hoop_at_end < 0.02 * study["load"] and max(damage) <= 1.0
     return [
-        "## Setting: the model and what is known {#sec:setting}",
+        "## The model {#sec:setting}",
         text(
-            "A section is cut into slices that are joined at their ends: bars in parallel.",
-            "Slice $i$ has Young's modulus $E_i$, a share $phi_i$ of the cross-section, stress",
-            "$sigma_i$, creep law $f_i$ (creep strain rate as a function of stress,",
-            "non-decreasing) and creep strain $c_i$ accumulated since loading. The slices",
-            "carry the mean stress $P$ between them and have one total strain $epsilon$:",
+            "A section is cut into slices that are joined at their ends. Slice $i$ has",
+            "Young's modulus $E_i$, a share $phi_i$ of the cross-section, stress $sigma_i$,",
+            "a non-decreasing creep law $f_i$ and creep strain $c_i$ since loading. The",
+            "slices carry the mean stress $P$ between them and have one total strain",
+            "$epsilon$:",
         ),
         tb.equation(
             "sum_i phi_i sigma_i = P, quad sigma_i / E_i + c_i + m_i = epsilon, quad "
@@ -26,144 +34,67 @@ def section(paper: Context) -> list:
             label="eq:model",
         ),
         text(
-            "$D^+$ is the right derivative. The mismatch strain $m_i$ is whatever slice $i$",
-            "carries besides elastic and creep strain when the dwell starts: plastic strain",
-            "from loading, thermal expansion. A creep test on the specimen records",
-            "$epsilon (t) - epsilon (0)$, its creep strain.",
-        ),
-        text(
-            "Creep damage is ductility exhaustion: the creep strain rate over the creep",
-            "ductility, integrated over the dwell. Two forms of the ductility are used. In",
-            "the first it is a constant $d_i$ of the slice, so that the damage is",
-            "$c_i \\/ d_i$. In the second it is the stress-modified ductility",
-            "$C_i dot(epsilon)^(n_1) sigma^(-m_1)$, which rises with creep rate and falls with",
-            "stress, in its transition regime without shelves [@spindler2006].",
-        ),
-        text(
-            "A steady state is a set of stresses $sigma_i^*$ that share the load and at",
-            "which every slice creeps at one rate $dot(epsilon)^*$. For Norton creep",
-            "$A_i sigma^n$ with one exponent, $sigma_i^*$ is proportional to the creep",
-            "strength $kappa_i = A_i^(-1\\/n)$ of the slice. Part II defines the elastic",
-            "over-strain of a slice at the start of the dwell and proves that every creep",
-            "strain and every stress stay within the spread of the over-strains",
-            "[@cakstins2026b]:",
+            "$D^+$ is the right derivative, and $m_i$ is whatever strain slice $i$ carries",
+            "besides elastic and creep strain when the dwell starts, such as plastic strain",
+            "from loading. A creep test records $epsilon (t) - epsilon (0)$. Creep damage is",
+            "the creep strain rate over the creep ductility, integrated over the dwell. In",
+            "the steady state every slice creeps at one rate $dot(epsilon)^*$ under a stress",
+            "$sigma_i^*$, which for Norton creep $A_i sigma^n$ is proportional to the creep",
+            "strength $kappa_i = A_i^(-1\\/n)$. Part II [@cakstins2026b] bounds the approach",
+            "to it by the elastic over-strains at the start of the dwell:",
         ),
         tb.equation(
-            'q_i = (sigma_i (0) - sigma_i^*) / E_i, quad a = q_"max" - q_"min"',
-            label="eq:over",
-        ),
-        tb.equation(
-            'q_i - q_"max" <= c_i (t) - dot(epsilon)^* t <= q_i - q_"min", quad '
+            'q_i = (sigma_i (0) - sigma_i^*) / E_i, quad a = q_"max" - q_"min", quad '
             "abs(sigma_i (t) - sigma_i^*) <= E_i a",
             label="eq:part2",
         ),
         text(
-            "The *allowance* $a$ is known once the loading is known. It is zero if the dwell",
-            "starts in the steady state.",
+            "The five statements below belong to this setting. Each is known or follows in a",
+            "line or two, none is claimed as new, and each is machine-checked (Appendix B).",
         ),
-        "### What follows in a few lines {#sec:known}",
-        text(
-            "The six statements below are consequences of this model that the rest of the",
-            "paper uses. None is deep: each follows in a few lines, and the effect described",
-            "by the last two is well known. They are machine-checked in Lean, and their proofs",
-            "in ordinary mathematics are in Appendix A.",
-        ),
-        tb.equation(
-            "c_i (t) = epsilon (t) - epsilon (0) - (sigma_i (t) - sigma_i (0)) / E_i",
-            label="eq:slice",
-        ),
-        tb.equation(
-            "abs(c_i (t) - (epsilon (t) - epsilon (0)) - q_i) <= a",
-            label="eq:measured",
-        ),
-        n.statement(
-            "slice-strain",
-            """In the model of @eq:model the creep strain of slice $i$ is given by @eq:slice at
-            every instant: the strain the specimen has gained since the start of the dwell,
-            plus the elastic strain the slice has shed.""",
-        ),
-        n.statement(
-            "measured",
-            """Let the creep laws be non-decreasing and let a steady state exist for the load.
-            Then @eq:measured holds for every slice at every instant: the creep strain of a
-            slice differs from the creep strain of the specimen by its start over-strain, to
-            within the allowance.""",
-        ),
-        text(
-            "A creep test on a specimen with a hardened layer therefore records the creep",
-            "strain of the layer, surface included, to within $abs(q_i) + a$. This is what",
-            "lets @sec:cracking read the published creep strains as the creep strains of the",
-            "layer.",
-        ),
-        n.statement(
-            "order",
-            f"""Under the conditions of {n.name("measured")}, let each slice have a creep
-            ductility $d_i$ that does not depend on stress or rate. If $d_i + 2 a <= d_j$,
-            then slice $i$ has reached unit damage by the time slice $j$ does.""",
+        bullets(
+            n.line(
+                "slice-strain",
+                "$c_i (t) = epsilon (t) - epsilon (0) - (sigma_i (t) - sigma_i (0)) \\/ E_i$:",
+                "the strain the specimen has gained, plus the elastic strain the slice has",
+                "shed. It is the second relation of @eq:model at time $t$ less the same at",
+                "the start.",
+            ),
+            n.line(
+                "measured",
+                "$abs(c_i (t) - (epsilon (t) - epsilon (0)) - q_i) <= a$, from the line above",
+                "and @eq:part2. A creep test on a layered specimen records the creep strain",
+                "of the layer to within $abs(q_i) + a$.",
+            ),
+            n.line(
+                "order",
+                "If the ductilities $d_i$ do not depend on stress or rate and",
+                "$d_i + 2 a <= d_j$, slice $i$ reaches unit damage no later than slice $j$.",
+                "The creep strengths do not enter.",
+            ),
+            n.line(
+                "bar-steady",
+                "In a solid round bar that creeps at one axial rate without change of",
+                "volume, the radial and hoop creep rates are equal, so by the flow rule and",
+                "equilibrium with a free surface the radial and hoop stresses are zero, for",
+                "any variation of the creep law with depth.",
+            ),
+            n.line(
+                "thin-layer",
+                "Before the steady state, a thin layer that carries the axial stress",
+                "$sigma_z$ on a core at $sigma_B$ has the hoop stress",
+                "$- (1 - 2 nu) (sigma_z - sigma_B) \\/ (2 - nu)$, which is $4 \\/ 17$ of the",
+                "difference for $nu = 0.3$.",
+            ),
         ),
         text(
-            "The creep strengths do not appear: a layer that is stronger in creep does not",
-            "protect itself, because it creeps at the rate of the section all the same.",
-        ),
-        tb.equation(
-            "dot(D)_i = (dot(epsilon)^*)^(1 - n_1) (sigma_i^*)^(m_1) / C_i, quad "
-            "dot(D)_i / dot(D)_j = C_j / C_i (kappa_i / kappa_j)^(m_1)",
-            label="eq:smde",
-        ),
-        n.statement(
-            "stress-modified",
-            """Let every slice creep by Norton's law with one exponent and have the
-            stress-modified ductility $C_i dot(epsilon)^(n_1) sigma^(-m_1)$. In the steady
-            state (i) the damage rate $dot(D)_i$ of slice $i$ and its ratio between slices
-            are given by @eq:smde; (ii) if the slices of a layer have one constant $C$, the
-            damage rate of slice $i$ is $(kappa_i \\/ overline(kappa))^(m_1)$ times that of
-            the uniform layer with the mean strength $overline(kappa)$, and for
-            $m_1 >= 0$ that factor is at least one in the strongest slice.""",
-        ),
-        text(
-            "The uniform layer of Part II, exact for the creep rate, understates the damage",
-            "rate where the layer is strongest. @sec:ductility gives the size.",
-        ),
-        "### Radial and hoop stress in a round bar {#sec:bar}",
-        text(
-            "Bars in parallel carry axial stress only. In a round test bar the slices are",
-            "rings, which also hold each other sideways. Elastic strain contracts sideways",
-            "by Poisson's ratio $nu$ and plastic or creep strain by a half, so rings that",
-            "differ in inelastic strain are set against each other and radial and hoop",
-            "stresses $sigma_r$, $sigma_theta$ arise. The effect is well known; in the",
-            "finite-element analyses of [@cakstins2020] it lowered the triaxiality at the",
-            "surface by under 5 % on loading and had gone by the end of the dwell. The two",
-            "statements below say why it goes and how large it is before it does.",
-        ),
-        tb.equation(
-            "sigma_theta = - (1 - 2 nu) / (2 - nu) (sigma_z - sigma_B)",
-            label="eq:hoop",
-        ),
-        n.statement(
-            "bar-steady",
-            """In a solid round bar in tension with no load on its surface, let the strain
-            rates be creep rates alone, as in the steady state, with one axial rate over
-            the section, no change of volume and the Levy-Mises flow rule. Then the radial
-            and hoop stresses are zero at every radius, for any variation of the creep law
-            with depth. Every ring is in uniaxial tension: its triaxiality is one third and
-            Spindler's multiaxial ductility factor is one.""",
-        ),
-        n.statement(
-            "thin-layer",
-            """Let a thin layer and the core it lies on have one modulus and Poisson's ratio,
-            and inelastic strains that are axial with a sideways contraction of a half. Let
-            the core be in uniaxial tension $sigma_B$, and let the layer, with no radial
-            stress, take the axial and hoop strain of the core. Then the hoop stress of the
-            layer is given by @eq:hoop, where $sigma_z$ is its axial stress: compressive
-            when the layer carries more than the core, by $4 \\/ 17$ of the difference for
-            $nu = 0.3$, and zero for $nu = 1 \\/ 2$.""",
-        ),
-        text(
-            "So the steady-state results of Parts II and III stand for a round bar as they",
-            f"are. What {n.name('measured')} needs before the steady state is one more term:",
-            "the elastic axial strain of a ring is",
-            "$(sigma_z - nu (sigma_r + sigma_theta)) \\/ E$, so its creep strain differs from",
-            "@eq:slice by $nu (sigma_r + sigma_theta) \\/ E$. @sec:sideways gives the sizes for",
-            "the published test bars.",
+            "The last two say that slices joined only at their ends are enough for a round",
+            "test bar. Solved as rings with all three stresses for the four published",
+            f"layers at {study['load']:.0f} MPa, the hoop compression at the surface peaks",
+            f"at {span(hoop)} MPa, is below {sig(hoop_at_end, 1)} MPa by",
+            f"{100 * study['dwell_strain']:g} % creep strain, and leaves the damage counted",
+            "at the surface with Spindler's multiaxial factor [@spindler2004] at",
+            f"{span(damage)} of the uniaxial count. This agrees with the finite-element",
+            "analyses of [@cakstins2020] and is not a finding.",
         ),
     ]
