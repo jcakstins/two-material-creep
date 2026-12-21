@@ -47,7 +47,7 @@ PAPERS = (
         "Creep damage in a carburised cylinder",
         "cylinder-damage",
         "part-4-cylinder-damage.pdf",
-        9,
+        10,
     ),
 )
 # Part I of the series, in its own repository: counts as published there.
