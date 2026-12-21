@@ -4,14 +4,11 @@ from __future__ import annotations
 
 import sources
 from context import Context
-from wording import count, sig, text
+from wording import text
 
 TITLE = "Stress redistribution in two-material creep"
-SUBTITLE = (
-    "Machine-checked bounds for two and many bars, set against published creep tests on "
-    "carburised Type 316H steel"
-)
-DATE = "19 December 2026"
+SUBTITLE = "Machine-checked bounds on the transient, for two and many bars in parallel"
+DATE = "21 December 2026"
 
 AUTHORS = "**Janis Cakstins**"
 STATUS = (
@@ -23,75 +20,29 @@ STATUS = (
 
 
 def section(paper: Context) -> list:
-    results = paper.results
     statements = paper.sources.statements
     proved = sum(statement.proved for statement in statements.values())
     assert proved == len(statements), "the abstract says that every statement is proved"
-    study = results["published_tests"]
-    tests = study["rows"]
-    thick = [row for row in tests if row["layer_share"] > 0.05]
-    (thin,) = (row for row in tests if row["layer_share"] <= 0.05)
-    needed = [row["strength_ratio_needed"] for row in thick]
-    earlier = study["earlier_value"]
-    published = [
-        row
-        for row in results["cases"]["rows"]
-        if row["strength_ratio"] > earlier["strength_ratio"] + 1e-9
-    ]
-    over = [100 * row["layer_over_strain"] for row in published]
-    deep_row, thin_row, _ = results["graded_layer"]["rows"]
-    graded = [shape["reduction"] for shape in deep_row["by_shape"].values()]
-    graded_thin = [shape["reduction"] for shape in thin_row["by_shape"].values()]
     return [
         "---",
         text(
-            "**Abstract.** A carburised surface layer on its substrate and a weld beside its",
-            "parent metal are two materials that strain together while they share a load. The",
-            "simplest model is two bars in parallel, each with its own stiffness, creep law and",
-            "ductility. This paper treats the time before its steady state, for any start of",
-            "the dwell, and sets the model against published creep tests on pre-carburised",
-            "Type 316H steel. Four results, proved here, were not found in the literature",
-            "searched. The",
-            "creep strain of each bar never departs from the steady-state line by more than",
-            "the elastic follow-up strain of the stress change, whether or not the",
-            "redistribution is complete. For any number of bars, such as the slices of a graded",
-            "layer, every creep strain, the total strain and every stress stay within the",
-            "spread of the elastic over-strains at the start. For the bar that sheds load, the",
-            "relaxation equation with primary load used in assessment is an upper bound on",
-            "stress and damage. A uniform layer with the area mean of the creep strength",
-            "reproduces the steady creep rate of a graded layer exactly, but not the stress",
-            "within it, and a uniform layer with the mean creep coefficient is always weaker.",
-            "Published tests are then read through the model. In",
-            f"{count(len(thick))} published tests on specimens with a",
-            f"{1000 * thick[0]['carburised_depth']:.0f} µm layer the minimum creep rate fell by",
-            f"factors of {sig(min(r['measured_reduction'] for r in thick), 2)} to",
-            f"{sig(max(r['measured_reduction'] for r in thick), 2)}. Read through the steady",
-            f"state, that needs a layer {sig(min(needed), 2)} to {sig(max(needed), 2)} times",
-            "stronger in creep than the bulk, which agrees with its published hardness",
-            f"({sig(thick[0]['hardness_ratio'], 2)} times the bulk at its peak) and proof stress",
-            f"({sig(study['proof_stress_ratio'], 2)} times), and not with an earlier creep-rate",
-            f"ratio of {earlier['creep_rate_ratio']:.0f}, which is a strength ratio of",
-            f"{sig(earlier['strength_ratio'], 3)}. A graded layer whose creep strength is",
-            "proportional to its measured hardness, with nothing fitted, gives",
-            f"{sig(min(graded), 2)} to {sig(max(graded), 2)} for those specimens but only",
-            f"{sig(max(graded_thin), 2)} for a {1000 * thin['carburised_depth']:.0f} µm layer,",
-            f"where {sig(thin['measured_reduction'], 2)} was measured in one test. After",
-            "plastic loading the layer sheds stress if it is stronger in tension than in",
-            "creep, relative to the bulk, and gains stress otherwise; the published values",
-            "allow either, and bound the layer's creep strain to within",
-            f"{sig(min(over), 1)} to +{sig(max(over), 1)} % strain of the steady-state line.",
-            "These rest on known results, stated here as the setting: the steady state is",
-            "classical, the stress of either bar obeys the relaxation equation of the",
-            "single-point model with the elastic follow-up factor of a bar beside an elastic",
-            "partner, although the partner creeps, and each stress moves one way only. The",
-            f"model is stated in the Lean 4 proof assistant and {len(statements)} statements",
-            "about it are proved, all machine-checked, on top of an earlier development for a",
-            "single material point. No finite-element analysis is used. Proofs, code and",
-            "results can be regenerated from one repository.",
+            "**Abstract.** Bars in parallel that share a load and one strain, each with its",
+            "own modulus and creep law, are the simplest model of a carburised layer on its",
+            "substrate, or of a graded layer cut into slices. This paper bounds the transient",
+            "before their steady state under a constant load. At every instant the creep",
+            "strain of each bar is within one elastic follow-up strain of the steady-state",
+            "line: the spread of the elastic over-strains at the start. This holds for any",
+            "creep law that does not decrease with stress, any starting stress and any number",
+            "of bars. For the bar that sheds load, the single-point relaxation equation with",
+            "primary load bounds stress and damage from above. Both results are proved in",
+            "Lean, by ordering the stresses bar by bar and not by the classical energy",
+            "theorems, whose bounds are compared here and are the tighter ones in some cases.",
+            "Neither was found in the sources read; R5, R6 and several classical papers were",
+            "not read, so both may already be known.",
         ),
         text(
             "**Keywords:** creep; stress redistribution; elastic follow-up; two-bar model;",
-            "carburisation; Type 316H; formal proof; Lean 4.",
+            "carburisation; formal proof; Lean 4.",
         ),
         "---",
     ]

@@ -1,9 +1,11 @@
-"""Section 3: the new results, each with a proof in ordinary mathematics."""
+"""Section 3: the three theorems, each with its proof, then the comparison with the energy
+theorems of Boyle and Spence."""
 
 from __future__ import annotations
 
 import tabard as tb
 
+import tables
 from context import Context
 from wording import proof, text
 
@@ -11,21 +13,13 @@ from wording import proof, text
 def section(paper: Context) -> list:
     n = paper.numbered
     return [
-        "## New results {#sec:results}",
+        "## The bounds {#sec:results}",
         text(
-            "The results of this section were not found in the literature that was searched",
-            "(@sec:limits says what was and was not read). Each is machine-checked in Lean;",
-            "Appendix B gives the Lean theorem behind each. The proofs printed here are short",
-            "accounts for the reader and were not themselves machine-checked.",
+            "Each theorem of this section is machine-checked in Lean, and Appendix B names",
+            "the Lean theorem behind it. The proofs printed here are short accounts for the",
+            "reader and were not themselves machine-checked.",
         ),
-        "### The redistribution allowance {#sec:transient}",
-        text(
-            "Read the other way, @eq:reduction says that the creep strains of the two bars",
-            "differ by exactly the elastic follow-up strain",
-            "$Z (sigma_2 (0) - sigma_2 (t)) \\/ E_2$ of the stress change so far. With the",
-            f"one-way movement of the stresses ({n.name('one-way')}) that identity bounds both",
-            "creep strains.",
-        ),
+        "### Two bars {#sec:transient}",
         tb.equation(
             "dot(epsilon)^* t <= c_2 (t) <= dot(epsilon)^* t + a(t), quad "
             "dot(epsilon)^* t - a(t) <= c_1 (t) <= dot(epsilon)^* t, quad "
@@ -34,30 +28,38 @@ def section(paper: Context) -> list:
         ),
         n.statement(
             "strain-bound",
-            """Let $sigma_2 (0) >= sigma_2^*$ and let $dot(epsilon)^* = f_2 (sigma_2^*)$ be the
-            steady-state creep rate. Then @eq:bound holds at every instant $t$ of the dwell. In
-            particular neither creep strain is ever further from the steady-state line
-            $dot(epsilon)^* t$ than $a^* = Z (sigma_2 (0) - sigma_2^*) \\/ E_2$.""",
+            """Let $sigma_2 (0) >= sigma_2^*$. Then @eq:bound holds at every instant $t$ of
+            the dwell. In particular neither creep strain is ever further from the
+            steady-state line $dot(epsilon)^* t$ than
+            $a^* = Z (sigma_2 (0) - sigma_2^*) \\/ E_2$.""",
         ),
         proof(
             f"By {n.name('one-way')}, $sigma_2 >= sigma_2^*$ and $sigma_1 <= sigma_1^*$, so bar",
-            "2 creeps at least as fast as $dot(epsilon)^*$ and bar 1 at most as fast. That",
-            "gives the outer inequalities. By @eq:reduction, $c_2 - c_1 = a(t)$, which",
-            "turns each outer inequality into the inner one for the other bar.",
+            "2 creeps at least as fast as $dot(epsilon)^*$ and bar 1 at most as fast: the",
+            "outer inequalities. By @eq:reduction, $c_2 - c_1 = a(t)$, which turns each outer",
+            "inequality into the inner one for the other bar.",
         ),
         text(
             "The bar that sheds stress creeps more than the steady state says, the bar that",
             "gains stress creeps less, and the two departures add up to exactly $a(t)$. The",
-            "bound needs no knowledge of how far the redistribution has gone, of the time it",
-            "takes, or of the creep laws beyond the steady-state stress. $a^*$ is called the",
-            "*redistribution allowance* below. It is an elastic quantity: the stress the bar",
-            "must shed, over its modulus, times its follow-up factor.",
+            "bound needs neither the time the redistribution takes nor the creep laws beyond",
+            "the steady-state stress. $a^*$ is called the *redistribution allowance* below:",
+            "the stress the bar must shed, over its modulus, times its follow-up factor.",
         ),
         text(
-            "**More than two bars.** For the bars of @eq:bars, measure the start of each bar",
-            "by its *elastic over-strain* $q_i = (sigma_i (0) - sigma_i^*) \\/ E_i$,",
-            'and let $q_"max"$ and $q_"min"$ be the largest and the smallest of them. Both sets',
-            'of stresses carry the same load, so $q_"max" >= 0 >= q_"min"$.',
+            "The step from the known results is short, and for two bars this is all that",
+            f"{n.name('strain-bound')} adds to them. The allowance has a published",
+            "counterpart: for a single point with primary load, the creep strain is exactly",
+            "the steady creep strain plus $Z$ times the elastic strain of the stress drop,",
+            "which is eq. (10) of [@hughes2019] written for the total strain. Here the same",
+            "expression is a bound for one of two materials that both creep, and the other",
+            "is bounded by the steady-state line.",
+        ),
+        "### Any number of bars {#sec:many}",
+        text(
+            'For the bars of @eq:bars let $q_"max"$ and $q_"min"$ be the largest and the',
+            "smallest elastic over-strain at the start. Both sets of stresses carry the same",
+            'load, so $q_"max" >= 0 >= q_"min"$.',
         ),
         tb.equation(
             'q_i - q_"max" <= c_i (t) - dot(epsilon)^* t <= q_i - q_"min"',
@@ -91,24 +93,23 @@ def section(paper: Context) -> list:
             "identity and the two bounds together.",
         ),
         text(
-            'For two bars $q_"max" - q_"min"$ is exactly the redistribution allowance $a^*$',
-            f"of {n.name('strain-bound')} (checked by computer algebra), so",
-            f"{n.name('many-bars')} carries that result to any number of materials: *the",
-            "allowance is the spread of the elastic over-strains at the start.* The proof",
-            "does not reduce the model to one equation, and it cannot use one-way movement of",
-            "the stresses, which fails for three or more bars: the stress of a slice in the",
-            "middle can rise and then fall (@sec:graded has an example from the solver). The",
-            "bound on the total strain is the one a creep test sees: the measured strain is",
-            'never more than $q_"max"$ behind the steady-state line nor more than $-q_"min"$',
-            "ahead of it.",
+            'For two bars $q_"max" - q_"min"$ is the allowance $a^*$ (checked by computer',
+            "algebra): *the allowance is the spread of the elastic over-strains at the",
+            "start.* The proof does not reduce the model to one equation, and it cannot use",
+            "one-way movement of the stresses, which fails for three or more bars",
+            "(@sec:tests has an example). It orders the bars by over-strain and follows the",
+            "extreme one. The constant does not grow as a slice is made thinner, so the bound",
+            "survives any refinement of a graded layer into slices. The bound on the total",
+            "strain is the one a creep test sees.",
         ),
         "### The single-point equation as a bound {#sec:single}",
         text(
-            "The earlier paper studied the relaxation equation with a primary load for one",
-            'material point: the stress relaxes towards the stress $sigma_"ss"$ that the',
-            "primary load sustains, with a follow-up factor $Z$ [@cakstins2026]. Take that",
-            'equation for bar 2 alone, with $sigma_"ss" = sigma_2^*$ and the factor $Z$ of',
-            f"{n.name('reduction')}:",
+            "The relaxation equation with primary load describes one material point whose",
+            "stress relaxes, with a follow-up factor, towards the stress that the primary",
+            "load sustains. It is given publicly for the reference stress of a structure",
+            "under combined loading [@hughes2019, eq. (8)] and was the subject of Part I",
+            "[@cakstins2026]. Take it for bar 2 alone, with the steady-state stress",
+            f"$sigma_2^*$ as the primary stress and the factor $Z$ of {n.name('reduction')}:",
         ),
         tb.equation(
             "D^+ sigma_R = - E_2 / Z (f_2 (sigma_R) - f_2 (sigma_2^*)), quad "
@@ -135,72 +136,47 @@ def section(paper: Context) -> list:
             "$sigma_2^* <= sigma_2 <= sigma_R <= sigma_2 (0)$.",
         ),
         text(
-            "For the bar that sheds stress, the single-point equation is therefore",
+            "For the bar that sheds stress the single-point equation is therefore",
             "conservative for stress, creep strain and damage, and the steady state is",
-            "non-conservative. The partner's creep law is needed only to find $sigma_2^*$.",
-            "The two inputs that make the single-point equation a bound are worth noting,",
-            "because neither is its usual input: the stress it relaxes towards is the",
-            "steady-state stress of the two-material structure, which is not the stress from",
-            "the primary load in a homogeneous analysis, and the follow-up factor is the",
-            "elastic one of the two bars. Nothing of the kind holds for the bar that gains",
-            f"stress: its creep strain is bounded by the steady-state line "
-            f"({n.name('strain-bound')}).",
+            "non-conservative. Its two inputs are not the usual ones: the primary stress is",
+            "the steady-state stress of the bar in the two-material structure, not the",
+            "stress from a homogeneous analysis, and the follow-up factor is the elastic one",
+            "of the two bars. Nothing of the kind holds for the bar that gains stress, whose",
+            f"creep strain is bounded by the steady-state line ({n.name('strain-bound')}).",
         ),
-        "### A uniform layer in place of a graded one {#sec:uniform}",
+        "### Against the energy theorems of Boyle and Spence {#sec:prior}",
         text(
-            "A calculation often replaces a graded layer by one uniform material with average",
-            "properties. Which average, and what is lost? Let $L$ be the slices of the layer,",
-            "$Phi$ their total share and a bar over a symbol the area mean over the layer, so",
-            "that the mean strength and the creep coefficient that goes with it are",
+            "Boyle and Spence treat any body under constant loads $Q$, with a creep strain",
+            "rate that is monotone in stress [@boylespence1983, Sections 8.1 to 8.3]. Their",
+            "Result 1 says that the elastic energy $U(sigma - sigma^*)$ of the difference",
+            "between the stresses and the steady state never rises. Their Result 2, for a",
+            "power law after elastic loading, bounds the work of the extra deflection",
+            "$Delta q$ that redistribution adds to the elastic and steady-state deflections:",
+            "$U(sigma^*) - U(sigma(0)) <= lim Q dot Delta q <= (n + 2) [U(sigma^*) -",
+            "U(sigma(0))]$. They remark that to estimate this deflection is \u201cdifficult in",
+            "general\u201d, and give Result 2 for the power law for that reason. For the bars of",
+            "@eq:bars, $Q dot Delta q$ is $P$ times the extra total strain",
+            "$Delta epsilon(t) = epsilon(t) - epsilon(0) - dot(epsilon)^* t$, and after elastic",
+            "loading $U(sigma^*) - U(sigma(0)) = P S$ with",
+            "$S = sum_i phi_i E_i q_i^2 \\/ (2 P)$ (a short calculation made for this paper,",
+            "not in Lean). @tbl:prior sets the two sets of bounds side by side.",
         ),
-        tb.equation(
-            "overline(kappa) = 1 / Phi sum_(i in L) phi_i kappa_i, quad "
-            'A_"eq" = overline(kappa)^(-n), quad Phi = sum_(i in L) phi_i',
-            label="eq:equivalent",
-        ),
-        tb.equation(
-            "(overline(A))^(-1\\/n) <= overline(kappa) <= (overline(1\\/A))^(1\\/n)",
-            label="eq:bracket",
-        ),
-        n.statement(
-            "uniform-equivalent",
-            f"""Under the conditions of {n.name("graded-steady")}, replace the slices of the
-            layer by one bar with the share $Phi$ and the coefficient $A_"eq"$ of
-            @eq:equivalent. Then (i) the steady-state stress of every other bar, the creep
-            rate and the load carried by the layer are unchanged; (ii) in the steady state
-            the stress of slice $i$ is $kappa_i \\/ overline(kappa)$ times the stress of the
-            uniform layer, and the strongest slice is at or above it.""",
-        ),
-        proof(
-            "The layer enters @eq:graded only through $sum_(i in L) phi_i kappa_i$, which is",
-            '$Phi overline(kappa)$, and $A_"eq"^(-1\\/n) = overline(kappa)$: this is (i). In',
-            "the steady state every stress is one reference stress times the strength of its",
-            "bar, which gives the ratio in (ii). A mean cannot exceed its largest member.",
-        ),
-        n.statement(
-            "other-averages",
-            """For any grading of the layer the first inequality of @eq:bracket holds for every
-            $n > 0$, and the second for every $n >= 1$: the uniform layer with the mean creep
-            coefficient is never stronger than the equivalent layer, and the uniform layer
-            with the mean reduction of the creep rate is never weaker.""",
-        ),
-        proof(
-            "The function $x^(-1\\/n)$ is convex for $x > 0$, so by Jensen's inequality the",
-            "mean of $A_i^(-1\\/n)$ is at least the same power of the mean of $A_i$. The Lean",
-            "proof takes this from the concavity of the logarithm and the convexity of the",
-            "exponential. The second inequality is the power-mean inequality for the",
-            "$kappa_i$, since $kappa_i^n = 1 \\/ A_i$.",
+        tables.prior(n),
+        text(
+            "*Where theirs is tighter.* For Norton creep after elastic loading, their lower",
+            "bound says that the measured strain never lags the steady-state line;",
+            f'{n.name("many-bars")} allows a lag of $q_"max"$. Their upper bound $(n + 2) S$',
+            'and the bound $-q_"min"$ here are not ordered. For a thin layer on a bulk,',
+            "$(n + 2) S$ is the smaller when the layer gains stress, and",
+            '$-q_"min"$ is the smaller when the layer must shed more than about',
+            "$2 \\/ (n + 2)$ of the mean stress (hand calculation for two bars, not in Lean).",
+            "Their theorems hold for any body, and the bounds here only for bars in parallel.",
         ),
         text(
-            "So the average that is exact for the steady state is the area mean of the creep",
-            "strength, and the uniform layer that carries it reproduces the deformation of",
-            "the structure. What it cannot give is the stress inside the layer, which",
-            "follows the local strength. The two other averages are natural ones to take: a",
-            "mean of the creep coefficient is dominated by the weakest slices, which carry the",
-            "least stress, and a mean of the rate reduction by the strongest. For two slices",
-            "the computer algebra gives the gap in closed form: with $n = 1$ the mean",
-            "strength exceeds the strength from the mean coefficient by a positive multiple",
-            "of $(A_1 - A_2)^2$, so the two agree only for a uniform layer. @sec:graded puts",
-            "numbers on all three for the published tests.",
+            "*What was not found there:* a bound for each bar separately whose constant does",
+            "not depend on the size of the bar; a bound on creep strain or on deflection at a",
+            "finite time for a creep law that is not a power law; and anything like",
+            f"{n.name('upper-bound')}. Related papers that were not read are listed in",
+            "@sec:limits.",
         ),
     ]

@@ -67,7 +67,11 @@ def redistribution(results: dict):
     left.set_ylabel("Stress / applied stress")
     handles, labels = left.get_legend_handles_labels()
     left.legend(
-        handles[:2], labels[:2], frameon=False, loc="center left", bbox_to_anchor=(0.0, 0.37)
+        handles[:2],
+        labels[:2],
+        frameon=False,
+        loc="center left",
+        bbox_to_anchor=(0.0, 0.37),
     )
 
     # Creep strain beyond the steady-state line, as a percentage, over the first eight time
@@ -93,62 +97,8 @@ def redistribution(results: dict):
     )
     right.set_xlim(0.0, 8.0)
     right.set_xlabel("Time / time constant")
-    right.set_ylabel("Creep strain beyond the steady line (%)")
+    right.set_ylabel("Strain beyond steady line (%)")
     right.legend(frameon=False, loc="center right")
-    fig.tight_layout()
-    return fig
-
-
-def published_tests(results: dict):
-    """Measured reduction of the minimum creep rate against what load shedding explains."""
-    study = results["published_tests"]
-    rows = study["rows"]
-    fig, ax = _figure(0.44)
-    thick = [row for row in rows if row["layer_share"] > 0.05]
-    thin = [row for row in rows if row["layer_share"] <= 0.05]
-    ax.plot(
-        [row["stress"] for row in thick],
-        [row["reduction_with_earlier_ratio"] for row in thick],
-        color=CONTEXT,
-        linewidth=LINE,
-        label="uniform 138 µm layer, earlier creep-rate ratio",
-    )
-    ax.plot(
-        [row["stress"] for row in thick],
-        [row["reduction_with_layer_at_proof"] for row in thick],
-        **REFERENCE,
-        label="138 µm layer held at its proof stress",
-    )
-    graded = results["graded_layer"]["rows"][0]["by_shape"]["erfc"]["reduction"]
-    ax.plot(
-        [row["stress"] for row in thick],
-        [graded for _ in thick],
-        color=SECOND,
-        linewidth=LINE,
-        label="graded 138 µm layer, strength as hardness",
-    )
-    ax.plot(
-        [row["stress"] for row in thick],
-        [row["measured_reduction"] for row in thick],
-        "o",
-        color=ACCENT,
-        markersize=6,
-        label="measured, 138 µm layer",
-    )
-    ax.plot(
-        [row["stress"] for row in thin],
-        [row["measured_reduction"] for row in thin],
-        "s",
-        color=SECOND,
-        markersize=6,
-        label="measured, 34 µm layer",
-    )
-    low, high = study["as_received_scatter"]
-    ax.axhspan(low, high, color=BAND, linewidth=0, label="scatter of the as-received tests")
-    ax.set_ylim(0.5, 4.5)
-    ax.set_xlabel("Test stress (MPa)")
-    ax.set_ylabel("As-received rate / carburised rate")
-    ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(0.0, 1.02), ncols=2)
     fig.tight_layout()
     return fig
 

@@ -1,143 +1,173 @@
-"""Section 4: the published creep tests on pre-carburised specimens."""
+"""Section 5: what the theorems give for the published specimens, and the creep strength that
+the published creep rates imply, with its caveats."""
 
 from __future__ import annotations
 
 import tabard as tb
 
 import figures
-import tables
 from context import Context
-from wording import count, sig, text
+from wording import bullets, count, hours, sig, text
+
+
+def _percent(strain: float, digits: int = 2) -> str:
+    return sig(100.0 * strain, digits)
+
+
+def _signed(strain: float, digits: int) -> str:
+    """A strain as a percentage with its sign, the minus as a minus sign."""
+    return ("+" if strain > 0 else "\u2212") + _percent(abs(strain), digits)
 
 
 def section(paper: Context) -> list:
+    results = paper.results
     n = paper.numbered
-    study = paper.results["published_tests"]
-    rows = study["rows"]
-    thick = [row for row in rows if row["layer_share"] > 0.05]
-    (thin,) = (row for row in rows if row["layer_share"] <= 0.05)
-    low, high = study["as_received_scatter"]
-    ratios = [row["strength_ratio_needed"] for row in thick]
-    rate_ratios = [row["creep_rate_ratio_needed"] for row in thick]
-    stresses = [row["layer_stress_needed"] for row in thick]
-    at_proof = [row["reduction_with_layer_at_proof"] for row in thick]
-    specimen = study["specimen_proof_stress"]
-    earlier = study["earlier_value"]
-    undershoot = 1.0 - min(
-        row["lowest_strain_rate_over_steady"] for row in paper.results["cases"]["rows"]
-    )
-    assert min(row["measured_reduction"] for row in thick) > high, "the text says so"
-    assert thick[0]["reduction_with_earlier_ratio"] < high, "the text says so"
+    study = results["published_tests"]
+    thick = [row for row in study["rows"] if row["layer_share"] > 0.05]
+    (thin,) = (row for row in study["rows"] if row["layer_share"] <= 0.05)
+    implied = [row["strength_ratio_needed"] for row in thick]
+    reductions = [row["measured_reduction"] for row in thick]
+    earlier = study["earlier_value"]["strength_ratio"]
+    cases = results["cases"]["rows"]
+    quoted = [row for row in cases if row["strength_ratio"] > earlier + 1e-9]
+    over = [row["layer_over_strain"] for row in quoted]
+    constants = [row["time_constant"] for row in quoted]
+    low_tensile, high_tensile = results["cases"]["tensile_ratios"]
+    cracking = results["cases"]["cracking_strain"]
+    history = results["history"]
+    loading = results["graded_loading"]
+    _, graded = loading["rows"]
+    assert min(over) < 0 < max(over), "the text says the transient can go either way"
     return [
-        "## Published creep tests on pre-carburised specimens {#sec:tests}",
+        "## The published specimens {#sec:tests}",
         text(
-            "Eaton-Mckay and co-authors tested two casts of Type 316H steel at 550 °C after",
-            "pre-conditioning in simulated reactor gas, on solid specimens of 7 mm diameter",
-            "[@eatonmckay2022]. For their cast with the higher manganese content they",
-            "tabulate minimum creep rates as received and after two treatments:",
-            f"{count(len(thick))} tests after 3000 hours at 600 °C, which gave a carburised",
-            f"depth of {1000 * thick[0]['carburised_depth']:.0f} µm",
-            f"({100 * thick[0]['layer_share']:.1f} % of the section), and one test after 8000",
-            f"hours at 550 °C, with a depth of {1000 * thin['carburised_depth']:.0f} µm",
-            f"({100 * thin['layer_share']:.1f} %). The depth is where the hardness is 120 % of",
-            "that of the bulk. Tests that the authors report as cracked on loading are left",
-            "out. Nothing in the present model is fitted to the carburised tests. Norton's law",
-            f"is fitted to the {study['as_received_tests']} as-received rates of the same cast,",
-            f"which gives $n = {sig(study['fitted_exponent'])}$; the as-received rates scatter",
-            f"about the fit by factors of {sig(low, 2)} to {sig(high, 2)}.",
+            "Eaton-Mckay and co-authors measured minimum creep rates at 550 °C on 7 mm",
+            "specimens of Type 316H steel, as received and after pre-carburisation in",
+            "simulated reactor gas [@eatonmckay2022]. They give a carburised depth, taken where",
+            "the hardness is 120 % of the bulk, of",
+            f"{1000 * thick[0]['carburised_depth']:.0f} µm",
+            f"({100 * thick[0]['layer_share']:.1f} % of the section) for {count(len(thick))}",
+            f"tests and {1000 * thin['carburised_depth']:.0f} µm",
+            f"({100 * thin['layer_share']:.1f} %) for one.",
+            "Here the bulk creeps by Norton's law fitted to the",
+            f"{study['as_received_tests']} as-received rates of the same cast",
+            f"($n = {sig(study['fitted_exponent'])}$), and the layer needs $rho$ times the",
+            "stress of the bulk for the same rate: the *creep strength ratio*. Appendix C",
+            "lists the values and the cases. The model @eq:model is integrated for the two",
+            "creep strains with",
+            "the LSODA method [@petzold1983] of SciPy [@virtanen2020], without the reduction",
+            f"of {n.name('reduction')}, and the inequalities of {n.name('one-way')},",
+            f"{n.name('strain-bound')} and {n.name('upper-bound')} are asserted at every",
+            f"stored instant of all {len(cases)} cases.",
         ),
         text(
-            "The tests are read here through the steady state of two bars, a uniform layer",
-            f"of the measured depth on the bulk ({n.name('norton')}). Write $rho$ for the",
-            "*creep strength ratio*, the stress of the layer over that of the bulk at one",
-            "creep rate. The steady creep rate is then lower than the as-received rate by",
-            "$(phi_1 + phi_2 rho)^n$ at every stress, and a measured reduction gives the",
-            "$rho$ that the layer must have. The minimum creep rate of a test is taken to be",
-            "the model's steady-state rate; in the cases of @sec:numbers the lowest strain",
-            f"rate of the model during a dwell is within {sig(100 * undershoot, 1)} % of it.",
+            "**The transient is bounded, and its sign is open.** All the test stresses",
+            "exceed the proof stress of the bulk, so plasticity sets the start of the dwell.",
+            "One number of the layer's tensile curve matters to the model, the *tensile",
+            "ratio* $tau$: the stress of the layer over that of the bulk when loading ends.",
+            "The start and the steady state then have the same form,",
         ),
-        tables.published(results=paper.results),
+        tb.equation(
+            "sigma_1 (0) = P / (phi_1 + phi_2 tau), quad sigma_1^* = P / (phi_1 + phi_2 rho), "
+            "quad a^* approx P / E_2 (tau - rho)",
+            label="eq:thin",
+        ),
+        text(
+            "with the layer at $tau$ and $rho$ times these. The last expression is the",
+            f"allowance of {n.name('strain-bound')} for a thin layer, with its sign: *the",
+            "layer sheds stress if it is stronger in tension than in creep, relative to the",
+            "bulk, and gains stress otherwise.* The published proof stresses put $tau$",
+            f"between about {sig(low_tensile, 2)} and {sig(high_tensile, 2)}, and the reading",
+            f"below puts $rho$ between {sig(min(implied), 2)} and {sig(max(implied), 2)}, so",
+            "either sign is possible. Over those cases the creep strain of the layer stays",
+            f"within {_signed(min(over), 1)} to {_signed(max(over), 2)} % strain of the",
+            f"steady-state line ({n.name('strain-bound')}; evaluated, and confirmed by the",
+            "solver). For scale, the tests report cracks as deep as the layer once the creep",
+            f"strain of the specimen has reached {100 * cracking:.1f} %. The time constant of",
+            f"the redistribution, {hours(float(sig(min(constants), 2)))} to",
+            f"{hours(float(sig(max(constants), 2)))} hours in these cases, does not enter the",
+            "bound.",
+        ),
         tb.figure(
-            figures.published_tests(paper.results),
+            figures.redistribution(results),
             caption=(
-                "Reduction of the minimum creep rate by pre-carburisation: published tests "
-                "[@eatonmckay2022] against a uniform layer with the earlier creep-rate ratio, "
-                "against the reduction that the deeper layer would give if it were held at its "
-                "proof stress, and against the graded layer of @sec:graded. The band is the "
-                "scatter of the as-received tests about their fit."
+                f"The {100 * history['layer_share']:.1f} % layer loaded plastically to "
+                f"{history['load']:.0f} MPa with a tensile ratio of "
+                f"{sig(history['tensile_ratio'])} and a creep strength ratio of "
+                f"{sig(history['strength_ratio'])}, from the solver. Left: stress in "
+                "each bar over the applied stress, with the single-point bound of @eq:single "
+                "on the layer and the steady states (logarithmic time axis). Right: creep "
+                "strain of each bar beyond the steady-state line, with the redistribution "
+                "allowance (shaded)."
             ),
-            label="fig:published",
+            label="fig:redistribution",
         ),
         text(
-            "**The deeper layer.** The measured reductions are",
-            f"{sig(min(r['measured_reduction'] for r in thick), 2)} to",
-            f"{sig(max(r['measured_reduction'] for r in thick), 2)}, all above the scatter band",
-            "of the as-received tests. They need a layer that is",
-            f"{sig(min(ratios))} to {sig(max(ratios))} times stronger in creep than the bulk",
-            "(@tbl:published), which is a creep-rate ratio of",
-            f"{float(sig(min(rate_ratios), 2)):.0f} to {float(sig(max(rate_ratios), 2)):.0f} at",
-            f"one stress, and a layer stress of {float(sig(min(stresses), 2)):.0f} to",
-            f"{float(sig(max(stresses), 2)):.0f} MPa. Three other published numbers for the",
-            "same layer are of that size. Its peak hardness is",
-            f"{sig(thick[0]['hardness_ratio'])} times that of the bulk. Its 0.2 % proof stress,",
-            f"{study['layer_proof_stress']:.0f} MPa from tests on hollowed specimens, is",
-            f"{sig(study['proof_stress_ratio'])} times the",
-            f"{study['proof_stress_as_received']:.0f} MPa of the cast as received. And the",
-            "proof stress of the carburised creep specimens themselves,",
-            f"{specimen['measured'][0]:.0f} to {specimen['measured'][1]:.0f} MPa with a mean of",
-            f"{specimen['measured_mean']:.0f} MPa, is what a layer",
-            f"{sig(specimen['tensile_ratio'], 2)} times stronger than the bulk in tension would",
-            "give, if the bulk is unchanged by the treatment (@tbl:data). So for this",
-            "condition a uniform layer about twice as strong in creep as the bulk describes",
-            "the measured rates, and about twice is also what its hardness and its tensile",
-            "strength suggest. A layer held at its proof stress would give a reduction that",
-            f"falls with test stress, from {sig(max(at_proof), 2)} to {sig(min(at_proof), 2)};",
-            "the measured reductions show no such fall.",
+            "@fig:redistribution shows the largest transient that these values allow at",
+            f"{history['load']:.0f} MPa. The creep strains of the two bars leave the",
+            "steady-state line in opposite directions and stay inside the allowance of",
+            f"{_percent(history['allowance'])} %. The solution of @eq:single lies above the",
+            f"two-bar stress, as {n.name('upper-bound')} requires, by no more than",
+            f"{sig(history['largest_gap_to_single_point'], 2)} MPa: with the steady-state",
+            "stress of the structure as its primary stress, the single-point equation is",
+            "here almost exact (observed in the solver).",
         ),
         text(
-            "**An earlier value.** The one creep-rate ratio for the layer that this work",
-            f"found in earlier sources is {earlier['creep_rate_ratio']:.0f}. The author's thesis",
-            "quotes it from a report that is not public, where it came from a single hollow",
-            f"specimen that was {100 * earlier['specimen_layer_share']:.0f} % layer and crept",
-            f"{earlier['specimen_reduction']} times more slowly than uncarburised material",
-            "[@cakstins2020]. With that test's exponent it is a creep strength ratio of",
-            f"{sig(earlier['strength_ratio'])}. A layer of that strength on the solid specimens",
-            f"would lower the creep rate by {sig(thick[0]['reduction_with_earlier_ratio'])},",
-            "inside the scatter band of the as-received tests, and would not account for what",
-            "was measured (@fig:published). The two sets of tests, read with the same model,",
-            f"differ by {sig(min(ratios) / earlier['strength_ratio'], 2)} to",
-            f"{sig(max(ratios) / earlier['strength_ratio'], 2)} times in creep strength and by",
-            "one to two orders of magnitude in creep rate. Cast, treatment and layer share",
-            "all differ between them, and each is a uniform reading of a graded layer",
-            "(@sec:graded). Tests on one cast and one treatment with the layer share varied,",
-            "by the specimen's diameter or by hollowing it, would show directly whether the",
-            "reduction follows $(phi_1 + phi_2 rho)^n$ with one $rho$.",
+            f"For {n.name('many-bars')} the layer was cut into {loading['slices']} rings on a",
+            "core, with a creep strength taken in proportion to the published hardness (an",
+            "assumption, used here only to make a test case) and a tensile ratio of",
+            f"{sig(graded['surface_tensile_ratio'])} at the surface. The spread of",
+            f"the over-strains is {_percent(graded['spread'], 2)} % strain, and the largest",
+            "departure of a creep strain from the steady-state line in the solver's history",
+            f"is {_percent(graded['largest_departure_from_line'], 2)} %. The stress of",
+            f"{count(graded['slices_whose_stress_turns'])} slices inside the layer rises and",
+            "then falls, by up to",
+            f"{sig(graded['largest_stress_beyond_its_ends'], 1)} MPa: small, but one-way",
+            "movement is a property of two bars.",
         ),
         text(
-            "**The shallow layer.** The single test gave a reduction of",
-            f"{sig(thin['measured_reduction'], 2)} with a layer of only",
-            f"{100 * thin['layer_share']:.1f} % of the section. To explain it the layer would",
-            f"have to be {sig(thin['strength_ratio_needed'], 2)} times stronger in creep than the",
-            f"bulk and carry about {float(sig(thin['layer_stress_needed'], 2)):.0f} MPa,",
-            f"{sig(thin['layer_stress_needed'] / study['layer_proof_stress'], 2)} times the",
-            "proof stress quoted for the layer; its peak hardness is",
-            f"{sig(thin['hardness_ratio'])} times that of the bulk. With the layer at that proof",
-            f"stress the reduction would be {sig(thin['reduction_with_layer_at_proof'], 3)}.",
-            "Shedding load to a layer of the measured depth cannot explain this test with",
-            "any credible layer strength. It is one test, and one test in a cast with the",
-            "scatter shown proves little; but the size of the gap makes it worth repeating.",
+            "**The creep strength that the published rates imply.** The creep rate of the",
+            "layer is read in practice from the secondary creep rate of carburised",
+            "specimens, with the layer taken as uniform [@hughes2019], and the steady state",
+            f"({n.name('norton')}, Appendix A) is the formula for that reading: a uniform",
+            "layer lowers the",
+            "creep rate of the specimen by $R = (phi_1 + phi_2 rho)^n$. The",
+            f"{count(len(thick))} tests on the deeper layer, with rates lower than as received",
+            f"by factors of {sig(min(reductions), 2)} to {sig(max(reductions), 2)}, then imply",
+            f"$rho$ between {sig(min(implied), 2)} and {sig(max(implied), 2)}",
+            "(@tbl:published). The one test on the shallow layer would need",
+            f"$rho = {sig(thin['strength_ratio_needed'], 2)}$ and a layer stress of about",
+            f"{float(sig(thin['layer_stress_needed'], 2)):.0f} MPa, which is not credible:",
+            "that test is outside the model. These values are a reading and not a finding,",
+            "and four things limit them.",
         ),
-        text(
-            "**What can and cannot be concluded.** For the heavier treatment the published",
-            "creep rates, hardness and proof stresses fit one picture: a layer about twice as",
-            "strong as the bulk, in creep as in tension. For the lighter treatment they do",
-            "not fit any uniform layer. The model leaves things out that bear on both. The",
-            "oxide scale and the metal it consumed are ignored. The layer is graded, and its",
-            "hardened zone may carry load beyond the depth at which hardness has fallen to",
-            "120 %; @sec:graded takes this up. The authors suggest the harder layer and a",
-            "possible compressive residual stress in it. In this model a residual stress is a",
-            "mismatch strain: it changes the start of the dwell and not the steady state, so",
-            "it cannot change the minimum creep rate. The authors also cite a study that",
-            "found no effect of thermal ageing alone during the shorter treatment.",
+        bullets(
+            "*What is called the layer.* The implied excess strength is inversely "
+            "proportional to the share taken as layer: "
+            "$rho - 1 = (R^(1\\/n) - 1) \\/ phi_2$. The depth used is the published one, at "
+            "120 % of the bulk hardness; for plant components a depth of 0.25 to 1 mm is "
+            "quoted at 10 % above the bulk hardness [@hughes2019]. The bounds of "
+            "@sec:results do not depend on this choice; the implied ratio does.",
+            "*Ageing.* The reference rates are from specimens as received, not from "
+            "specimens given the same thermal history without the gas. The authors of the "
+            "tests cite a study that found no change in creep properties from that "
+            "history alone [@eatonmckay2022]; no such control is among the tests read here, "
+            "so a part played by ageing cannot be excluded.",
+            "*The minimum creep rate.* It is the steady state of an intact layer only. The "
+            "layer may crack before the minimum is reached, and a cracked layer does not "
+            "carry its share.",
+            "*Hardness.* The layer's peak hardness "
+            f"({sig(thick[0]['hardness_ratio'], 2)} times the bulk) and proof stress "
+            f"({sig(study['proof_stress_ratio'], 2)} times) are of the size of the implied "
+            "$rho$, but creep strength in proportion to hardness is an assumption without "
+            "support. One public case where strength in tension does not carry over to "
+            "creep: Type 316H pre-compressed to 8 % has a proof stress at 550 °C of about "
+            "257 MPa against 170 MPa as received, while its creep curve at 300 MPa shows a "
+            "secondary rate lower by a factor of about two [@mehmanparast2013], which for an "
+            "exponent near 10 is less than 10 % in creep strength (the rate ratio was read "
+            "from their Fig. 1(b) for this paper; the as-received specimen had itself "
+            "strained about 4 % on loading). That is hardening by cold work and not by "
+            "carbon: it shows only that the step from hardness to creep strength needs its "
+            "own evidence.",
         ),
     ]

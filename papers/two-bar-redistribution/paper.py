@@ -25,20 +25,21 @@ import opening
 from sections import (
     appendix_lean,
     appendix_proofs,
-    assessment,
+    appendix_tests,
     findings,
     front,
-    graded,
     introduction,
-    numbers,
+    limits,
     setting,
     statement,
     tests,
 )
 
-# In reading order: the setting (the model and what is known), the new results, then the
-# published tests and the numbers. The statement on AI use closes the body, just before the
-# references. Appendix A proves the supporting results; Appendix B lists the Lean statements.
+# In reading order: the model and the three known results that carry the proofs, the three
+# theorems with their comparison against the classical energy theorems, the published
+# specimens, and the limits. The statement on AI use closes the body, just before the
+# references. Appendix A holds the other statements of the model and what is not in Lean,
+# Appendix B lists the Lean statements, and Appendix C the published values and the cases.
 BODY = (
     front,
     opening,
@@ -46,12 +47,10 @@ BODY = (
     setting,
     findings,
     tests,
-    numbers,
-    graded,
-    assessment,
+    limits,
     statement,
 )
-APPENDICES = (appendix_proofs, appendix_lean)
+APPENDICES = (appendix_proofs, appendix_lean, appendix_tests)
 
 
 def build() -> tb.Report:

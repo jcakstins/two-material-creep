@@ -52,9 +52,12 @@ def section(paper: Context) -> list:
             "the theorems on every case it computes.",
         ),
         text(
-            "**Data from the literature.** The published creep rates were read from the",
-            "tables of the authors' accepted manuscript of [@eatonmckay2022] by the AI model.",
-            "They have not been checked against the journal version by a person.",
+            "**Data and reading of the literature.** The published creep rates were read from",
+            "the tables of the authors' accepted manuscript of [@eatonmckay2022] by the AI",
+            "model. They have not been checked against the journal version by a person. The",
+            "account of [@boylespence1983], [@hyde1996], [@hughes2019] and",
+            "[@mehmanparast2013] given here is the AI model's reading of those texts,",
+            "prompted by a literature review that the author directed.",
         ),
         text(
             "**How to repeat the verification.** With the repository of @tbl:versions checked",

@@ -1,11 +1,11 @@
-"""The paper's numbered results: lemmas, propositions, theorems and corollaries.
+"""The paper's numbered results: a lemma, propositions and theorems.
 
-They are declared once, in the order they appear: first the supporting results of Section 2,
-which are known or follow in a few lines and are proved in Appendix A, then the new results
-of Section 3. From that one list come the numbers ("Theorem 4"), the statement blocks, and
-the list in Appendix B that ties each result to the Lean statements behind it. The build stops
-if a Lean statement is cited that does not exist or is not proved, or if a statement of the
-Lean development is cited nowhere.
+They are declared once, in the order they appear. Three known results carry the proofs
+(Section 2); the three theorems are the paper's claims (Section 3); four more statements of the
+same model are known or immediate (Appendix A). From that one list come the numbers
+("Theorem 4"), the statement blocks, and the list in Appendix B that ties each result to the
+Lean statements behind it. The build stops if a Lean statement is cited that does not exist
+or is not proved, or if a statement of the Lean development is cited nowhere.
 """
 
 from __future__ import annotations
@@ -18,15 +18,15 @@ from sources import Statement
 @dataclass(frozen=True)
 class Result:
     key: str
-    kind: str  # "Lemma", "Proposition", "Theorem" or "Corollary"
+    kind: str  # "Lemma", "Proposition" or "Theorem"
     title: str
     lean: tuple[str, ...]  # IDs of the Lean statements it rests on; empty if derived by hand
     by_hand: str = ""  # what, if anything, is derived in the paper and not in Lean
-    standing: str = "new"  # "setting": known or a few lines, proved in Appendix A; or "new"
+    # "known": in the literature, or immediate from it. "new": not found in the sources read.
+    standing: str = "known"
 
 
-# In order of appearance. Section 2 states the supporting results and Appendix A proves them;
-# Section 3 states and proves the new ones.
+# In order of appearance.
 DECLARED = (
     Result(
         "comparison",
@@ -34,62 +34,56 @@ DECLARED = (
         "Comparison principle",
         (),
         "Machine-checked in the earlier project (its statement O1) and used from there.",
-        standing="setting",
     ),
-    Result("reduction", "Proposition", "One relaxation equation", ("R1", "R2"), standing="setting"),
-    Result(
-        "one-way", "Theorem", "The stresses move one way", ("S1", "S6", "S7"), standing="setting"
-    ),
-    Result("partner", "Proposition", "A partner that creeps faster", ("S5",), standing="setting"),
-    Result(
-        "norton",
-        "Proposition",
-        "Norton creep: steady state and the matching condition",
-        ("N1", "N2", "N3"),
-        "Part (iii), the time constant, is derived with the computer-algebra system and "
-        "checked against the solver. It is not in Lean.",
-        standing="setting",
-    ),
-    Result(
-        "displacement",
-        "Proposition",
-        "Displacement control",
-        ("N4", "N5"),
-        "Part (iii), that the damage of bar 2 falls as the partner creeps faster, is derived "
-        "by hand, with the derivative identity checked by the computer-algebra system and the "
-        "conclusion checked against the solver. It is not in Lean.",
-        standing="setting",
-    ),
-    Result(
-        "graded-steady", "Proposition", "Norton creep in many bars", ("M4",), standing="setting"
-    ),
+    Result("reduction", "Proposition", "One relaxation equation", ("R1", "R2")),
+    Result("one-way", "Proposition", "The stresses move one way", ("S1", "S6", "S7")),
     Result(
         "strain-bound",
         "Theorem",
-        "Creep strain stays within one follow-up strain of the steady-state line",
+        "Two bars: creep strain within one follow-up strain of the steady-state line",
         ("S2",),
+        standing="new",
     ),
     Result(
         "many-bars",
         "Theorem",
-        "Many bars: everything stays within the spread of the start",
+        "Many bars: everything within the spread of the start",
         ("M1", "M2", "M3"),
+        standing="new",
     ),
     Result(
         "upper-bound",
         "Theorem",
         "The single-point equation with primary load is an upper bound",
         ("S3", "S4"),
+        standing="new",
+    ),
+    Result("partner", "Proposition", "A partner that creeps faster", ("S5",)),
+    Result(
+        "norton",
+        "Proposition",
+        "Norton creep: steady state, matching condition, time constant",
+        ("N1", "N2", "N3", "M4"),
+        "Part (iii), the time constant, is derived with the computer-algebra system and "
+        "checked against the solver. It is not in Lean.",
+    ),
+    Result(
+        "displacement",
+        "Proposition",
+        "No load",
+        ("N4", "N5"),
+        "That the damage of bar 2 falls as the partner creeps faster is derived by hand "
+        "(Appendix A), with the derivative identity checked by the computer-algebra system "
+        "and the conclusion checked against the solver. It is not in Lean.",
     ),
     Result(
         "uniform-equivalent",
-        "Theorem",
-        "The uniform layer that replaces a graded one",
-        ("G1", "G2"),
+        "Proposition",
+        "A uniform layer in place of a graded one",
+        ("G1", "G2", "G3", "G4"),
     ),
-    Result("other-averages", "Proposition", "Two other averages lie either side", ("G3", "G4")),
 )
-assert all(result.standing in ("setting", "new") for result in DECLARED)
+assert all(result.standing in ("known", "new") for result in DECLARED)
 
 
 class Numbered:
@@ -143,8 +137,16 @@ class Numbered:
         body[-1] = f"{body[-1]} {tail}"
         return "\n>\n".join("> " + paragraph for paragraph in body)
 
+    def line(self, key: str, sentence: str) -> str:
+        """A result stated in running text: its number and title, the sentence, and the Lean
+        statements it rests on. For the results that are known or immediate."""
+        _, result = self._results[key]
+        tail = f" *[Lean: {self.lean(key)}]*" if result.lean else ""
+        return f"**{self.name(key)} ({result.title}).** {' '.join(sentence.split())}{tail}"
+
     def standing(self, key: str) -> str:
-        """ "setting" for a supporting result proved in Appendix A, "new" for a finding."""
+        """ "known" for a result that is in the literature or immediate from it, "new" for
+        one that was not found in the sources read."""
         return self._results[key][1].standing
 
     def by_hand(self, key: str) -> str:
