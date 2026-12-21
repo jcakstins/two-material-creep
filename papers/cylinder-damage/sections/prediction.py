@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import tabard as tb
 
+import figures
 from context import Context
 from facts import SPINDLER_HIGH, SPINDLER_LOW, facts, span
 from wording import bullets, count, sig, text
@@ -48,6 +49,17 @@ def section(paper: Context) -> list:
             "through its carburised layer at a hoop creep strain of the outer surface of",
             f"{span(f.hoop_strains())} %, against {span(f.uniaxial_strain, 3)} % creep strain",
             "for the same in a uniaxial test.",
+        ),
+        tb.figure(
+            figures.prediction(f),
+            caption=(
+                "The prediction by published multiaxial ductility factor: the range over the "
+                "tubes and treatments, with the value of the factor at the free surface. The "
+                "pair of constants advised for a carburised layer [@chevalier2018] is in the "
+                "accent colour. The band is the creep strain for the same in the uniaxial "
+                "tests."
+            ),
+            label="fig:prediction",
         ),
         text(
             "An interrupted creep test on a pressurised carburised tube, sectioned as the",
