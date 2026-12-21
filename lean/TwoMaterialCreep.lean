@@ -6,3 +6,4 @@ public import TwoMaterialCreep.Graded
 public import TwoMaterialCreep.Damage
 public import TwoMaterialCreep.Cylinder
 public import TwoMaterialCreep.RoundBar
+public import TwoMaterialCreep.CyclicDwell

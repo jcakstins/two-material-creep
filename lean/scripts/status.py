@@ -36,6 +36,7 @@ FILES = [
     "TwoMaterialCreep/Damage.lean",
     "TwoMaterialCreep/Cylinder.lean",
     "TwoMaterialCreep/RoundBar.lean",
+    "TwoMaterialCreep/CyclicDwell.lean",
 ]
 NAMESPACE = "TwoMaterialCreep"
 # An optional docstring, then `theorem name`, then the signature up to the first ` :=`
