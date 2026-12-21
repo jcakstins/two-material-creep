@@ -54,7 +54,9 @@ def section(paper: Context) -> list:
         ),
         bullets(
             "Slices that strain together share one creep strain to within an elastic "
-            "strain [@cakstins2026b], and in the steady state a stronger layer carries more "
+            "strain [@cakstins2026b], as the standard estimate of the redistribution strain "
+            "would suggest [@webster1994, Section 3.4.2], and in the steady state a stronger "
+            "layer carries more "
             "stress while it creeps at the rate of the section [@hyde1996], so its strength "
             "does not protect it: a thick section creeps at the rate of its bulk while the "
             "ductility at its surface is lower [@chevalier2014].",

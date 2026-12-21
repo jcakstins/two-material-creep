@@ -66,6 +66,10 @@ def section(paper: Context) -> list:
             "the extra deflection during redistribution lies between two multiples of an "
             "elastic energy [@boylespence1983, Sections 8.1 to 8.3]. @sec:prior compares "
             "these with the bounds here and says where they are tighter.",
+            "*The size of the redistribution strain.* Reference stress estimates put the "
+            "extra creep strain of redistribution at about an elastic strain for a beam and "
+            "a thick cylinder [@webster1994, Section 3.4.2]. The bounds here are exact "
+            "statements of that kind for each bar; the order of magnitude is not a finding.",
             "*The single-point equation.* The relaxation equation with primary load and a "
             "follow-up factor, and the total strain it gives, a steady creep strain plus "
             "$Z - 1$ times the elastic strain of the stress drop, are given for the "

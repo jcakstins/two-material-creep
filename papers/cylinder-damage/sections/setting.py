@@ -58,7 +58,8 @@ def section(paper: Context) -> list:
             """In the steady state $r dot(u)$ is the same at every radius, where $u$ is the
             radial displacement, so the equivalent creep strain rate at radius $r$ follows
             from the hoop strain rate of the outer surface by @eq:record, whatever the wall
-            is made of [@boyle1983]. A measurement of the diameter records the creep strain
+            is made of [@boyle1983; @webster1994, Section 3.2]. A measurement of the diameter
+            records the creep strain
             rate at every depth.""",
         ),
         tb.equation(
