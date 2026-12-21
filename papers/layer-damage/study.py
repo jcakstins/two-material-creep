@@ -201,6 +201,10 @@ def uniform_layer_damage() -> dict:
     return {"stress_exponent": SMDE.stress_exponent, "rows": rows}
 
 
+# The load (MPa) and creep strength ratio of the case whose history the paper draws.
+SHOWN = (240.0, 2.0)
+
+
 def carburised_in_service() -> dict:
     """A layer that hardens while the section is under load, against a specimen carburised
     first and loaded after. Loaded while alike, the layer starts at the mean stress and gains
@@ -209,6 +213,7 @@ def carburised_in_service() -> dict:
     shares = np.array([1.0 - share, share])
     moduli = np.full(2, tests.MODULUS_AS_RECEIVED)
     rows = []
+    curves = {}
     for load, strength in itertools.product((100.0, 240.0), (1.75, 2.0, 2.27)):
         final = BULK_COEFFICIENT * np.array([1.0, strength**-N])
         steady = norton_steady(load, shares, final, N)
@@ -228,6 +233,13 @@ def carburised_in_service() -> dict:
             gained = history.total_strain - history.total_strain[0]
             lag = gained - history.creep_strain[1]
             lags[label] = {"largest": float(lag.max()), "least": float(lag.min())}
+            if (load, strength) == SHOWN:
+                # one case kept as a curve for the figure: about eighty points of it
+                kept = np.unique(np.linspace(0, len(gained) - 1, 80).round().astype(int))
+                curves[label] = {
+                    "specimen_creep_strain": gained[kept].tolist(),
+                    "lag": lag[kept].tolist(),
+                }
         rows.append(
             {
                 "load": load,
@@ -237,7 +249,8 @@ def carburised_in_service() -> dict:
                 "lag": lags,
             }
         )
-    return {"layer_share": share, "rows": rows}
+    shown = {"load": SHOWN[0], "strength_ratio": SHOWN[1], "curves": curves}
+    return {"layer_share": share, "rows": rows, "shown": shown}
 
 
 def _sideways(history, load: float, steady: np.ndarray) -> dict:

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import tabard as tb
 
+import figures
 import tables
 from context import Context
 from facts import facts, signed, span
@@ -25,6 +26,7 @@ def section(paper: Context) -> list:
     ]
     assert f.specimen_over_plant > min(strains), "larger than the smallest strain with cracks"
     in_elastic_strains = [row["lag_bound"] * results["modulus"] / row["load"] for row in rows]
+    shown = results["carburised_in_service"]["shown"]
     return [
         "## A layer that forms under load {#sec:service}",
         text(
@@ -66,6 +68,17 @@ def section(paper: Context) -> list:
             "ended at the bound to the figures shown (@tbl:service).",
         ),
         tables.service(results),
+        tb.figure(
+            figures.lag(results, f.precarburised),
+            caption=(
+                f"A layer of {sig(shown['strength_ratio'], 3)} times the creep strength of the "
+                f"bulk that hardens under a held {shown['load']:.0f} MPa, at three rates of "
+                "hardening (solver): its creep strain falls behind that of the specimen and "
+                "stops at the bound of @eq:lag. The band is the range of the start "
+                "over-strain of the layer of a specimen carburised before loading (Part II)."
+            ),
+            label="fig:lag",
+        ),
         text(
             "**What it is worth.** The lag is proportional to the load, here",
             f"{span(in_elastic_strains)} times the elastic strain $P \\/ E$ of the section:",
