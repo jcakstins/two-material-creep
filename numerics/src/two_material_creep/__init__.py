@@ -7,12 +7,14 @@ Materials, creep laws, ductility and the single-point dwell come from `creep_num
     graded           a layer whose hardness falls with depth, cut into slices
     damage           creep damage in each bar, and a layer that hardens under load
     cylinder         a pressurised cylinder with a graded wall: steady state and solver
+    cyclic           a layered section cycled with a tensile dwell (dimensionless units)
     precarburised_tests  published creep tests on pre-carburised steel
     carburised_316h  an earlier set of values for 316H with a carburised layer, with sources
 
 Units: stress in MPa, time in hours, strain as a fraction, temperature in °C, length in mm.
 """
 
+from . import cyclic
 from .bars import Bars, BarsHistory, load_together, norton_steady, over_strains, proof_stress
 from .cylinder import (
     CylinderHistory,
@@ -68,6 +70,7 @@ __all__ = [
     "creep_cylinder",
     "creep_round_bar",
     "creep_strain_from_measured",
+    "cyclic",
     "harden_under_load",
     "load_together",
     "loading_mismatch",
