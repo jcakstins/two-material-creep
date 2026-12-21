@@ -64,7 +64,7 @@ def redistribution(results: dict):
     left.set_xlim(1e-4, hours[-1] / constant)
     left.set_ylim(0.5, 2.7)
     left.set_xlabel("Time / time constant")
-    left.set_ylabel("Stress / applied stress")
+    left.set_ylabel(r"Stress over the mean stress, $\sigma_i / P$")
     handles, labels = left.get_legend_handles_labels()
     left.legend(
         handles[:2],

@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import models
 import tabard as tb
 
+import sources
 from context import Context
 from wording import text
 
@@ -19,6 +21,7 @@ def section(paper: Context) -> list:
             "In the application bar 1 is the bulk and bar 2 the layer. The bars carry the mean",
             "stress $P$ between them and have one total strain:",
         ),
+        tb.figure(models.two_bars(sources.KIT), caption=models.TWO_BARS, label="fig:model"),
         tb.equation(
             "phi_1 sigma_1 + phi_2 sigma_2 = P, quad "
             "sigma_1 / E_1 + c_1 = sigma_2 / E_2 + c_2 + m, quad D^+ c_i = f_i (sigma_i), quad "

@@ -144,6 +144,25 @@ def transient() -> dict:
     return {"rows": rows}
 
 
+def loops() -> dict:
+    """The first cycles and the steady cycle of the bulk and of the surface slice of the
+    layer, for the schematic that opens the paper."""
+    strain_range, time = 4.0, dwell_length(RELAXED[1])
+    slices = []
+    for yield_stress, factor in ((1.0, 1.0), (SURFACE_YIELD, RATE_FACTOR)):
+        history = cyclic.cycle_slices([yield_stress], [factor], strain_range, time, 50, N)
+        slices.append(
+            {
+                "yield": yield_stress,
+                "start": history.start[:, 0].tolist(),
+                "drop": history.creep[:, 0].tolist(),
+                "bottom": history.bottom[:, 0].tolist(),
+                "steady_start": float(cyclic.steady_start(yield_stress, strain_range)),
+            }
+        )
+    return {"strain_range": strain_range, "slices": slices}
+
+
 def region_map() -> dict:
     """Steady creep strain per cycle of a slice over the bulk's, on a grid of strain range
     and yield stress, for the two dwell lengths."""
@@ -238,6 +257,7 @@ def run() -> dict:
         "one_dwell": one_dwell(),
         "cycle": cycle(),
         "transient": transient(),
+        "loops": loops(),
         "map": region_map(),
         "follow_up": follow_up(),
         "hardening": hardening(),

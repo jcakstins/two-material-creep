@@ -3,8 +3,10 @@ known or follow in a line or two, so each is given with its reason and without a
 
 from __future__ import annotations
 
+import models
 import tabard as tb
 
+import sources
 from context import Context
 from facts import span
 from wording import bullets, sig, text
@@ -28,6 +30,7 @@ def section(paper: Context) -> list:
             "slices carry the mean stress $P$ between them and have one total strain",
             "$epsilon$:",
         ),
+        tb.figure(models.graded_bar(sources.KIT), caption=models.GRADED_BAR, label="fig:model"),
         tb.equation(
             "sum_i phi_i sigma_i = P, quad sigma_i / E_i + c_i + m_i = epsilon, quad "
             "D^+ c_i = f_i (sigma_i), quad c_i (0) = 0",

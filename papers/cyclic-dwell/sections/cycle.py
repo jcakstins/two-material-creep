@@ -72,13 +72,13 @@ def section(paper: Context) -> list:
             figures.cycle(f),
             caption=(
                 "The steady cycle of a slice under strain control, against its yield stress, "
-                "for strain ranges of 3, 4 and 6 bulk yield strains. Stresses are over the "
-                "bulk yield stress. Left: start-of-dwell stress. Lines are @eq:steady; filled "
+                "for strain ranges of 3, 4 and 6 bulk yield strains. Left: start-of-dwell "
+                "stress. Lines are @eq:steady; filled "
                 "points are the solver after "
                 f"{f.results['cycle']['cycles']} cycles, where the hardest slices at a range "
                 "of 3 are still falling towards zero; open squares are a hardening law in "
                 "place of perfect plasticity. Right: creep strain per cycle over the bulk's, "
-                "in the same colours, for a dwell in which the bulk relaxes to 0.7 of its "
+                "for a dwell in which the bulk relaxes to 0.7 of its "
                 "yield stress. The scale is logarithmic and stops at 0.0001."
             ),
             label="fig:cycle",
@@ -101,21 +101,6 @@ def section(paper: Context) -> list:
             f"starts no higher than the bulk, and {n.name('more')} where it starts at least",
             "$k^(1 \\/ n)$ times higher.",
         ),
-        tb.figure(
-            figures.regions(f),
-            caption=(
-                f"{n.name('regions')} as a map. Grey: the slice has less creep strain per "
-                "cycle than the bulk for every dwell length. Blue: more for every dwell "
-                "length. Between them the answer depends on the dwell length; the dotted "
-                "and dashed lines are equal creep strain for dwells in which the bulk relaxes "
-                "to 0.9 and 0.7 of its yield stress. The blue line is the slice with the "
-                "highest start-of-dwell stress. The creep strength of a slice is taken to "
-                "rise with its yield stress, to "
-                f"{sig(f.strength_ratio, 3)} times the bulk's at the surface (assumed). The "
-                "top axis uses the proof stress and modulus of [@eatonmckay2022]."
-            ),
-            label="fig:regions",
-        ),
         text("**What follows for a carburised layer.** Four things, all from the model."),
         bullets(
             "*Three ranges of strain.* With the proof stresses and modulus of the cast of "
@@ -131,6 +116,23 @@ def section(paper: Context) -> list:
             "material with a start-of-dwell stress of half its cyclic stress range. What "
             "the slices add is which part of the layer is ahead at each strain range, and "
             "that the surface is the last.",
+        ),
+        tb.figure(
+            figures.regions(f),
+            caption=(
+                f"{n.name('regions')} as a map. Grey: the slice has less creep strain per "
+                "cycle than the bulk for every dwell length. Blue: more for every dwell "
+                "length. Between them the answer depends on the dwell length; the dotted "
+                "and dashed lines are equal creep strain for dwells in which the bulk relaxes "
+                "to 0.9 and 0.7 of its yield stress. The blue line is the slice with the "
+                "highest start-of-dwell stress. The creep strength of a slice is taken to "
+                "rise with its yield stress, to "
+                f"{sig(f.strength_ratio, 3)} times the bulk's at the surface (assumed). The "
+                "top axis uses the proof stress and modulus of [@eatonmckay2022]."
+            ),
+            label="fig:regions",
+        ),
+        bullets(
             "*The worst slice can be below the surface.* At a strain range of three bulk "
             "yield strains the slice with a yield stress of 1.5 has "
             f"{sig(f.solver(3.0, 'solver_creep_over_bulk', 1.5), 2)} times the creep strain "

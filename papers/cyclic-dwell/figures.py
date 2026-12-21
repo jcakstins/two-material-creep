@@ -12,6 +12,7 @@ from operator import mul, truediv
 
 import numpy as np
 import tabard as tb
+from matplotlib.lines import Line2D
 
 from facts import Facts
 from sources import KIT
@@ -24,6 +25,11 @@ BAND = "#E6E9EE"
 
 # The strain ranges drawn, in bulk yield strains, with the colour of each.
 SHOWN = ((3.0, ACCENT), (4.0, MUTED), (6.0, CONTEXT))
+
+
+def _range(strain_range: float) -> str:
+    """The label of a strain range, in the symbols of the paper."""
+    return rf"$\Delta\varepsilon = {strain_range:.0f}\,\varepsilon_{{yB}}$"
 
 
 def _over(scale: float, value):
@@ -64,8 +70,8 @@ def cycle(f: Facts, height: float = 0.44):
         right.plot(
             few, solver, "o", color=colour, markersize=4.5, markeredgecolor="white", clip_on=False
         )
-        peak = min(strain_range / 2, 2.9)
-        left.text(peak - 0.1, peak + 0.2, f"range {strain_range:.0f}", color=colour, ha="right")
+        x, y = {3.0: (1.95, 0.45), 4.0: (2.95, 1.95), 6.0: (2.75, 3.2)}[strain_range]
+        left.text(x, y, _range(strain_range), color=colour, ha="right", va="center")
         for other in hardening["rows"]:
             if other["strain_range"] == strain_range:
                 left.plot(
@@ -77,21 +83,40 @@ def cycle(f: Facts, height: float = 0.44):
                     markersize=5.5,
                     clip_on=False,
                 )
-    left.set_xlabel("Yield stress of the slice")
-    left.set_ylabel("Steady start-of-dwell stress")
+    left.set_xlabel(r"Yield stress of the slice, $\sigma_y / \sigma_{yB}$")
+    left.set_ylabel(r"Start-of-dwell stress, $\sigma_0^\infty / \sigma_{yB}$")
     left.set_xlim(1.0, 3.0)
-    left.set_ylim(0.0, 3.4)
+    left.set_ylim(0.0, 3.7)
+    key = [
+        Line2D([], [], color=MUTED, linewidth=2.0, label="closed form"),
+        Line2D([], [], color=MUTED, marker="o", linestyle="none", markersize=4.5, label="solver"),
+        Line2D(
+            [],
+            [],
+            markeredgecolor=MUTED,
+            markerfacecolor="none",
+            marker="s",
+            linestyle="none",
+            markersize=5.5,
+            label="hardening law",
+        ),
+    ]
+    left.legend(handles=key, loc="upper left", frameon=False, handlelength=1.4, borderaxespad=0.2)
+    for (strain_range, colour), (x, y, align) in zip(
+        SHOWN, ((2.2, 0.012, "right"), (2.95, 0.07, "right"), (2.2, 9.0, "right")), strict=True
+    ):
+        right.text(x, y, _range(strain_range), color=colour, ha=align, va="center")
     right.axhline(1.0, color=CONTEXT, linewidth=0.8, linestyle="--")
     right.text(1.05, 0.75, "the bulk", color=MUTED, ha="left", va="top")
     right.set_yscale("log")
     right.set_ylim(1e-4, 20.0)
     right.set_xlim(1.0, 3.0)
-    right.set_xlabel("Yield stress of the slice")
-    right.set_ylabel("Creep strain per cycle over the bulk's")
+    right.set_xlabel(r"Yield stress of the slice, $\sigma_y / \sigma_{yB}$")
+    right.set_ylabel("Creep strain per cycle, slice / bulk")
     return fig
 
 
-def regions(f: Facts, height: float = 0.5):
+def regions(f: Facts, height: float = 0.66):
     """The plane of strain range and slice yield stress: where the steady cycle of a slice has
     less creep strain than the bulk for every dwell length, where it has more, and between
     them the line of equal creep strain for two dwell lengths."""
@@ -133,12 +158,47 @@ def regions(f: Facts, height: float = 0.5):
     )
     ax.text(5.9, 1.3, "more than the bulk\nfor every dwell length", color=ACCENT, ha="center")
     ax.text(5.05, 2.35, "slice with the highest\nstart-of-dwell stress", color=ACCENT, va="top")
+    key = [
+        Line2D(
+            [],
+            [],
+            color=MUTED,
+            linewidth=1.0,
+            linestyle=":",
+            label="short dwell (bulk relaxes to 0.9)",
+        ),
+        Line2D(
+            [],
+            [],
+            color=MUTED,
+            linewidth=1.0,
+            linestyle="--",
+            label="longer dwell (bulk relaxes to 0.7)",
+        ),
+    ]
+    # A figure legend outside the axes: the layout makes room for it, which it does not do
+    # reliably for an axes legend anchored below the plot.
+    fig.legend(
+        handles=key,
+        title="Equal creep strain in slice and bulk",
+        loc="outside lower center",
+        ncol=2,
+        frameon=False,
+    )
+    ax.annotate(
+        "white band: depends\non the dwell length",
+        xy=(2.64, 1.6),
+        xytext=(1.3, 1.6),
+        color=MUTED,
+        va="center",
+        arrowprops={"arrowstyle": "-", "color": MUTED, "linewidth": 0.8},
+    )
     ax.set_xlim(ranges[0], ranges[-1])
     ax.set_ylim(1.0, 3.0)
-    ax.set_xlabel("Strain range in bulk yield strains")
-    ax.set_ylabel("Yield stress of the slice over the bulk's")
+    ax.set_xlabel(r"Strain range, $\Delta\varepsilon / \varepsilon_{yB}$")
+    ax.set_ylabel(r"Yield stress of the slice, $\sigma_y / \sigma_{yB}$")
     scale = 100 * f.yield_strain()
     # The figure is copied by pickling, so the two scale functions cannot be lambdas.
     top = ax.secondary_xaxis("top", functions=(partial(mul, scale), partial(_over, scale)))
-    top.set_xlabel("Total strain range for the cast of the tests (%)")
+    top.set_xlabel(r"Strain range $\Delta\varepsilon$ for the cast of the tests (%)")
     return fig
