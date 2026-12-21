@@ -187,6 +187,7 @@ available.
 | `papers/two-bar-redistribution/paper.py` | Typesets the paper from `results.json`, the Lean statement list and `refs.bib`. The text is in `sections/`, one module per section. |
 | `papers/two-bar-redistribution/note.py` | Typesets `part-2-note.pdf`, a two-page note on the findings of Parts II to IV, from the `results.json` of each part. |
 | `papers/kit/` | The look of the papers: page layouts and the STIX Two fonts. |
+| `guides/` | Reader's guides to Parts I to IV, written for a reader who knows creep but has not worked with proofs, and a background refresher with a nomenclature and derivations from first principles. They add no results. Start with `start-here-guide.pdf`. `build.py` typesets a guide from its Markdown source; `plain/` holds text copies. |
 | `mise.toml`, `.github/workflows/ci.yml` | Pinned tools and the tasks that rerun everything. |
 
 ## Rerun everything
