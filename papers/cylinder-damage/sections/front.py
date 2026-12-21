@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import opening
+
 import sources
 from context import Context
 from facts import facts, span
@@ -22,12 +24,26 @@ STATUS = (
     "Anthropic, under the author's direction (see the statement before the references)."
 )
 
+# The assumptions that the notice under the title asks a specialist to review.
+REVIEW = (
+    "**The uniaxial cracking strain of the layer** is read from mean crack depths in one "
+    "set of published tests. The deepest cracks are deeper, so the reading is not "
+    "conservative.",
+    "**The cracking rule.** A slice cracks when its equivalent creep strain reaches that "
+    "uniaxial strain times a multiaxial ductility factor. The published factors differ by "
+    "nearly a factor of two, and none was measured on carburised material.",
+    "**The tube.** Steady creep under constant pressure, Norton's law with one exponent, "
+    "creep strength proportional to hardness, the layer on the outer surface, no cracks, "
+    "elastic loading and no thermal stress.",
+)
+
 
 def section(paper: Context) -> list:
     statements = paper.sources.statements
     assert all(statement.proved for statement in statements.values())
     f = facts(paper)
     return [
+        opening.notice(REVIEW),
         "---",
         text(
             "**Abstract.** A pressurised tube with a carburised surface layer is treated as a",

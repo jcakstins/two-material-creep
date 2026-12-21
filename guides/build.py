@@ -137,7 +137,7 @@ def build(guide: Path, paper: Path):
         header["title"],
         subtitle=header["subtitle"],
         date=header["date"],
-        brand=sources.KIT,
+        brand=tb.Brand.load(sources.KIT).replace({"note": {"text": "text"}}),
         layout="paper",
         section_numbers=True,
     )

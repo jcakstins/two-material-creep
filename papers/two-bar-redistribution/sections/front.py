@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import opening
+
 import sources
 from context import Context
 from wording import text
@@ -18,12 +20,26 @@ STATUS = (
     "Anthropic, under the author's direction (see the statement before the references)."
 )
 
+# The assumptions that the notice under the title asks a specialist to review.
+REVIEW = (
+    "**The model.** Layer and bulk are bars in parallel under uniaxial stress with one total "
+    "strain: no bending, no multiaxial stress, and a layer that does not crack.",
+    "**The creep law.** The creep rate depends on stress alone and does not fall as the "
+    "stress rises: no primary or tertiary creep.",
+    "**The loading.** One constant load, with plasticity at loading only: no cycle.",
+    "**The reading of the tests.** The creep strength of the layer is read from the minimum "
+    "creep rates of solid pre-carburised bars, which an internal EDF Energy report sets "
+    "aside because the layer has probably cracked by then. Its tensile curve and modulus are "
+    "not published and are varied as ratios.",
+)
+
 
 def section(paper: Context) -> list:
     statements = paper.sources.statements
     proved = sum(statement.proved for statement in statements.values())
     assert proved == len(statements), "the abstract says that every statement is proved"
     return [
+        opening.notice(REVIEW),
         "---",
         text(
             "**Abstract.** Bars in parallel that share a load and one strain, each with its",

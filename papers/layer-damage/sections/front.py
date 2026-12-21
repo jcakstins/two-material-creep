@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import opening
+
 import sources
 from context import Context
 from facts import facts, span
@@ -22,12 +24,27 @@ STATUS = (
     "Anthropic, under the author's direction (see the statement before the references)."
 )
 
+# The assumptions that the notice under the title asks a specialist to review.
+REVIEW = (
+    "**Creep strength proportional to hardness** through the layer, with an assumed shape "
+    "of the hardness profile. There is no direct support for it, and the size of the "
+    "error of a uniform layer rests on it.",
+    "**A ductility that falls with stress** as published for another cast, applied to the "
+    "layer: the factor on the damage rate at the surface rests on it.",
+    "**A layer that forms under load** is modelled as a creep strength that rises with "
+    "time. Its bound is a theorem only when the layer hardens at once, and its ductility is "
+    "taken as that of a layer formed without load.",
+    "**No cracks, one axis, one constant load.** A cracked slice still carries its load, "
+    "and nothing treats a cycle.",
+)
+
 
 def section(paper: Context) -> list:
     statements = paper.sources.statements
     assert all(statement.proved for statement in statements.values())
     f = facts(paper)
     return [
+        opening.notice(REVIEW),
         "---",
         text(
             "**Abstract.** A carburised test bar of Type 316H steel is modelled as slices",
