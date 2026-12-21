@@ -76,14 +76,22 @@ DECLARED = (
         ("H1", "H1a"),
         "Lean proves the general comparison H1 for two creep laws and a factor $q$, and the "
         "Norton case H1a with the hypothesis written as $k^(1 \\/ n) sigma_(0 B) <= "
-        "sigma_(0 L)$. The crossover time @eq:crossover is checked by computer algebra and "
-        "is not in Lean.",
+        "sigma_(0 L)$.",
     ),
     Result(
         "less",
         "Proposition",
         "When it has less",
         ("H2",),
+    ),
+    Result(
+        "crossover",
+        "Proposition",
+        "When the creep rate of the slice overtakes the bulk's",
+        ("H4", "H4a"),
+        "Lean proves both for the closed form of Norton relaxation, which statement A4 of "
+        "Part I proves to be the solution. That the creep strain is still behind at $t_r$ "
+        "follows by integrating the two rates and is not in Lean.",
     ),
     Result(
         "scaled",

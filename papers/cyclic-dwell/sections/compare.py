@@ -7,7 +7,7 @@ import tabard as tb
 import tables
 from context import Context
 from facts import facts
-from wording import proof, sig, text
+from wording import closing, proof, sig, text
 
 
 def section(paper: Context) -> list:
@@ -48,18 +48,59 @@ def section(paper: Context) -> list:
             "have dropped further from a start that was no higher, so its stress would be",
             "below the bulk's and its creep rate no higher. It cannot get ahead.",
         ),
+        text(
+            "**Between the two.** A slice that starts between one and $k^(1 \\/ n)$ times",
+            "the bulk's stress creeps more slowly than the bulk at first. It also relaxes",
+            "more slowly, so its stress falls behind less and less, and its creep rate",
+            "overtakes the bulk's at the time",
+        ),
         tb.equation(
             "t_r = (k^((n - 1) / n) sigma_(0 L)^(1 - n) - sigma_(0 B)^(1 - n)) / "
             "((n - 1) E A (1 - k^(-1 / n)))",
             label="eq:crossover",
         ),
+        n.statement(
+            "crossover",
+            """Let bulk and slice follow Norton's law with exponent $n > 1$ and have the
+            same modulus $E$. Let the bulk creep as $A sigma^n$ and the slice $k > 1$ times
+            more slowly at the same stress. Let both start a strain-controlled dwell at
+            positive stresses. Then the creep rate of the slice is at least that of the
+            bulk exactly from the time $t_r$ of @eq:crossover onwards. The time $t_r$ is
+            positive exactly when $sigma_(0 L) < k^(1 \\/ n) sigma_(0 B)$.""",
+        ),
+        proof(
+            "At fixed strain, Norton relaxation has the closed form",
+            "$sigma^(1 - n) = sigma_0^(1 - n) + (n - 1) E A t$ (Part I, Eq. 3 with",
+            "$Z = 1$ [@cakstins2026]). Write $u_B = sigma_(0 B)^(1 - n) + (n - 1) E A t$",
+            "for the bulk and $u_L = sigma_(0 L)^(1 - n) + (n - 1) E A t \\/ k$ for the",
+            "slice, so that $sigma_B = u_B^(-1 \\/ (n - 1))$ and",
+            "$sigma_L = u_L^(-1 \\/ (n - 1))$. The slice creeps at least as fast as the",
+            "bulk when $(A \\/ k) sigma_L^n >= A sigma_B^n$, that is when",
+            "$sigma_L >= k^(1 \\/ n) sigma_B$. Raising both sides to the power $1 - n$,",
+            "which is negative and reverses the order, gives",
+            "$u_L <= k^(-(n - 1) \\/ n) u_B$, or $k^((n - 1) \\/ n) u_L <= u_B$. Both",
+            "sides are linear in $t$:",
+            end=False,
+        ),
+        tb.equation(
+            "k^((n - 1) / n) sigma_(0 L)^(1 - n) + (n - 1) E A k^(-1 / n) t <= "
+            "sigma_(0 B)^(1 - n) + (n - 1) E A t",
+            label="eq:linear",
+        ),
+        closing(
+            "Here $k^((n - 1) \\/ n) \\/ k = k^(-1 \\/ n)$, which is below one.",
+            "Collecting the terms in $t$ and dividing by $(n - 1) E A (1 - k^(-1 \\/ n))$,",
+            "which is positive, gives $t >= t_r$. The numerator of @eq:crossover is",
+            "positive when",
+            "$k^((n - 1) \\/ n) sigma_(0 L)^(1 - n) > sigma_(0 B)^(1 - n)$. Taking the",
+            "power $1 \\/ (1 - n)$ of both sides, which again reverses the order, gives",
+            "$sigma_(0 L) < k^(1 \\/ n) sigma_(0 B)$.",
+        ),
         text(
-            "**Between the two.** A slice that starts between one and $k^(1 \\/ n)$ times",
-            "the bulk's stress creeps more slowly than the bulk at first. It relaxes more",
-            "slowly too, and at the time $t_r$ of @eq:crossover its creep rate overtakes the",
-            "bulk's (computer algebra; equal moduli). Its creep strain overtakes later, or",
-            "not within the dwell. This is the crossover that the numerical study of",
-            "[@chevalier2018] reports.",
+            "Until $t_r$ the slice has the lower creep rate, so at $t_r$ its creep strain,",
+            "the integral of that rate, is still below the bulk's. Its creep strain",
+            "overtakes later, or not within the dwell. This is the crossover that the",
+            "numerical study of [@chevalier2018] reports.",
         ),
         n.statement(
             "scaled",

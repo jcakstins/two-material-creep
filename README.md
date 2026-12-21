@@ -115,7 +115,7 @@ plastic with its own yield stress and creep law, cycled with a tensile dwell.
   known; applying it slice by slice to a hard layer was not found.
 - **Untested.** No cyclic test data were available. The numbers for Type 316H come from the
   model and from the proof stresses of one published cast.
-- **19 numbered statements, all proved in Lean 4** (F1 to F9, H1 to H3a, K1 to K5).
+- **21 numbered statements, all proved in Lean 4** (F1 to F9, H1 to H4a, K1 to K5).
 
 ## Layout
 
@@ -126,7 +126,7 @@ plastic with its own yield stress and creep law, cycled with a tensile dwell.
 | `lean/TwoMaterialCreep/Graded.lean` | A graded layer against the uniform layer with average properties: statements G1 to G4. |
 | `lean/TwoMaterialCreep/Damage.lean` | Creep damage in each bar: statements D1 to D5, the statements of Part III. |
 | `lean/TwoMaterialCreep/Cylinder.lean` | A pressurised cylinder with a graded wall: statements C1 to C7, the statements of Part IV. |
-| `lean/TwoMaterialCreep/CyclicDwell.lean` | A layered section in a dwell with follow-up, a hard slice against the bulk, and the cycle: statements F1 to F9, H1 to H3a and K1 to K5, the statements of Part V. |
+| `lean/TwoMaterialCreep/CyclicDwell.lean` | A layered section in a dwell with follow-up, a hard slice against the bulk, and the cycle: statements F1 to F9, H1 to H4a and K1 to K5, the statements of Part V. |
 | `lean/TwoMaterialCreep/RoundBar.lean` | A solid round bar under axial load: statements T1 to T4, on the radial and hoop stress a layer sets up in a test bar (Part III). |
 | `lean/scripts/status.py` | Asks Lean which axioms each theorem depends on, and writes `docs/statements.md`. |
 | `docs/statements.md` | Every numbered statement with its exact Lean text and status. Generated; do not edit. |
