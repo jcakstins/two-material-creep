@@ -47,7 +47,7 @@ DECLARED = (
         "Lean proves $abs(b u(b) - r u(r)) <= M (b^2 - r^2) \\/ 2$ for a displacement $u$ "
         "whose radial and hoop strains sum to within $M$ of zero. Its use for rates in the "
         "steady state, where $M = 0$, and the factor $2 \\/ sqrt(3)$ in @eq:record are "
-        "checked by computer algebra.",
+        "derived in Appendix C.",
         standing="setting",
     ),
     Result(
@@ -57,7 +57,7 @@ DECLARED = (
         ("C5", "C6"),
         "Lean takes the form $c kappa (r) r^(-2 \\/ n)$ of the stress as a hypothesis and "
         "proves @eq:steady and the share $w_j$ of a ring from it. That this stress gives the "
-        "creep rate $c^n \\/ r^2$ is checked by computer algebra.",
+        "creep rate $c^n \\/ r^2$ is derived in Appendix C.",
         standing="setting",
     ),
     Result(
@@ -87,7 +87,7 @@ DECLARED = (
         ("C7",),
         "Lean proves the inequality in the form $sigma_r (r) <= -n c kappa (r) "
         "(r^(-2 \\/ n) - b^(-2 \\/ n)) \\/ sqrt(3)$. The division by the stress, and the "
-        "case of equality, are checked by computer algebra.",
+        "case of equality, are derived in Appendix C.",
     ),
     Result(
         "surface-damage",
@@ -95,7 +95,7 @@ DECLARED = (
         "Damage at the surface",
         (),
         "A division of the creep rate of {steady} by the ductility of {stress_state}, "
-        "checked by computer algebra and not in Lean.",
+        "derived in Appendix C and not in Lean.",
     ),
 )
 

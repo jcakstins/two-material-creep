@@ -43,8 +43,8 @@ def section(paper: Context) -> list:
             "the creep strain rate over the creep ductility, integrated over the dwell. In",
             "the steady state every slice creeps at one rate $dot(epsilon)^*$ under a stress",
             "$sigma_i^*$, which for Norton creep $A_i sigma^n$ is proportional to the creep",
-            "strength $kappa_i = A_i^(-1\\/n)$. Part II [@cakstins2026b] bounds the approach",
-            "to it by the elastic over-strains at the start of the dwell:",
+            "strength $kappa_i = A_i^(-1\\/n)$ [@hyde1996]. Part II [@cakstins2026b] bounds",
+            "the approach to it by the elastic over-strains at the start of the dwell:",
         ),
         tb.equation(
             'q_i = (sigma_i (0) - sigma_i^*) / E_i, quad a = q_"max" - q_"min", quad '
@@ -53,7 +53,8 @@ def section(paper: Context) -> list:
         ),
         text(
             "The five statements below belong to this setting. Each is known or follows in a",
-            "line or two, none is claimed as new, and each is machine-checked (Appendix B).",
+            "few lines, none is claimed as new, and each is machine-checked (Appendix B).",
+            "Appendix C gives the steps for the last three.",
         ),
         bullets(
             n.line(

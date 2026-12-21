@@ -56,7 +56,8 @@ def section(paper: Context) -> list:
         proof(
             f"The equality is {n.name('slice-strain')} with $sigma_L (0) = P$. Its proof uses",
             "only the shared strain, so it holds while the creep law changes. The final",
-            "steady-state stress of the layer is $rho P \\/ (1 + phi (rho - 1))$.",
+            "steady-state stress of the layer is $rho P \\/ (1 + phi (rho - 1))$, the known",
+            "solution for two Norton bars [@hyde1996].",
         ),
         text(
             "**Evidence.** The algebra is the three lines above. The condition on the stress",

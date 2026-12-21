@@ -37,14 +37,14 @@ PAPERS = (
         "Stress redistribution in two-material creep",
         "two-bar-redistribution",
         sources.PAPER_PDF,
-        15,
+        16,
     ),
     (
         "III",
         "Creep damage through a carburised layer",
         "layer-damage",
         "part-3-layer-damage.pdf",
-        11,
+        12,
     ),
     (
         "IV",
@@ -58,14 +58,14 @@ PAPERS = (
         "A carburised layer under cyclic loading with dwells",
         "cyclic-dwell",
         "part-5-cyclic-dwell.pdf",
-        12,
+        13,
     ),
 )
 # Part I of the series, in its own repository: counts as published there.
 EARLIER_URL = "https://github.com/jcakstins/creep-lean"
 EARLIER_PDF = "papers/topic1-elastic-follow-up/part-1-elastic-follow-up.pdf"
 EARLIER_TITLE = "Elastic follow-up and creep damage in a dwell"
-EARLIER_PAPER_PAGES = 24
+EARLIER_PAPER_PAGES = 26
 EARLIER_STATEMENTS = 66
 # The lowest of the published multiaxial ductility factors that Part IV evaluates is stored by
 # its study under this key; the highest is the form of Kim et al., evaluated as in its facts.py.

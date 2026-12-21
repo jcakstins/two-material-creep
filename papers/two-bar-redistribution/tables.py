@@ -156,7 +156,7 @@ def prior(n: Numbered):
         (
             "Norm",
             "Energy, a weighted mean square over the body. For one slice of share $phi_i$ "
-            "it gives a stress bound that grows as $phi_i^(-1\\/2)$ (inference made here)",
+            "it gives a stress bound that grows as $phi_i^(-1\\/2)$ (derived in Appendix A)",
             "Maximum over the bars; the constant does not depend on the shares",
         ),
         (

@@ -39,7 +39,8 @@ def section(paper: Context) -> list:
             "stress-modified",
             """Let every slice creep by Norton's law with one exponent, and let the slices
             of a layer have the stress-modified ductility
-            $C dot(epsilon)^(n_1) sigma^(-m_1)$ with one constant $C$. In the steady state
+            $C dot(epsilon)^(n_1) sigma^(-m_1)$ [@spindler2006] with one constant $C$. In the
+            steady state
             the stress $sigma_i^*$ and the damage rate $dot(D)_i$ of slice $i$ stand to
             those of the uniform layer with the mean strength $overline(kappa)$, written
             with a subscript $U$, as in @eq:smde. For $m_1 >= 0$ the factor on the damage

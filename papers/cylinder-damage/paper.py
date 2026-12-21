@@ -23,6 +23,7 @@ sys.path.insert(0, str(sources.HERE.parent / "method"))
 import opening
 
 from sections import (
+    appendix_derivations,
     appendix_factors,
     appendix_lean,
     front,
@@ -47,7 +48,7 @@ BODY = (
     limits,
     statement,
 )
-APPENDICES = (appendix_factors, appendix_lean)
+APPENDICES = (appendix_factors, appendix_lean, appendix_derivations)
 
 
 def build() -> tb.Report:

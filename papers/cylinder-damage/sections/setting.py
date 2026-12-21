@@ -43,7 +43,8 @@ def section(paper: Context) -> list:
             "The other published forms used here are functions of the triaxiality",
             "$sigma_m \\/ overline(sigma)$ alone (Appendix A). Four results follow. All are",
             "known, at least for a wall of one or two materials, and none is claimed. Lean",
-            "checks them here in the form given, as the base of what follows.",
+            "checks them here in the form given, as the base of what follows. Appendix C",
+            "gives the steps for a wall of any grading.",
         ),
         n.line(
             "closed-ends",
