@@ -18,7 +18,7 @@ import sys
 import tabard as tb
 
 import sources
-from wording import bullets, sig, steps, text
+from wording import bullets, sig, text
 
 # The words and the figure on method are those that open every paper of the series.
 sys.path.insert(0, str(sources.HERE.parent / "method"))
@@ -26,8 +26,7 @@ import opening
 
 TITLE = "Machine-checked creep mechanics"
 SUBTITLE = (
-    "A research note: what four short papers on elastic follow-up and carburised "
-    "Type 316H claim, and what they do not"
+    "A research note on four short papers about elastic follow-up and carburised Type 316H steel"
 )
 DATE = "21 December 2026"
 AUTHORS = "**Janis Cakstins**"
@@ -65,9 +64,9 @@ EARLIER_STATEMENTS = 66
 # its study under this key; the highest is the form of Kim et al., evaluated as in its facts.py.
 LOWEST_FACTOR = "ductility depends on rate"
 STATUS = (
-    f"A note on the series *{sources.SERIES}*. A hobby project, not peer reviewed, from "
-    "public sources and two internal EDF Energy reports from the author's doctoral work. R5 "
-    "and R6 were not available."
+    f"This note covers the series *{sources.SERIES}*. It is a hobby project and has not been "
+    "peer reviewed. It draws on public sources and two internal EDF Energy reports from my "
+    "PhD. I did not have R5 or R6."
 )
 
 
@@ -130,128 +129,221 @@ def _body(loaded: sources.Sources) -> list:
     ]
     listed = [part_one, *others]
     return [
-        opening.notice(what="note and of the papers behind it"),
+        opening.notice(what="note and of the four papers"),
         text(
-            "**Background.** Assessment procedures for plant at high temperature, R5 among",
-            "them, work by simplifying. The constraint on a region whose stress relaxes",
-            "becomes one number, the elastic follow-up factor. A carburised surface layer",
-            "becomes a uniform material with properties of its own. Each simplification rests",
-            "on argument, experience and test. This series takes one simplification at a",
-            "time, writes it as an exact mathematical model, and asks two questions: under",
-            "which conditions does it hold, and how large is the error outside them?",
+            "**What this is.** This note summarises four short papers.",
+            "All four study one process: creep moves stress from one part of a component to",
+            "another, and creep damage follows. R5 describes how far this can go with the",
+            "elastic follow-up factor $Z$. Part I takes the simplest case. One region",
+            "relaxes with follow-up factor $Z$, and the question is how much creep damage a",
+            "dwell does. Parts II to IV apply the same idea to carburised Type 316H steel. A",
+            "carburised surface layer is harder than the metal beneath it and creeps more",
+            "slowly. The layer and the bulk must strain together, so creep moves stress into",
+            "the layer. The stress in the layer then follows the relaxation equation of Part",
+            "I, with a follow-up factor set by the areas and stiffnesses of the layer and the",
+            "bulk. Part II bounds how far this redistribution takes the creep strain from its",
+            "steady state. Part III asks what it does to creep damage in a graded layer on a",
+            "test bar. Part IV asks the same for a pressurised tube, where the stress is",
+            "multiaxial.",
         ),
         text(
-            "**How the work was done.** An AI model wrote the mathematics, and a proof",
-            "assistant called Lean checked it [@demoura2021]. A proof assistant is software",
-            "that reads a theorem and its proof in a formal language and verifies every step;",
-            "a proof with a gap is rejected. A result marked *proved in Lean* therefore",
-            "follows from its stated assumptions, whoever or whatever wrote the proof.",
-            "Whether those assumptions describe the steel is a separate question that the",
-            "software cannot answer. Each result was also compared with an independent",
-            "numerical solution and, where they exist, with published tests. The last",
-            "section of this note describes the method.",
+            "**Why.** R5 assessments simplify this process. One follow-up factor represents",
+            "a relaxing region, and a carburised layer is treated as a uniform material. For",
+            "each simplification I asked two questions. Under exactly which conditions is it",
+            "true? How large is the error when they are not met?",
         ),
         text(
-            "**Where it stands.** There are four papers. Part I treats a relaxation dwell",
-            "with elastic follow-up. Parts II to IV treat a carburised layer: as bars in",
-            "parallel, as a graded layer on a test bar, and on a pressurised tube. A review",
-            "of about thirty sources, two of them internal EDF Energy reports",
-            "[@chevalier2014; @chevalier2018], showed that much of the first drafts was",
-            "already in the literature, and that material is now cited instead of derived.",
-            "The six results below are what was not found in those sources. R5 and R6",
-            "themselves were not available, so any of the six may already be known.",
+            "**How it was done.** An AI model wrote the mathematics, and a program called",
+            "Lean checked every step of each proof [@demoura2021]. Lean is a proof assistant:",
+            "it accepts a proof only if every step follows from the ones before it. A result",
+            "marked *proved in Lean* therefore follows from its stated assumptions, and you",
+            "do not have to trust the AI model or me. Lean cannot tell whether the",
+            "assumptions describe the steel. That is an engineering judgement, and it is",
+            "where a specialist's view is most needed. I also compared each result with an",
+            "independent numerical solution, and with published tests where there were any.",
+            "The last section describes the method.",
         ),
         text(
-            "**Results.** Results 1 and 2 are theorems of the stated model. Result 3 is",
-            "proved in one case and observed numerically otherwise. Results 4 to 6 each",
+            "**What I believe is new.** The six results below are the ones I could not find",
+            "in the literature available to me. That was about thirty public sources and two",
+            "internal EDF Energy reports [@chevalier2014; @chevalier2018]. I did not have R5",
+            "or R6. Any of the six may already be known, and I would be glad to be told so.",
+            "Results 1 and 2 are proved for the model as stated. Result 3 is proved in one",
+            "case and seen in numerical solutions in the others. Results 4, 5 and 6 each",
             "depend on a further assumption, which is named. None has been confirmed by",
             "experiment.",
         ),
-        steps(
-            "**For Norton creep and a power-law ductility, the creep damage of a relaxation "
-            "dwell is a reference damage times a single function of the relaxation ratio, "
-            "and that function has one maximum** (Part I; proved in Lean). The relaxation "
-            "ratio is the stress at the end of the dwell over the stress at its start. The "
-            "creep coefficient, the follow-up factor, the start stress and the dwell length "
-            "enter only through these two quantities. The maximum gives an upper bound on "
-            "the damage of a dwell that does not contain the creep coefficient. The result "
-            "assumes one Norton exponent throughout the relaxation and no primary creep. In "
-            "the published relaxation tests most of the stress drop is primary creep, so it "
-            "describes them in form only.",
-            "**For bars in parallel under a constant load, the creep strain of each bar "
-            "stays within a fixed distance of its steady-state line at every instant: the "
-            "spread of the elastic over-strains at the start** (Part II; proved in Lean). "
-            "This holds for any creep law that does not decrease with stress, any starting "
-            "stresses and any number of bars; for more than two bars the proof assumes that "
-            "a steady state exists. With layer properties inferred from published tests on "
-            "carburised specimens, the bound is "
-            f"\u2212{sig(-min(over), 1)} to +{sig(max(over), 1)} % strain. The classical "
-            "energy theorems [@boylespence1983] bound the deflection of a whole body and "
-            "are tighter in some cases. The present bounds are for each bar, in the maximum "
-            "norm, and are obtained by ordering the stresses. For two bars the step beyond "
-            "known results is small.",
-            "**Within the model, a layer that hardens under a held load ends with less "
-            "creep strain than the section, by at most the elastic strain of the stress it "
-            "gains** (Part III; a short algebraic identity whose condition is proved in "
-            "Lean for a layer that hardens at once and was observed in a solver for gradual "
-            f"hardening). At 240 MPa the bound is {_span(lag)} % strain. A layer carburised "
-            "before loading is not so constrained and can end with more creep strain than "
-            "the section. Published tests are on specimens carburised before loading "
-            "[@hughes2019]; the result gives the sign of this one difference from a layer "
-            "formed under load, and a bound on it. It says nothing about the ductility of "
-            "such a layer.",
-            "**In the dwell model, which creep law of a scatter band gives the most damage "
-            "depends on the form of the ductility** (Part I; proved in Lean, except the "
-            "third case and the remark on tests, which are derived by hand from Lean "
-            "statements). If the ductility depends on strain rate, the most damaging law "
-            "is in general neither the fastest nor the slowest. If it depends on stress "
-            "alone, the fastest is the most damaging. If the damage rate depends on stress "
-            "alone, the slowest is. Constant-load tests on one cast do not distinguish "
-            "these forms, so the first case is a property of the assumed ductility model "
-            "and is not established for the material.",
-            "**A uniform layer with the mean creep strength of a graded layer has the same "
-            "steady creep rate but a lower stress and damage rate at the surface** (Part "
-            "III; the inequality proved in Lean, the magnitudes computed). That a uniform "
-            "layer is a simplification is known [@hughes2019]; the contribution is an "
-            "estimate of its size. If creep strength is proportional to hardness, for which "
-            "there is no direct support, the steady-state surface stress of the published "
-            f"layers is {_span(surface_stress)} times that of the uniform layer. With, in "
-            "addition, a stress-dependent ductility published for another cast, the "
-            f"surface damage rate is {_span(surface_damage)} times.",
-            "**If a published multiaxial ductility factor applies in the layer, a "
-            "carburised tube under internal pressure is predicted to reach a creep damage "
-            f"of one through its layer at a hoop creep strain of about {_span(in_a_tube)} "
-            "%** (Part IV; a model prediction, untested). In steady creep the stress ratios "
-            "at a free surface are fixed whatever the grading of the wall (proved in Lean), "
-            "so the range is that of the published factors evaluated. The constants advised "
-            "for carburised material [@chevalier2018] give its lower end. The prediction "
-            "rests on a uniaxial strain read from mean crack depths in one set of published "
-            "tests [@eatonmckay2022], which is not conservative. No test on a pressurised "
-            "carburised tube was found.",
+        text(
+            "**1. The creep damage of a relaxation dwell follows one curve, and the curve",
+            "has one maximum** (Part I; proved in Lean). In a dwell of length $T$ the stress",
+            "relaxes from $sigma_0$ to $sigma_T$ by Norton creep with follow-up factor $Z$,",
+            "so that $dot(sigma) = -(E \\/ Z) A sigma^n$. Damage is by ductility exhaustion,",
+            "with the ductility $epsilon_f = C dot(epsilon)_c^(n_1) sigma^(-m_1)$. Let",
+            "$x = sigma_T \\/ sigma_0$ and $q = 1 + m_1 - n n_1$. The damage of the dwell is",
+        ),
+        tb.equation(
+            'd_c = d_"ref" Phi(x), quad '
+            "Phi(x) = ((x^(1-n) - 1)/(n - 1))^(-n_1) integral_x^1 s^(q-1) dif s",
+            label="eq:curve",
         ),
         text(
-            "**Already in the literature,** and cited without re-derivation: the steady",
-            "state of two materials and of a graded cylinder [@hyde1996; @boylespence1983];",
-            "the relaxation equation with primary load and a follow-up factor [@hughes2019];",
-            "energy bounds on redistribution [@boylespence1983]; cracking that follows creep",
-            "strain and not rate [@hales1994; @chevalier2018]. A ductility profile that an",
-            "earlier draft read from crack depths is withdrawn.",
+            'The reference damage $d_"ref"$ is the follow-up strain $Z sigma_0 \\/ E$ divided',
+            "by the ductility at the mean strain rate $Z sigma_0 \\/ (E T)$. It does not",
+            "contain the creep coefficient $A$. For $n > 1$, $0 < n_1 < 1$ and $m_1 >= 0$,",
+            "the damage rises to a single maximum as $A$ increases and then falls. The",
+            "maximum is at the root $x^*$ of the first relation in @eq:peak. The second",
+            "relation is then a bound on the damage for any creep coefficient.",
+        ),
+        tb.equation(
+            "x^q (1 - x^(n-1)) = n_1 (n - 1) integral_x^1 s^(q-1) dif s, quad "
+            'd_c <= Phi(x^*) thin d_"ref"',
+            label="eq:peak",
         ),
         text(
-            "**Limits.** Every result is for a constant load, whereas the concern with",
-            "carburisation in assessment is cyclic [@hughes2019]. Except in result 2, creep",
-            "is Norton's law with one exponent. The layers are those of laboratory specimens",
-            "carburised before loading. Part III finds cracking insensitive to creep rate,",
-            "which is in tension with the rate-dependent ductility assumed in results 1 and",
-            "4. The proofs are machine-checked",
-            f"({EARLIER_STATEMENTS} statements in Part I, {_statements_proved()} in Parts II",
-            "to IV). The assumptions are not, and require specialist review.",
+            "The result assumes one Norton exponent and no primary creep. Primary creep",
+            "accounts for most of the stress drop in the published relaxation tests, so the",
+            "result cannot yet be compared with them.",
         ),
-        "**The papers,** each with its proofs in an appendix and in Lean:",
+        text(
+            "**2. While stress redistributes, the creep strain of each bar stays within a",
+            "fixed distance of its steady-state line** (Part II; proved in Lean). Bars in",
+            "parallel share a constant load and one total strain. Bar $i$ has modulus $E_i$",
+            "and creep strain $c_i$. Its creep rate may be any function of stress that does",
+            "not fall as the stress rises. In the steady state the stresses are $sigma_i^*$",
+            "and the common creep rate is $dot(epsilon)^*$. Let",
+            "$q_i = (sigma_i (0) - sigma_i^*) \\/ E_i$ be the elastic over-strain of bar $i$",
+            'at the start, and let $q_"max"$ and $q_"min"$ be the largest and smallest of',
+            "these. Then at every time $t$",
+        ),
+        tb.equation(
+            'q_i - q_"max" <= c_i (t) - dot(epsilon)^* t <= q_i - q_"min", quad '
+            'abs(sigma_i (t) - sigma_i^*) <= E_i (q_"max" - q_"min")',
+            label="eq:bars",
+        ),
+        text(
+            "This holds for any starting stresses and any number of bars, provided that a",
+            "steady state exists. For the published tests on carburised specimens, with layer",
+            "properties inferred from those tests, the creep strain of the layer stays within",
+            f"\u2212{sig(-min(over), 1)} to +{sig(max(over), 1)} % strain of its steady-state",
+            "line. The classical energy theorems bound the deflection of a whole body",
+            "[@boylespence1983], and they can be tighter. The bounds here apply to each bar",
+            "separately. For two bars they add little.",
+        ),
+        text(
+            "**3. A layer that hardens under load ends with less creep strain than the",
+            "section, by at most an elastic strain** (Part III; proved in Lean for a layer",
+            "that hardens all at once; seen in numerical solutions for gradual hardening). A",
+            "test bar is divided into slices with one modulus $E$ and one total strain",
+            "$epsilon$, under a mean stress $P$. The layer has area fraction $phi$. It starts",
+            "at the stress $P$ and hardens under load until its creep strength is $rho$ times",
+            "that of the bulk. Let $sigma_L$ be the stress in the layer and $c_L$ its creep",
+            "strain. While $sigma_L$ lies between $P$ and its final steady-state value,",
+        ),
+        tb.equation(
+            "0 <= epsilon (t) - epsilon (0) - c_L (t) = (sigma_L (t) - P) / E <= "
+            "(P (rho - 1) (1 - phi)) / (E (1 + phi (rho - 1)))",
+            label="eq:lag",
+        ),
+        text(
+            "The equality in @eq:lag needs only the shared strain, so it holds while the creep",
+            "law of",
+            f"the layer changes. At 240 MPa the bound is {_span(lag)} % strain. A layer that",
+            "was carburised before loading, as in the published tests [@hughes2019], can",
+            "start above its steady-state stress and end with more creep strain than the",
+            "section. The result gives the sign of this one difference between the two cases,",
+            "and a bound on its size. It says nothing about the ductility of a layer formed",
+            "under load.",
+        ),
+        text(
+            "**4. Which creep law gives the most damage depends on what the ductility is a",
+            "function of** (Part I; cases (a) and (b) are proved in Lean; case (c) and the",
+            "last remark are derived by hand from Lean statements). Suppose that scatter from",
+            "cast to cast changes the creep coefficient $A$ in the model of result 1 and",
+            "leaves the ductility constants unchanged. Then",
+        ),
+        tb.equation(
+            "A (partial d_c)/(partial A) = T D(sigma_T) - n_1 d_c, quad "
+            "D(sigma) = A^(1 - n_1) / C thin sigma^(n (1 - n_1) + m_1)",
+            label="eq:law",
+        ),
+        text(
+            "where $D$ is the damage rate. The first term on the right of @eq:law is there",
+            "because a faster creep",
+            "law takes the stress further along the same history in the time available. The",
+            "second is there because a faster creep law raises a rate-dependent ductility.",
+            "(a) If the ductility depends on strain rate ($0 < n_1 < 1$), the right side of",
+            "@eq:law",
+            "changes sign once, when $sigma_T = x^* sigma_0$. Neither the fastest nor the",
+            "slowest law is then always the worst. (b) If the ductility depends on stress",
+            "alone ($n_1 = 0$), the fastest law gives the most damage. (c) If the damage rate",
+            "depends on stress alone ($n_1 = 1$), the slowest law does. Constant-load tests",
+            "on one cast cannot tell the three cases apart. Case (a) is therefore a property",
+            "of the ductility model assumed. It has not been shown for the steel.",
+        ),
+        text(
+            "**5. A uniform layer gives the right creep rate, but too low a stress and",
+            "damage rate at the surface** (Part III; the ratios are proved in Lean; the sizes",
+            "are computed). A carburised layer is hardest at the surface. Replace it by a",
+            "uniform layer with the same mean creep strength, so that both give the same",
+            "steady creep rate. Let slice $i$ of the graded layer have creep strength",
+            "$kappa_i$, and let $overline(kappa)$ be the mean. Creep follows Norton's law",
+            "with one exponent, and the ductility is that of result 1. In the steady state,",
+            "the stress and the damage rate in slice $i$, relative to the uniform layer",
+            "(subscript $U$), are",
+        ),
+        tb.equation(
+            "sigma_i^* / sigma_U^* = kappa_i / overline(kappa), quad "
+            "dot(D)_i / dot(D)_U = (kappa_i / overline(kappa))^(m_1)",
+            label="eq:layer",
+        ),
+        text(
+            "The sizes need two assumptions. The first is that creep strength is",
+            "proportional to hardness, for which there is no direct evidence. The surface",
+            f"stress in the published layers is then {_span(surface_stress)} times that in",
+            "the uniform layer. The second is a stress-dependent ductility fitted to a",
+            f"different cast. The surface damage rate is then {_span(surface_damage)} times",
+            "that in the uniform layer.",
+        ),
+        text(
+            "**6. A carburised tube under internal pressure is predicted to reach a creep",
+            "damage of one through its layer at a hoop creep strain of about",
+            f"{_span(in_a_tube)} %** (Part IV; a prediction from the model; not tested). In",
+            "steady creep, the hoop creep strain at the outer surface, $epsilon_theta (b)$,",
+            "fixes the equivalent creep strain at every depth $x$, whatever the wall is made",
+            "of. Here $b$ is the outer radius. Suppose that the damage at depth $x$ reaches",
+            "one when the equivalent creep strain there is $F d(x)$. Here $d(x)$ is the",
+            "strain at which the same happens in a uniaxial test, and $F$ is a multiaxial",
+            "ductility factor. Then",
+        ),
+        tb.equation("epsilon_theta (b) = sqrt(3) / 2 ((b - x) / b)^2 F d(x)", label="eq:tube"),
+        text(
+            "At a free surface with no axial creep, the stress ratios are",
+            "$sigma_m \\/ overline(sigma) = 1 \\/ sqrt(3)$ and",
+            "$sigma_1 \\/ overline(sigma) = 2 \\/ sqrt(3)$, however the creep strength varies",
+            "through the wall (proved in Lean). The value of $F$ at the surface therefore",
+            "depends only on which published factor is used, and the range quoted covers the",
+            "factors evaluated. The constants advised for carburised material",
+            "[@chevalier2018] give the lower end. The value of $d$ was read from the mean",
+            "crack depths in one set of published tests [@eatonmckay2022]. That is not",
+            "conservative, because the deepest cracks are deeper than the mean. I found no",
+            "test on a pressurised carburised tube.",
+        ),
+        text(
+            "**Limits.** Every result is for a single dwell or a constant load. The concern",
+            "with carburisation in assessment is cyclic loading [@hughes2019], which none of",
+            "the results covers. Results 1, 4 and 5 assume Norton's law with one exponent.",
+            "The layers are those of laboratory specimens that were carburised before",
+            "loading. Part III finds that cracking is insensitive to creep rate. That",
+            "conflicts with the rate-dependent ductility assumed in results 1 and 4. A",
+            f"computer checked the proofs ({EARLIER_STATEMENTS} statements in Part I and",
+            f"{_statements_proved()} in Parts II to IV). It did not check the assumptions,",
+            "which need review by a specialist.",
+        ),
+        "**The papers.** Each paper gives its proofs in an appendix and in Lean.",
         bullets(
             *listed,
-            f"Proofs and code: [{EARLIER_URL.removeprefix('https://')}]({EARLIER_URL}) and "
-            f"[{url.removeprefix('https://')}]({url}).",
+            f"The proofs and the code are at [{EARLIER_URL.removeprefix('https://')}]"
+            f"({EARLIER_URL}) and [{url.removeprefix('https://')}]({url}).",
         ),
         "## The method",
         opening.TOOL,
