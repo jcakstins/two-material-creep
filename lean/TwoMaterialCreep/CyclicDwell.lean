@@ -21,7 +21,9 @@ that gives it an elastic follow-up factor `Zs`, and it is cycled with a tensile 
   hard slice starts high enough it has more creep strain than the bulk for every dwell length
   (`H1`); if it starts no higher than the bulk and creeps no faster, it has less (`H2`). A
   slice whose yield stress and creep strength are both `h` times those of the bulk follows the
-  bulk's relaxation curve with stress and time both scaled by `h` (`H3`).
+  bulk's relaxation curve with stress and time both scaled by `h` (`H3`). For Norton's law, a
+  slice that starts between the two cases creeps more slowly than the bulk at first, and its
+  creep rate overtakes the bulk's at a time given in closed form (`H4`).
 * Part `K` is the cycle, for a slice that is elastic and perfectly plastic. A slice whose yield
   stress is at most half the elastic stress range starts every dwell at its yield stress
   (`K1`). A harder slice does not: creep in the dwell moves its cycle down, and its
@@ -487,6 +489,123 @@ theorem dwell_scaling_bounds {E h s₀ T t : ℝ} {g σ : ℝ → ℝ} (hE : 0 <
       ⟨div_nonneg ht.1 hh0.le, (div_le_self ht.1 hh).trans ht.2⟩
     have hanti := hb.2 hth ht (div_le_self ht.1 hh)
     nlinarith
+
+/-- **H4 (when the creep rate of the slice overtakes the bulk's).** Bulk and slice follow
+Norton's law with exponent `n > 1` and the same modulus, the slice `k > 1` times more slowly
+at the same stress. Both relax at fixed strain from positive stresses, by the closed form
+`nortonRelax` (statement `A4` of Part I). Then the creep rate of the slice is at least that
+of the bulk exactly from the time
+
+    t_r = (k^((n−1)/n)·σ0L^(1−n) − σ0B^(1−n)) / ((n−1)·E·A·(1 − k^(−1/n)))
+
+onwards. The proof writes both rates as powers of `σ₀^(1−n) + (n−1)·E·A·t`, which is linear
+in `t`, and takes the power `(1−n)/n`, which reverses the order. -/
+theorem nortonSlice_rate_crossover {E A n k σ0L σ0B t : ℝ}
+    (hE : 0 < E) (hA : 0 < A) (hn : 1 < n) (hk : 1 < k) (hσB : 0 < σ0B) (hσL : 0 < σ0L)
+    (ht : 0 ≤ t) :
+    norton A n (nortonRelax E A n 1 σ0B t) ≤
+        norton (A / k) n (nortonRelax E (A / k) n 1 σ0L t) ↔
+      (k ^ ((n - 1) / n) * σ0L ^ (1 - n) - σ0B ^ (1 - n)) /
+        ((n - 1) * E * A * (1 - k ^ (-1 / n))) ≤ t := by
+  have hk0 : 0 < k := by linarith
+  have hn0 : 0 < n := by linarith
+  have hn1 : 0 < n - 1 := by linarith
+  have hp : n / (1 - n) < 0 := div_neg_of_pos_of_neg hn0 (by linarith)
+  -- the two closed forms, written as powers of `uB` and `uL`
+  obtain ⟨uB, huB⟩ : ∃ u, u = σ0B ^ (1 - n) + (n - 1) * (E * A) * t := ⟨_, rfl⟩
+  obtain ⟨uL, huL⟩ : ∃ u, u = σ0L ^ (1 - n) + (n - 1) * (E * (A / k)) * t := ⟨_, rfl⟩
+  have huBpos : 0 < uB := by
+    have h1 : 0 < σ0B ^ (1 - n) := Real.rpow_pos_of_pos hσB _
+    have h2 : 0 ≤ (n - 1) * (E * A) * t := by positivity
+    linarith
+  have huLpos : 0 < uL := by
+    have h1 : 0 < σ0L ^ (1 - n) := Real.rpow_pos_of_pos hσL _
+    have h2 : 0 ≤ (n - 1) * (E * (A / k)) * t := by positivity
+    linarith
+  have hrate : ∀ a u : ℝ, 0 < u →
+      norton a n (u ^ (1 / (1 - n))) = a * u ^ (n / (1 - n)) := by
+    intro a u hu
+    rw [norton_of_nonneg (Real.rpow_nonneg hu.le _), ← Real.rpow_mul hu.le]
+    congr 2
+    ring
+  unfold nortonRelax
+  simp only [div_one]
+  rw [← huB, ← huL, hrate A uB huBpos, hrate (A / k) uL huLpos]
+  -- the constants `c = k^((n−1)/n)` and `d = k^(−1/n) = c/k < 1`
+  obtain ⟨c, hc⟩ : ∃ c, c = k ^ ((n - 1) / n) := ⟨_, rfl⟩
+  obtain ⟨d, hd⟩ : ∃ d, d = k ^ (-1 / n) := ⟨_, rfl⟩
+  have hc0 : 0 < c := hc ▸ Real.rpow_pos_of_pos hk0 _
+  have hd1 : d < 1 :=
+    hd ▸ Real.rpow_lt_one_of_one_lt_of_neg hk (div_neg_of_neg_of_pos (by norm_num) hn0)
+  have hdc : d = c / k := by
+    rw [hd, hc, show (-1 : ℝ) / n = (n - 1) / n - 1 by field_simp; ring, Real.rpow_sub hk0,
+      Real.rpow_one]
+  have hq : k ^ (1 / (n / (1 - n))) = c⁻¹ := by
+    rw [hc, ← Real.rpow_neg hk0.le]
+    congr 1
+    field_simp
+    ring
+  have hq0 : 0 < k ^ (1 / (n / (1 - n))) := Real.rpow_pos_of_pos hk0 _
+  have hkp : (k ^ (1 / (n / (1 - n)))) ^ (n / (1 - n)) = k := by
+    rw [← Real.rpow_mul hk0.le, one_div, inv_mul_cancel₀ hp.ne, Real.rpow_one]
+  rw [← hc, ← hd]
+  have hD : 0 < (n - 1) * E * A * (1 - d) := by
+    have : 0 < 1 - d := by linarith
+    positivity
+  rw [div_le_iff₀ hD]
+  -- step 1: clear the creep coefficients
+  have e1 : A * uB ^ (n / (1 - n)) ≤ A / k * uL ^ (n / (1 - n)) ↔
+      k * uB ^ (n / (1 - n)) ≤ uL ^ (n / (1 - n)) := by
+    rw [div_mul_eq_mul_div, le_div_iff₀ hk0]
+    constructor
+    · intro h
+      exact le_of_mul_le_mul_left (by linarith : A * (k * uB ^ (n / (1 - n))) ≤
+        A * uL ^ (n / (1 - n))) hA
+    · intro h
+      have := mul_le_mul_of_nonneg_left h hA.le
+      linarith
+  -- step 2: take the power `(1 − n)/n`, which reverses the order
+  have e2 : k * uB ^ (n / (1 - n)) ≤ uL ^ (n / (1 - n)) ↔ uL ≤ c⁻¹ * uB := by
+    rw [← hq]
+    nth_rewrite 1 [← hkp]
+    rw [← Real.mul_rpow hq0.le huBpos.le]
+    exact Real.rpow_le_rpow_iff_of_neg (mul_pos hq0 huBpos) huLpos hp
+  -- step 3: the rest is linear in `t`
+  have e3 : uL ≤ c⁻¹ * uB ↔
+      c * σ0L ^ (1 - n) - σ0B ^ (1 - n) ≤ t * ((n - 1) * E * A * (1 - d)) := by
+    have hcu : c * uL = c * σ0L ^ (1 - n) + (n - 1) * E * A * d * t := by
+      rw [huL, hdc]
+      field_simp
+    rw [inv_mul_eq_div, le_div_iff₀ hc0, mul_comm uL c, hcu, huB]
+    constructor <;> intro h <;> linarith
+  exact e1.trans (e2.trans e3)
+
+/-- **H4a (the crossover time is positive exactly between the two cases).** The time `t_r` of
+`H4` is positive if and only if the slice starts its dwell below `k^(1/n)` times the bulk's
+stress. At or above that start the slice creeps at least as fast as the bulk from the
+beginning, which is `H1a`. -/
+theorem crossoverTime_pos_iff {E A n k σ0L σ0B : ℝ}
+    (hE : 0 < E) (hA : 0 < A) (hn : 1 < n) (hk : 1 < k) (hσB : 0 < σ0B) (hσL : 0 < σ0L) :
+    0 < (k ^ ((n - 1) / n) * σ0L ^ (1 - n) - σ0B ^ (1 - n)) /
+        ((n - 1) * E * A * (1 - k ^ (-1 / n))) ↔ σ0L < k ^ (1 / n) * σ0B := by
+  have hk0 : 0 < k := by linarith
+  have hn0 : 0 < n := by linarith
+  have hn1 : 0 < n - 1 := by linarith
+  have hd1 : k ^ (-1 / n) < 1 :=
+    Real.rpow_lt_one_of_one_lt_of_neg hk (div_neg_of_neg_of_pos (by norm_num) hn0)
+  have hD : 0 < (n - 1) * E * A * (1 - k ^ (-1 / n)) := by
+    have : 0 < 1 - k ^ (-1 / n) := by linarith
+    positivity
+  have hq0 : 0 < k ^ (1 / n) := Real.rpow_pos_of_pos hk0 _
+  have hcq : k ^ ((n - 1) / n) = ((k ^ (1 / n))⁻¹) ^ (1 - n) := by
+    rw [← Real.rpow_neg hk0.le, ← Real.rpow_mul hk0.le]
+    congr 1
+    field_simp
+    ring
+  rw [div_pos_iff_of_pos_right hD, sub_pos, hcq,
+    ← Real.mul_rpow (inv_pos.mpr hq0).le hσL.le,
+    Real.rpow_lt_rpow_iff_of_neg hσB (mul_pos (inv_pos.mpr hq0) hσL) (by linarith),
+    inv_mul_lt_iff₀ hq0]
 
 /-! ## Part K: the cycle -/
 

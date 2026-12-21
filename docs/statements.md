@@ -7,7 +7,7 @@ single-point definitions they build on (`IsDwell`, `norton`, `smde`, ...) are in
 CreepLean library, https://github.com/jcakstins/creep-lean, at the commit pinned in
 `lean/lakefile.toml`.
 
-57 of 57 numbered statements are machine-checked.
+59 of 59 numbered statements are machine-checked.
 
 ## `lean/TwoMaterialCreep/TwoBar.lean`
 
@@ -961,6 +961,43 @@ theorem dwell_scaling_bounds {E h s₀ T t : ℝ} {g σ : ℝ → ℝ} (hE : 0 <
     (hg : Monotone g) (hg0 : g 0 = 0) (hs₀ : 0 ≤ s₀) (hd : IsDwell E (fun _ => 1) g s₀ T σ)
     (ht : t ∈ Icc 0 T) :
     s₀ - σ t ≤ h * s₀ - h * σ (t / h) ∧ h * s₀ - h * σ (t / h) ≤ h * (s₀ - σ t)
+```
+
+### H4: `nortonSlice_rate_crossover` (proved)
+
+**H4 (when the creep rate of the slice overtakes the bulk's).** Bulk and slice follow
+Norton's law with exponent `n > 1` and the same modulus, the slice `k > 1` times more slowly
+at the same stress. Both relax at fixed strain from positive stresses, by the closed form
+`nortonRelax` (statement `A4` of Part I). Then the creep rate of the slice is at least that
+of the bulk exactly from the time
+
+    t_r = (k^((n−1)/n)·σ0L^(1−n) − σ0B^(1−n)) / ((n−1)·E·A·(1 − k^(−1/n)))
+
+onwards. The proof writes both rates as powers of `σ₀^(1−n) + (n−1)·E·A·t`, which is linear
+in `t`, and takes the power `(1−n)/n`, which reverses the order.
+
+```lean
+theorem nortonSlice_rate_crossover {E A n k σ0L σ0B t : ℝ}
+    (hE : 0 < E) (hA : 0 < A) (hn : 1 < n) (hk : 1 < k) (hσB : 0 < σ0B) (hσL : 0 < σ0L)
+    (ht : 0 ≤ t) :
+    norton A n (nortonRelax E A n 1 σ0B t) ≤
+        norton (A / k) n (nortonRelax E (A / k) n 1 σ0L t) ↔
+      (k ^ ((n - 1) / n) * σ0L ^ (1 - n) - σ0B ^ (1 - n)) /
+        ((n - 1) * E * A * (1 - k ^ (-1 / n))) ≤ t
+```
+
+### H4a: `crossoverTime_pos_iff` (proved)
+
+**H4a (the crossover time is positive exactly between the two cases).** The time `t_r` of
+`H4` is positive if and only if the slice starts its dwell below `k^(1/n)` times the bulk's
+stress. At or above that start the slice creeps at least as fast as the bulk from the
+beginning, which is `H1a`.
+
+```lean
+theorem crossoverTime_pos_iff {E A n k σ0L σ0B : ℝ}
+    (hE : 0 < E) (hA : 0 < A) (hn : 1 < n) (hk : 1 < k) (hσB : 0 < σ0B) (hσL : 0 < σ0L) :
+    0 < (k ^ ((n - 1) / n) * σ0L ^ (1 - n) - σ0B ^ (1 - n)) /
+        ((n - 1) * E * A * (1 - k ^ (-1 / n))) ↔ σ0L < k ^ (1 / n) * σ0B
 ```
 
 ### K1: `nextStart_reset` (proved)
