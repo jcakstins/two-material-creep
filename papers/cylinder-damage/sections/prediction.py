@@ -24,10 +24,12 @@ def section(paper: Context) -> list:
             "Part III read the published crack depths in pre-carburised bars",
             "[@eatonmckay2022] as a creep strain at which the mean crack reaches the",
             f"carburised depth: {span(f.uniaxial_strain, 3)} % in the three treatments with",
-            "six or more tests [@cakstins2026c]. Suppose that a slice at depth $x$ of a tube",
-            "cracks when its equivalent creep strain reaches that uniaxial strain $d(x)$",
-            f"times a multiaxial factor $F$. Then by {n.name('surface-strain')} the hoop",
-            "creep strain of the outer surface at which cracking reaches the depth $x$ is",
+            "six or more tests [@cakstins2026c]. Suppose that the creep damage of a slice at",
+            "depth $x$ of a tube reaches one, by ductility exhaustion, when its equivalent",
+            "creep strain reaches that uniaxial strain $d(x)$ times a multiaxial factor $F$.",
+            "The model has no crack: a damage of one is where it puts the start of one. Then",
+            f"by {n.name('surface-strain')} the hoop creep strain of the outer surface at",
+            "which a damage of one reaches the depth $x$ is",
         ),
         tb.equation(
             "epsilon_theta (b) = sqrt(3) / 2 ((b - x) / b)^2 F d(x)",
@@ -45,8 +47,9 @@ def section(paper: Context) -> list:
             "prediction is therefore a range:",
         ),
         text(
-            "> **Prediction.** A carburised tube of Type 316H under internal pressure cracks",
-            "through its carburised layer at a hoop creep strain of the outer surface of",
+            "> **Prediction.** A carburised tube of Type 316H under internal pressure reaches",
+            "a creep damage of one through its carburised layer at a hoop creep strain of the",
+            "outer surface of",
             f"{span(f.hoop_strains())} %, against {span(f.uniaxial_strain, 3)} % creep strain",
             "for the same in a uniaxial test.",
         ),
@@ -74,7 +77,8 @@ def section(paper: Context) -> list:
             "creep strain, and the prediction falls in proportion. The bounding creep "
             "ductility advised for the layer at 550 °C is 0.75 % [@chevalier2018].",
             "*The factor in the layer.* A factor fitted to uncarburised steel is taken to "
-            "hold in carburised material, and the cracking strain of a bar, which includes "
+            "hold in carburised material, and the strain of a bar read from its cracks, which "
+            "includes "
             "whatever a growing crack does to the stress ahead of it, to transfer to a tube.",
             "*Which factor.* [@wen2016] attribute $p = 0.15$, $q = 1.25$ to Type 316 and "
             "$p = 2.38$, $q = 1.04$ to Type 304; [@meng2019] give the second pair as the one "

@@ -20,16 +20,16 @@ def factors(f: Facts):
             "Factor": factor.name,
             "Form": factor.form,
             "At the free surface": sig(factor.value, 2),
-            "Hoop strain at cracking (%)": span(factor.hoop_strain),
+            "Hoop strain at damage of one (%)": span(factor.hoop_strain),
         }
         for factor in f.factors
     ]
     return _table(
         rows,
         "Published multiaxial ductility factors at the free surface of a tube with no axial "
-        "creep, and the hoop creep strain of the outer surface at which each puts cracking "
-        "through the carburised layer, by @eq:tube. Ranges are over three tubes and three "
-        "treatments.",
+        "creep, and the hoop creep strain of the outer surface at which each puts a creep "
+        "damage of one through the carburised layer, by @eq:tube. Ranges are over three "
+        "tubes and three treatments.",
         "tbl:factors",
     )
 

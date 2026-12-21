@@ -12,7 +12,8 @@ from wording import count, text
 TITLE = "Creep damage in a carburised cylinder"
 SUBTITLE = (
     "A short note: two observations on the stress state of a pressurised wall with a "
-    "hardened surface layer, and a strain at cracking that a tube test could refute"
+    "hardened surface layer, and a strain to damage through the layer that a tube test "
+    "could refute"
 )
 DATE = "21 December 2026"
 
@@ -40,7 +41,8 @@ def section(paper: Context) -> list:
             "the surface does not raise the triaxiality within itself (proved in Lean). The",
             "layer therefore changes its own damage rate only through the creep rate of the",
             "wall and its uniaxial ductility. One prediction could be refuted by a test: such",
-            "a tube cracks through its layer at a hoop creep strain of about",
+            "a tube reaches a creep damage of one through its layer at a hoop creep strain of",
+            "about",
             f"{span(f.hoop_strains())} %, the range over {count(len(f.factors))} published",
             "ductility factors. No tube test was found, and R5 was not available, so any of",
             "this may already be known.",

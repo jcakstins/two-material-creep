@@ -182,12 +182,13 @@ def _body(loaded: sources.Sources) -> list:
             "an assumption without direct support, the stress at the surface is "
             f"{_span(surface_stress)} times the uniform layer's and the damage rate there "
             f"{_span(surface_damage)} times.",
-            "**A carburised tube under pressure should crack through its layer at a hoop "
-            f"creep strain of about {_span(in_a_tube)} %** (Part IV; a prediction, "
-            "untested). At a free surface the stress ratios are fixed whatever the grading "
+            "**A carburised tube under pressure should reach a creep damage of one through "
+            f"its layer at a hoop creep strain of about {_span(in_a_tube)} %** (Part IV; a "
+            "prediction, untested). At a free surface the stress ratios are fixed whatever "
+            "the grading "
             "of the wall, so the range is that of the published multiaxial ductility "
             "factors; the factor advised for carburised material [@chevalier2018] gives "
-            "the bottom of it. It rests on the uniaxial cracking strain of the layer read "
+            "the bottom of it. It rests on the uniaxial strain for the same, read "
             "from mean crack depths [@eatonmckay2022], which is not conservative.",
         ),
         text(

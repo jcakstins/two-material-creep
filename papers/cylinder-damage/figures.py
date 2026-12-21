@@ -28,9 +28,9 @@ def _figure(height: float):
 
 
 def prediction(f: Facts, height: float = 0.42):
-    """The hoop creep strain at which cracking reaches the carburised depth in a tube, one row
-    for each published multiaxial ductility factor (its range over the tubes and treatments),
-    beside the creep strain for the same in the uniaxial tests."""
+    """The hoop creep strain at which a damage of one reaches the carburised depth in a tube:
+    one row for each published multiaxial ductility factor (its range over the tubes and
+    treatments), beside the creep strain for the same in the uniaxial tests."""
     fig, ax = _figure(height)
     ax.axvspan(min(f.uniaxial_strain), max(f.uniaxial_strain), color=BAND, linewidth=0)
     names = []
@@ -44,7 +44,7 @@ def prediction(f: Facts, height: float = 0.42):
     ax.set_yticks(range(len(names)), names)
     ax.set_ylim(len(names) - 0.4, -1.3)
     ax.set_xlim(0.0, max(f.uniaxial_strain) + 0.12)
-    ax.set_xlabel("Hoop creep strain at cracking through the layer (%)")
+    ax.set_xlabel("Hoop creep strain at a creep damage of one through the layer (%)")
     ax.text(
         min(f.uniaxial_strain) - 0.02, -0.75, "uniaxial tests", color=MUTED, ha="right", va="center"
     )

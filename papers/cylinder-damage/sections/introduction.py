@@ -19,8 +19,8 @@ def section(paper: Context) -> list:
             "pressurised wall the stress is multiaxial, and creep ductility falls as the",
             "triaxiality of the stress rises [@wen2016]. This part asks what a layer that is",
             "stronger in creep and lower in ductility does to the multiaxial ductility and to",
-            "the damage of the surface it lies on, and at what strain a carburised tube",
-            "should crack.",
+            "the damage of the surface it lies on, and at what strain the layer of a",
+            "carburised tube should be damaged through.",
         ),
         text(
             "**What is claimed.** Two observations and a prediction, none found stated in the",
@@ -38,7 +38,8 @@ def section(paper: Context) -> list:
             f"of the wall and its uniaxial ductility* ({n.name('surface-damage')}, by "
             "computer algebra).",
             "*A prediction that a test could refute.* If a published factor holds in the "
-            "layer, a carburised tube under internal pressure cracks through its layer at a "
+            "layer, a carburised tube under internal pressure reaches a creep damage of one "
+            "through its layer at a "
             f"hoop creep strain of {span(f.hoop_strains())} %, the range over "
             f"{count(len(f.factors))} published factors (inferred from uniaxial tests; no "
             "tube test was found).",

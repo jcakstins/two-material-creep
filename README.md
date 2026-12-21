@@ -30,7 +30,7 @@ appendices. *New* means not found in the sources read; any of it may already be 
 | Part I | [Elastic follow-up and creep damage in a dwell](https://github.com/jcakstins/creep-lean/blob/main/papers/topic1-elastic-follow-up/part-1-elastic-follow-up.pdf) | 24 | For Norton creep the damage of a dwell follows one curve with a single peak, which bounds the damage whatever the creep rate. Which creep law of a scatter band is conservative depends on the ductility model. |
 | Part II | [Stress redistribution in two-material creep](https://github.com/jcakstins/two-material-creep/blob/main/papers/two-bar-redistribution/part-2-two-material-creep.pdf) | 15 | During redistribution the creep strain of every bar stays within one elastic follow-up strain of the steady-state line, at every instant, for any creep law that does not decrease with stress and any start. |
 | Part III | [Creep damage through a carburised layer](https://github.com/jcakstins/two-material-creep/blob/main/papers/layer-damage/part-3-layer-damage.pdf) | 11 | A layer that hardens under load lags the section in creep strain, by at most an elastic strain. If creep strength follows hardness, a uniform layer understates the damage rate at the surface. |
-| Part IV | [Creep damage in a carburised cylinder](https://github.com/jcakstins/two-material-creep/blob/main/papers/cylinder-damage/part-4-cylinder-damage.pdf) | 10 | A short note. At a free surface the stress ratios are fixed whatever the grading of the wall. A prediction, untested, of the hoop strain at which a carburised tube cracks through its layer. |
+| Part IV | [Creep damage in a carburised cylinder](https://github.com/jcakstins/two-material-creep/blob/main/papers/cylinder-damage/part-4-cylinder-damage.pdf) | 10 | A short note. At a free surface the stress ratios are fixed whatever the grading of the wall. A prediction, untested, of the hoop strain at which a carburised tube reaches a creep damage of one through its layer. |
 | Part V (planned) | Cyclic loading with plasticity in two bars | | |
 
 Part I is in [creep-lean](https://github.com/jcakstins/creep-lean); Parts II onwards are in
@@ -88,9 +88,10 @@ steady creep. Nearly all of its mechanics is in the literature and is cited, not
   surface with no axial creep the stress ratios are fixed by the flow rule, so no grading of
   the wall changes a multiaxial ductility factor there, and a layer that hardens towards the
   surface does not raise the triaxiality within itself.
-- **A prediction, untested.** The hoop creep strain at which a carburised tube cracks
-  through its layer, as a range over the published multiaxial ductility factors. It rests on
-  a uniaxial cracking strain read from mean crack depths, which is not conservative.
+- **A prediction, untested.** The hoop creep strain at which a carburised tube reaches a
+  creep damage of one through its layer, as a range over the published multiaxial ductility
+  factors. It rests on a uniaxial strain read from mean crack depths, which is not
+  conservative.
 - **7 numbered statements, all proved in Lean 4** (C1 to C7).
 
 ## Layout
