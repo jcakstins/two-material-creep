@@ -26,7 +26,6 @@ def section(paper: Context) -> list:
             "a rise of $kappa$ towards the outer surface. In the steady state the stresses do",
             "not change and there is no axial creep.",
         ),
-        tb.figure(models.tube(sources.KIT), caption=models.TUBE, label="fig:model"),
         text(
             "Creep damage is ductility exhaustion: the equivalent creep strain over a",
             "multiaxial ductility, which is the uniaxial ductility $d(r)$ of the depth times",
@@ -39,6 +38,7 @@ def section(paper: Context) -> list:
             "q (1/2 - (3 sigma_m) / (2 overline(sigma)))]",
             label="eq:spindler",
         ),
+        tb.figure(models.tube(sources.KIT), caption=models.TUBE, label="fig:model"),
         text(
             "The other published forms used here are functions of the triaxiality",
             "$sigma_m \\/ overline(sigma)$ alone (Appendix A). Four results follow. All are",
