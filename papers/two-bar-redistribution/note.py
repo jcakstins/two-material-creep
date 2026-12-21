@@ -1,7 +1,7 @@
 """Typeset the research note on the series: what Parts I to IV claim after the literature
-review, the kind of evidence behind each claim, and a link to each paper.
+review, the kind of evidence behind each claim, the method, and a link to each paper.
 
-    python note.py    # writes part-2-note.pdf, and pages/note-NN.png to look at, next to this file
+    python note.py    # writes research-note.pdf and pages/note-N.png, next to this file
 
 Like the papers, the note types in no number of Parts II to IV: each comes from the
 results.json of the part it belongs to or from the Lean statement list. Part I lives in another
@@ -13,11 +13,16 @@ from __future__ import annotations
 import json
 import math
 import re
+import sys
 
 import tabard as tb
 
 import sources
 from wording import bullets, sig, steps, text
+
+# The words and the figure on method are those that open every paper of the series.
+sys.path.insert(0, str(sources.HERE.parent / "method"))
+import opening
 
 TITLE = "Machine-checked creep mechanics"
 SUBTITLE = (
@@ -130,8 +135,8 @@ def _body(loaded: sources.Sources) -> list:
             "constraint on a relaxing region, a uniform layer for a carburised surface. Each",
             "paper of the series takes one such simplification, states it as mathematics,",
             "proves in the Lean proof assistant where it holds, and tests the result against",
-            "an independent solver and published tests",
-            f"([the method in two pages]({url}/blob/main/papers/method/method.pdf)). A",
+            "an independent solver and published tests (the method is at the end of this",
+            "note). A",
             "review of about thirty sources, two of them internal EDF Energy reports",
             "[@chevalier2014; @chevalier2018], then showed that much of what the first drafts",
             "presented is already in the literature. The papers now cite that material and",
@@ -208,6 +213,11 @@ def _body(loaded: sources.Sources) -> list:
             f"Proofs and code: [{EARLIER_URL.removeprefix('https://')}]({EARLIER_URL}) and "
             f"[{url.removeprefix('https://')}]({url}).",
         ),
+        "## The method",
+        opening.LEAN,
+        opening.TOOL,
+        tb.figure(opening.method(), caption=opening.CAPTION),
+        opening.TRUST,
     ]
 
 

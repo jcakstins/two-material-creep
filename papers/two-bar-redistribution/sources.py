@@ -32,7 +32,7 @@ REPOSITORY_URL: str | None = "https://github.com/jcakstins/two-material-creep"
 SERIES = "Machine-checked creep mechanics"
 PART = "Part II"
 PAPER_PDF = "part-2-two-material-creep.pdf"
-NOTE_PDF = "part-2-note.pdf"
+NOTE_PDF = "research-note.pdf"
 
 # Paths that a build writes. The commit the paper names is the last one that changed
 # anything else, so a paper built from a clean checkout names the sources it was built from

@@ -107,7 +107,7 @@ run = [
 ]
 
 [tasks.note]
-description = "Typeset the two-page note from results.json"
+description = "Typeset the research note on the series from each results.json"
 dir = "numerics"
 run = "uv run --group paper python ../papers/two-bar-redistribution/note.py"
 
