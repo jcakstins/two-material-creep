@@ -26,7 +26,7 @@ import opening
 
 TITLE = "Machine-checked creep mechanics"
 SUBTITLE = (
-    "A research note on five short papers about elastic follow-up and carburised Type 316H steel"
+    "A research note on five papers about elastic follow-up and carburised Type 316H steel"
 )
 DATE = "21 December 2026"
 AUTHORS = "**Janis Cakstins**"
@@ -145,7 +145,7 @@ def _body(loaded: sources.Sources) -> list:
     return [
         opening.notice(what="note and of the five papers"),
         text(
-            "**What this is.** This note summarises five short papers on one process: creep",
+            "**What this is.** This note summarises five papers on one process: creep",
             "moves stress from one part of a component to another, and creep damage follows.",
             "R5 describes how far this can go with the elastic follow-up factor $Z$.",
             "**Part I is the foundation.** It takes one uniform region that relaxes with",
