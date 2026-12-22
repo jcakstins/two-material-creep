@@ -25,9 +25,7 @@ sys.path.insert(0, str(sources.HERE.parent / "method"))
 import opening
 
 TITLE = "Machine-checked creep mechanics"
-SUBTITLE = (
-    "A research note on five papers about elastic follow-up and carburised Type 316H steel"
-)
+SUBTITLE = "A research note on five papers about elastic follow-up and carburised Type 316H steel"
 DATE = "21 December 2026"
 AUTHORS = "**Janis Cakstins**"
 # The papers of this repository behind the note: directory, file and page count of each.
