@@ -69,14 +69,18 @@ def one_dwell() -> dict:
             layer = start - cyclic.relax(start, time, RATE_FACTOR, N)
             bulk = 1.0 - cyclic.relax(1.0, time, 1.0, N)
             ratios.append({"bulk_relaxed_to": relaxed, "creep_over_bulk": float(layer / bulk)})
+        # At a start stress of Q the rates meet at time zero. Rounding gives that zero either
+        # sign, depending on the processor, so a time this small counts as zero.
         crossover = cyclic.rate_crossover_time(start, 1.0, RATE_FACTOR, N)
+        if abs(crossover) < 1e-12:
+            crossover = 0.0
         rows.append(
             {
                 "start_over_bulk": float(start),
                 "ratios": ratios,
                 # the bulk's stress, over its yield stress, when the creep rates meet
                 "bulk_stress_at_rate_crossover": (
-                    float(cyclic.relax(1.0, crossover, 1.0, N)) if crossover > 0 else None
+                    float(cyclic.relax(1.0, crossover, 1.0, N)) if crossover >= 0 else None
                 ),
             }
         )
@@ -275,7 +279,7 @@ def _differences(stored, fresh, path: str = "") -> list[str]:
             return [f"{path}: lengths differ"]
         pairs = zip(stored, fresh, strict=True)
         return [d for i, (a, b) in enumerate(pairs) for d in _differences(a, b, f"{path}[{i}]")]
-    if isinstance(stored, float) or isinstance(fresh, float):
+    if None not in (stored, fresh) and (isinstance(stored, float) or isinstance(fresh, float)):
         # The absolute tolerance is for the solver's own residuals, which differ in their
         # last figures from one machine to another.
         close = math.isclose(stored, fresh, rel_tol=1e-6, abs_tol=1e-8)
