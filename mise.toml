@@ -2,7 +2,7 @@
 #
 #   mise install          # the tools pinned below
 #   mise run setup        # Lean, the prebuilt Mathlib library, the Python packages (once)
-#   mise run reproduce    # proofs, derivations, tests, study, paper and note, in that order
+#   mise run reproduce    # proofs, derivations, tests, study and papers, in that order
 #
 # Versions are pinned in three places, each the single source for its part:
 #   this file              uv and Rust
@@ -110,15 +110,10 @@ run = [
   "uv run --group paper python ../papers/cyclic-dwell/paper.py",
 ]
 
-[tasks.note]
-description = "Typeset the research note on the series from each results.json"
-dir = "numerics"
-run = "uv run --group paper python ../papers/two-bar-redistribution/note.py"
-
 # ------------------------------------------------------------------------------------ all of it
 
 [tasks.reproduce]
-description = "Proofs, statement list, derivations, lint, tests, study comparison, papers and note"
+description = "Proofs, statement list, derivations, lint, tests, study comparison and papers"
 run = [
   { task = "proofs" },
   { task = "status" },
@@ -127,5 +122,4 @@ run = [
   { task = "test" },
   { task = "study:check" },
   { task = "paper" },
-  { task = "note" },
 ]

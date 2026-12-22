@@ -4,8 +4,7 @@ the kind of trust it deserves.
     from figure import method
     fig = method()
 
-The figure is the same in every paper and in the note, so it lives here and not with any one
-of them.
+The figure belongs to the series and not to one paper, so it lives here.
 """
 
 from __future__ import annotations

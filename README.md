@@ -18,7 +18,7 @@ says who did what, and how each part can be checked without trusting the AI mode
 
 **Where the papers live now.** The PDFs of Parts II to V here are copies of the current papers
 in [creep-lean](https://github.com/jcakstins/creep-lean/tree/main/series), where every numbered
-result is proved in Lean. Their proofs, code and text are there. The Lean files, the code and the
+result is proved in Lean. Their proofs, code and text are there, with a page of key results for each paper. The Lean files, the code and the
 statement counts below are the earlier ones, and typesetting the papers from this repository
 would restore the earlier PDFs.
 
@@ -32,7 +32,6 @@ appendices. *New* means not found in the sources read; any of it may already be 
 
 | | Title | Pages | What it claims |
 |---|---|---|---|
-| Research note | [Machine-checked creep mechanics](https://github.com/jcakstins/two-material-creep/blob/main/papers/two-bar-redistribution/research-note.pdf) | 6 | The eight results believed to be new, each with its main equation and the kind of evidence behind it, and the method: what Lean is, the procedure, and how far each step can be trusted. Start here. |
 | Part I | [Elastic follow-up and creep damage in a dwell](https://github.com/jcakstins/creep-lean/blob/main/papers/topic1-elastic-follow-up/part-1-elastic-follow-up.pdf) | 28 | For Norton creep the damage of a dwell follows one curve with a single peak, which bounds the damage whatever the creep rate. Which creep law of a scatter band is conservative depends on the ductility model. |
 | Part II | [Stress redistribution in two-material creep](https://github.com/jcakstins/two-material-creep/blob/main/papers/two-bar-redistribution/part-2-two-material-creep.pdf) | 16 | During redistribution the creep strain of every bar stays within one elastic follow-up strain of the steady-state line, at every instant, for any creep law that does not decrease with stress and any start. |
 | Part III | [Creep damage through a carburised layer](https://github.com/jcakstins/two-material-creep/blob/main/papers/layer-damage/part-3-layer-damage.pdf) | 11 | A layer that hardens under load lags the section in creep strain, by at most an elastic strain. If creep strength follows hardness, a uniform layer understates the damage rate at the surface. |
@@ -47,8 +46,7 @@ development of Part I at a pinned commit.
 ## Part II: stress redistribution in two-material creep
 
 The paper is [`papers/two-bar-redistribution/part-2-two-material-creep.pdf`](papers/two-bar-redistribution/part-2-two-material-creep.pdf).
-The research note on the whole series, [`research-note.pdf`](papers/two-bar-redistribution/research-note.pdf),
-is built in the same directory. The model is bars in parallel that share a load and one
+The model is bars in parallel that share a load and one
 strain, each with its own modulus and creep law, in the time before their steady state.
 
 - **Claimed** (proved in Lean; not found in the sources read). At every instant the creep
@@ -144,9 +142,8 @@ plastic with its own yield stress and creep law, cycled with a tensile dwell.
 | `papers/layer-damage/paper.py` | Typesets the Part III paper from that `results.json`, the Lean statement list and `refs.bib`. The text is in `sections/`. |
 | `papers/two-bar-redistribution/study.py` | The numerical study. It writes `results.json`, the source of the numbers in the paper. |
 | `papers/two-bar-redistribution/paper.py` | Typesets the paper from `results.json`, the Lean statement list and `refs.bib`. The text is in `sections/`, one module per section. |
-| `papers/two-bar-redistribution/note.py` | Typesets `research-note.pdf`, the research note on the whole series, from the `results.json` of each part and the opening on method. |
 | `papers/kit/` | The look of the papers: page layouts and the STIX Two fonts. |
-| `papers/method/` | The opening on method that every paper carries: why assessment simplifications are tested this way, what Lean is, the procedure as a figure, and how far each step can be trusted. The research note carries it too. |
+| `papers/method/` | The paragraph on method that every paper carries, and the procedure of the series as a figure. |
 | `guides/` | Reader's guides to Parts I to IV, written for a reader who knows creep but has not worked with proofs, and a background refresher with a nomenclature and derivations from first principles. They add no results. Start with `start-here-guide.pdf`. `build.py` typesets a guide from its Markdown source; `plain/` holds text copies. |
 | `mise.toml`, `.github/workflows/ci.yml` | Pinned tools and the tasks that rerun everything. |
 
@@ -182,7 +179,6 @@ provides and takes several minutes.
 | `test` | The unit tests of the package. |
 | `study:check` | Reruns the numerical study (a few seconds) and compares it with the stored `results.json` to one part in a million. |
 | `paper` | Typesets the papers of Parts II to IV. Each build stops if a statement that the paper cites is missing or unproved, or if a derivation step or a test fails. |
-| `note` | Typesets the research note. |
 
 Each task also runs on its own, for example `mise run proofs`.
 
