@@ -18,9 +18,9 @@ says who did what, and how each part can be checked without trusting the AI mode
 
 **Where the papers live now.** The PDFs of Parts II to V here are copies of the current papers
 in [creep-lean](https://github.com/jcakstins/creep-lean/tree/main/series), where every numbered
-result is proved in Lean. Their proofs, code and text are there, with a page of key results for each paper. The Lean files, the code and the
-statement counts below are the earlier ones, and typesetting the papers from this repository
-would restore the earlier PDFs.
+result is proved in Lean. Their proofs, code and text are there, with a page of key results for
+each paper. The Lean files, the code and the statement counts below are the earlier ones, and
+typesetting the papers from this repository would restore the earlier PDFs.
 
 ## Papers in this series
 
